@@ -27,6 +27,10 @@
 // a scene over its limit is an error). With --serve also: a monster that notices (feel-noticed), the cues of
 // every turn of a fight (sound-fight), a level-up (feel-levelup), the red edge at low hit points (feel-low-hp),
 // the coin of a purchase (sound-coin) and the frame time of a fight.
+// In both modes it opens "How to play" from the title screen and from the menu (help-title, help-menu). With
+// --serve it then walks through the whole campaign: all 51 areas, each entered through a gate (tour-<n>-<area>),
+// and each of the nine bosses fought to the victory (boss-<slug>-fight, boss-<slug>-victory); DIR/tour.json
+// lists what it saw, and the run fails unless that is 51 areas and 9 victories.
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
@@ -122,7 +126,9 @@ watch(page);
 let shots = 0;
 async function shot(name) {
   shots += 1;
-  await page.screenshot({ path: join(out, `${String(shots).padStart(2, '0')}-${name}.png`) });
+  const file = `${String(shots).padStart(2, '0')}-${name}.png`;
+  await page.screenshot({ path: join(out, file) });
+  return file;
 }
 
 /** Share of sampled pixels in the 3D canvas that differ from its first pixel. 0 means nothing was drawn. */
@@ -152,6 +158,7 @@ const inWorld = () => window.__aiv.screen === 'world' && window.__aiv.loading ==
 /**
  * Waits until the area is loaded and drawn, then saves the screenshot. Fails on a blank view,
  * on a model that did not load (other than those in `missing`) and on too many triangles.
+ * Answers the file, the triangles of the frame and the variety of the view.
  */
 async function worldShot(name, missing = []) {
   await page.waitForFunction(inWorld, null, { timeout: 60000 });
@@ -162,13 +169,14 @@ async function worldShot(name, missing = []) {
     await page.waitForTimeout(300);
     variety = await canvasVariety();
   }
-  await shot(name);
+  const file = await shot(name);
   if (variety < 0.05) errors.push(`${name}: the 3D view is blank: only ${(variety * 100).toFixed(1)}% of sampled pixels differ from the background`);
   const seen = await page.evaluate(() => ({ modelErrors: window.__aiv.modelErrors, triangles: window.__aiv.triangles }));
   if (JSON.stringify(seen.modelErrors) !== JSON.stringify(missing)) {
     errors.push(`${name}: models that did not load: ${JSON.stringify(seen.modelErrors)}, expected ${JSON.stringify(missing)}`);
   }
   if (!(seen.triangles > 0 && seen.triangles <= MAX_TRIANGLES)) errors.push(`${name}: ${seen.triangles} triangles in the frame, the limit is ${MAX_TRIANGLES}`);
+  return { file, triangles: seen.triangles, variety };
 }
 
 /** Opens / and waits for the title panel to offer Continue. */
@@ -263,15 +271,17 @@ async function slotShot(kind, name) {
 /**
  * Walks with the W key to within `range` m of a slot, around what stands in the way and around a
  * monster that is not the goal (walking into it would start the fight). Ends facing the slot.
+ * `kind` is the name of a slot, 'monster', 'away', or a point `{x, z, name}` of the floor.
  */
 async function walkTo(kind, range) {
+  const label = typeof kind === 'object' ? kind.name : `${kind} slot`;
   // The monster wanders: `monster` as a goal is where it is now (`__aiv.monster`), and a way is planned anew
   // when it has moved since the plan was made.
   const plan = () => page.evaluate(([k, r]) => {
     const { layout, player, contents, monster } = window.__aiv;
     // `away`: to the nearest point at least `r` m from the monster, keeping clear of it on the way.
     const away = k === 'away';
-    const goal = k === 'monster' || away ? monster : layout.slots[k];
+    const goal = k === 'monster' || away ? monster : typeof k === 'object' ? k : layout.slots[k];
     if (!goal) return null;
     const boxes = [...layout.walls, ...layout.props];
     if ((contents?.event && !contents.event.landmark) || (contents?.spent && !contents.spent.landmark)) boxes.push({ ...layout.slots.event, halfX: 0.5, halfZ: 0.5 });
@@ -308,9 +318,9 @@ async function walkTo(kind, range) {
   await page.keyboard.down('KeyW');
   try {
     for (let plans = 0; ; plans++) {
-      if (plans > 40) throw new Error(`the monster keeps moving on the way to the ${kind} slot`);
+      if (plans > 40) throw new Error(`the monster keeps moving on the way to the ${label}`);
       const made = await plan();
-      if (!made) throw new Error(`no way to the ${kind} slot`);
+      if (!made) throw new Error(`no way to the ${label}`);
       let moved = false;
       for (const point of made.cells) {
         for (let tries = 0; !moved; tries++) {
@@ -321,10 +331,10 @@ async function walkTo(kind, range) {
             const now = window.__aiv.monster;
             return { left: Math.hypot(p.x - me.x, p.z - me.z), moved: (foe === null) !== (now === null) || (!!foe && !!now && Math.hypot(now.x - foe.x, now.z - foe.z) > 0.5) };
           }, [point, made.foe]);
-          if (seen.left < 0) throw new Error(`left the world on the way to the ${kind} slot`);
+          if (seen.left < 0) throw new Error(`left the world on the way to the ${label}`);
           moved = seen.moved;
           if (seen.left < 0.3) break;
-          if (tries > 400) throw new Error(`stuck on the way to the ${kind} slot`);
+          if (tries > 400) throw new Error(`stuck on the way to the ${label}`);
           if (!moved) await page.waitForTimeout(16);
         }
         if (moved) break;
@@ -335,7 +345,7 @@ async function walkTo(kind, range) {
     await page.keyboard.up('KeyW');
   }
   await page.evaluate((k) => {
-    const goal = k === 'monster' || k === 'away' ? window.__aiv.monster : window.__aiv.layout.slots[k];
+    const goal = k === 'monster' || k === 'away' ? window.__aiv.monster : typeof k === 'object' ? k : window.__aiv.layout.slots[k];
     if (goal) window.__aiv.lookAt(goal.x, goal.z);
   }, kind);
   await page.waitForTimeout(100);
@@ -982,6 +992,255 @@ async function quitToTitle() {
   if (await page.isVisible('#hud')) errors.push('title-after-quit: the HUD stays');
   if (serve && (await page.isVisible('#btn-load-game'))) errors.push('title-after-quit: Load game is offered without a save');
   await shot('title-after-quit');
+  await helpStep('help-title', '#btn-how-to-play', '#title-screen');
+}
+
+/**
+ * "How to play": opened with `opener` over what `under` shows (the title screen or the menu), filled from
+ * HELP_SECTIONS, deaf to every key but Esc (and N), and closed with Esc, which brings `under` back. Sends nothing.
+ */
+async function helpStep(name, opener, under) {
+  const requests = [];
+  const note = (request) => new URL(request.url()).pathname.startsWith('/api/') && requests.push(request.url());
+  page.on('request', note);
+  const before = await page.evaluate(() => ({ help: window.__aiv.help, screen: window.__aiv.screen, menu: window.__aiv.menuOpen, muted: window.__aiv.sound.settings.muted }));
+  if (before.help !== false) errors.push(`${name}: __aiv.help is ${before.help} before the panel opens`);
+  if (!(await page.isVisible(opener))) errors.push(`${name}: ${opener} is not on screen`);
+  if ((await page.textContent(opener)) !== 'How to play') errors.push(`${name}: ${opener} reads "${await page.textContent(opener)}"`);
+  await page.click(opener);
+  await page.waitForFunction(() => window.__aiv.help === true && !document.getElementById('help-panel').hidden, null, { timeout: 5000 });
+  const open = await page.evaluate(() => ({
+    heading: document.querySelector('#help-panel h2').textContent,
+    sections: [...document.querySelectorAll('#help-sections > *')].map((block) => ({
+      title: block.querySelector('h3').textContent,
+      lines: [...block.querySelectorAll('.help-line')].map((line) => ({ label: line.children[0].textContent, text: line.children[1].textContent })),
+    })),
+    close: document.getElementById('help-close').textContent, screen: window.__aiv.screen, menu: window.__aiv.menuOpen,
+  }));
+  // HELP_SECTIONS of client/src/help.ts: the goal, a line per key of the settings panel and N, nine lines about the screen.
+  const hud = ['Place and danger', 'Character', 'Compass', 'Prompt', 'Quests', 'Ability points', 'Exclamation marks', 'Red edge', 'Muted'];
+  const lines = open.sections.flatMap((section) => section.lines);
+  if (open.heading !== 'How to play' || open.close !== 'Close' || !same(open.sections.map((section) => [section.title, section.lines.length]), [['The goal', 1], ['Controls', 12], ['On screen', 9]])
+    || !same(open.sections[2].lines.map((line) => line.label), hud) || open.sections[1].lines[11].label !== 'N' || lines.some((line) => !line.label || !line.text)) {
+    errors.push(`${name}: the panel shows ${JSON.stringify(open).slice(0, 400)}`);
+  }
+  if (open.screen !== before.screen || open.menu !== before.menu) errors.push(`${name}: screen ${open.screen}, menu ${open.menu} while the help is open`);
+  if (await page.isVisible(under)) errors.push(`${name}: ${under} shows behind the help`);
+  // No other key does anything; N still mutes.
+  for (const key of ['KeyM', 'KeyI', 'KeyC', 'KeyJ', 'KeyE', 'Enter', 'Space', 'KeyW', 'Digit1']) await page.keyboard.press(key);
+  await page.keyboard.press('KeyN');
+  if ((await page.evaluate(() => window.__aiv.sound.settings.muted)) === before.muted) errors.push(`${name}: N does not mute while the help is open`);
+  await page.keyboard.press('KeyN');
+  await page.waitForTimeout(200);
+  const still = await page.evaluate(() => ({ help: window.__aiv.help, screen: window.__aiv.screen, menu: window.__aiv.menuOpen, panel: window.__aiv.panel, creation: window.__aiv.creation, shown: !document.getElementById('help-panel').hidden }));
+  if (!still.help || !still.shown || still.screen !== before.screen || still.menu !== before.menu || still.panel !== null || still.creation !== null) errors.push(`${name}: after other keys: ${JSON.stringify(still)}`);
+  await shot(name);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__aiv.help === false && document.getElementById('help-panel').hidden, null, { timeout: 5000 })
+    .catch(() => errors.push(`${name}: Esc does not close the help`));
+  if (!(await page.isVisible(under))) errors.push(`${name}: ${under} is not back after Esc`);
+  // The Close button does the same.
+  await page.click(opener);
+  await page.waitForFunction(() => window.__aiv.help === true, null, { timeout: 5000 });
+  await page.click('#help-close');
+  await page.waitForFunction(() => window.__aiv.help === false && document.getElementById('help-panel').hidden, null, { timeout: 5000 })
+    .catch(() => errors.push(`${name}: Close does not close the help`));
+  const after = await page.evaluate(() => ({ screen: window.__aiv.screen, menu: window.__aiv.menuOpen, path: window.location.pathname }));
+  if (!(await page.isVisible(under)) || after.screen !== before.screen || after.menu !== before.menu || after.path !== '/') errors.push(`${name}: after Close: ${JSON.stringify(after)}`);
+  page.off('request', note);
+  if (requests.length) errors.push(`${name}: the help asked the server: ${requests.join(', ')}`);
+}
+
+// --- the tour of the 51 areas and the round of the 9 bosses (with --serve) ---------------------------
+
+const everyLocation = campaign.acts.flatMap((act) => act.locations.map((location) => ({ act: act.number, location })));
+const bossSlug = (id) => id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** A character nothing fells, with nothing pending, in an area whose contents the next entry rolls. */
+function standIn(session, act, locationName, areaId) {
+  session.character.level = 20;
+  session.character.max_hit_points = session.character.current_hit_points = 9999;
+  session.battle.is_active = false;
+  session.pending_event = null;
+  session.event_result = null;
+  session.area_contents = null;
+  session.act_num = act;
+  session.location_name = locationName;
+  session.area_id = areaId;
+}
+
+/** Walks to the gate that leads to `exitId` and through it with the W key, and waits for the area behind it. */
+async function throughGate(exitId, name) {
+  await page.waitForFunction(inWorld, null, { timeout: 60000 });
+  const gate = await page.evaluate((id) => window.__aiv.layout.gates.find((g) => g.exitId === id) ?? null, exitId);
+  if (!gate) throw new Error(`${name}: the area has no gate to ${exitId}`);
+  // To where one arrives through that gate, around what stands on the floor; from there the gate is straight ahead.
+  await walkTo({ x: gate.spawn.x, z: gate.spawn.z, name: `gate to ${exitId}` }, 0.6);
+  const from = await page.evaluate((g) => {
+    window.__aiv.lookAt(g.x, g.z);
+    return window.__aiv.state.area.id;
+  }, gate);
+  await page.waitForTimeout(100);
+  await page.keyboard.down('KeyW');
+  try {
+    await page.waitForFunction((id) => window.__aiv.loading === true || window.__aiv.state.area.id !== id, from, { timeout: 30000 });
+  } catch {
+    throw new Error(`${name}: walking into the gate to ${exitId} leads nowhere`);
+  } finally {
+    await page.keyboard.up('KeyW');
+  }
+  await page.waitForFunction(inWorld, null, { timeout: 60000 });
+  const now = await page.evaluate(() => ({ area: window.__aiv.state.area.id, pending: window.__aiv.state.pending }));
+  if (now.area !== exitId || now.pending !== null) throw new Error(`${name}: through the gate to ${exitId} the world shows ${now.area}, pending ${JSON.stringify(now.pending)}`);
+}
+
+/**
+ * Visits every area of the campaign with every boss defeated. A location is reached by editing the session;
+ * every other area is entered the first time through the gate from a neighbour already visited. What an area
+ * rolled is left alone. Answers one entry per area for tour.json.
+ */
+async function tour() {
+  const visited = [];
+  for (const [index, { act, location }] of everyLocation.entries()) {
+    const ids = location.areas.map((area) => area.id);
+    const links = new Map(location.areas.map((area) => [area.id, area.connections.filter((id) => ids.includes(id))]));
+    const seen = new Set();
+    const place = async (areaId) => {
+      editSession((session) => {
+        standIn(session, act, location.name, areaId);
+        session.defeated_bosses = Object.keys(bosses);
+      });
+      await openTitle();
+      const entered = await enterWorld();
+      if (entered.location.name !== location.name || entered.area.id !== areaId) throw new Error(`tour: placed in ${location.name}/${areaId}, the world shows ${entered.location.name}/${entered.area.id}`);
+    };
+    const look = async (areaId) => {
+      const name = `tour-${index + 1}-${areaId}`;
+      const made = await worldShot(name);
+      const here = await page.evaluate(() => ({
+        location: window.__aiv.state.location.name, area: window.__aiv.state.area.id, hud: document.getElementById('hud-area').textContent, name: window.__aiv.state.area.name,
+        gates: window.__aiv.layout.gates.map((gate) => gate.exitId), exits: window.__aiv.state.exits.map((exit) => exit.id), boss: window.__aiv.contents?.boss ?? null,
+      }));
+      if (here.location !== location.name || here.area !== areaId || here.hud !== here.name) errors.push(`${name}: the world shows ${here.location}/${here.area}, the HUD "${here.hud}"`);
+      if (!same([...here.gates].sort(), [...links.get(areaId)].sort()) || !same(here.gates, here.exits)) errors.push(`${name}: the gates lead to ${here.gates.join(', ')}, the campaign says ${links.get(areaId).join(', ')}`);
+      if (here.boss) errors.push(`${name}: a boss stands in the area: ${here.boss.id}`);
+      visited.push({ location: location.name, area: areaId, screenshot: made.file, triangles: made.triangles, variety: Math.round(made.variety * 1000) / 1000 });
+      seen.add(areaId);
+    };
+
+    let at = location.starting_area ?? ids[0];
+    await place(at);
+    await look(at);
+    while (seen.size < ids.length) {
+      const next = links.get(at).find((id) => !seen.has(id));
+      if (next) {
+        await throughGate(next, `tour-${index + 1}-${next}`);
+        at = next;
+        await look(at);
+        continue;
+      }
+      // Nothing new from here: back to the nearest visited area that has a gate not walked through yet.
+      const steps = new Map([[at, 0]]);
+      const queue = [at];
+      let back = null;
+      while (queue.length && !back) {
+        const area = queue.shift();
+        if (area !== at && links.get(area).some((id) => !seen.has(id))) back = area;
+        for (const id of links.get(area)) {
+          if (!seen.has(id) || steps.has(id)) continue;
+          steps.set(id, steps.get(area) + 1);
+          queue.push(id);
+        }
+      }
+      if (!back) throw new Error(`tour: ${ids.filter((id) => !seen.has(id)).join(', ')} of ${location.name} cannot be reached through the gates`);
+      if (steps.get(back) === 1) await throughGate(back, `tour-${index + 1}-back-to-${back}`);
+      else await place(back);
+      at = back;
+    }
+  }
+  return visited;
+}
+
+/**
+ * Fights each of the nine bosses to the victory with a level 20 character of 9999 hit points and every other
+ * boss defeated: the area bosses from the introduction where they stand, Lady Vex on the road to Act 2.
+ * Answers one entry per boss for tour.json.
+ */
+async function bossRound() {
+  const fought = [];
+  const places = new Map();
+  for (const { act, location } of everyLocation) for (const area of location.areas) if (area.boss) places.set(area.boss, { act, location: location.name, area: area.id });
+  for (const id of Object.keys(bosses)) {
+    const name = `boss-${bossSlug(id)}`;
+    const place = places.get(id);
+    editSession((session) => {
+      if (place) {
+        standIn(session, place.act, place.location, place.area);
+        session.defeated_bosses = Object.keys(bosses).filter((other) => other !== id);
+      } else {
+        // The ambush: Act 1 is complete and two guardians of Act 2 have fallen.
+        standIn(session, 1, 'Rivermeet Town', 'town_square');
+        session.defeated_bosses = ['Shard Guardian', 'Corrupted Captain', 'Flame Cultist Leader', 'Corrupted High Priest'];
+      }
+    });
+    await openTitle();
+    await enterWorld();
+    if (place) {
+      const standing = await page.evaluate(() => window.__aiv.contents?.boss ?? null);
+      if (standing?.id !== id || standing.locked) throw new Error(`${name}: the area holds ${JSON.stringify(standing)}`);
+      await walkTo('boss', 2.6);
+      await page.keyboard.press('KeyE');
+    } else {
+      await openMap(null);
+      await page.click('#travel-acts button[data-location="Windswept Plains"]');
+    }
+    await page.waitForFunction((boss) => window.__aiv.screen === 'intro' && window.__aiv.intro === boss && !document.getElementById('boss-intro').hidden && window.__aiv.loading === false, id, { timeout: 60000 });
+    if (!place) await page.waitForFunction(() => window.__aiv.travelling === false && Number(getComputedStyle(document.getElementById('veil')).opacity) <= 0.05, null, { timeout: 15000 }).catch(() => {});
+    const shown = await page.textContent('#boss-intro-name');
+    if (shown !== bosses[id].name) errors.push(`${name}: the introduction names "${shown}"`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+    await page.waitForTimeout(500);
+    await untilOpen();
+    const met = await page.evaluate(() => ({ monster: window.__aiv.battle.view.monster, errors: window.__aiv.modelErrors, plate: document.getElementById('battle-monster').textContent }));
+    if (met.monster.boss_id !== id || !met.monster.is_boss || met.monster.place !== (place ? 'boss' : 'road')) errors.push(`${name}: the fight is against ${met.monster.boss_id} at ${met.monster.place}`);
+    if (!met.plate.includes(bosses[id].name)) errors.push(`${name}: the plate shows "${met.plate}"`);
+    if (met.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(met.errors)}`);
+
+    // The first turn as the dice fall; then one more blow ends it.
+    await page.keyboard.press('KeyA');
+    await page.waitForFunction(() => window.__aiv.battle === null || window.__aiv.battle.locked || window.__aiv.battle.result !== null, null, { timeout: 30000 });
+    await untilOpen();
+    const variety = await canvasVariety();
+    if (variety < 0.05) errors.push(`${name}-fight: the 3D view is blank`);
+    await shot(`${name}-fight`);
+    if (await page.evaluate(() => window.__aiv.battle?.result === null)) {
+      editSession((session) => {
+        session.battle.monster.hp = 1;
+      });
+      writeFileSync(join(dataDir, 'd20.txt'), '20');
+    }
+    await fightUntil('KeyA', 'victory', name);
+    const result = await page.evaluate(() => ({ result: window.__aiv.battle.result, boss: window.__aiv.battle.view.rewards?.boss ?? null }));
+    if (!result.boss) errors.push(`${name}: the victory has no boss rewards`);
+    await page.waitForTimeout(300);
+    fought.push({ id, result: result.result, screenshot: await shot(`${name}-victory`) });
+
+    // Continue: on into the world, or, when this was the last guardian standing, through the ending to the title screen.
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__aiv.screen === 'ending' || (window.__aiv.screen === 'world' && window.__aiv.loading === false && window.__aiv.layout !== null && window.__aiv.travelling === false), null, { timeout: 60000 });
+    const last = result.boss?.campaign_complete === true;
+    if ((await page.evaluate(() => window.__aiv.screen === 'ending')) !== last) errors.push(`${name}: campaign complete ${last}, but the screen is ${await page.evaluate(() => window.__aiv.screen)}`);
+    for (let step = 0; step < 8 && (await page.evaluate(() => window.__aiv.screen === 'ending')); step++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+    }
+    await page.waitForFunction(() => window.__aiv.screen === 'title' || window.__aiv.screen === 'world', null, { timeout: 10000 });
+    const after = await page.evaluate(() => fetch('/api/journal').then((r) => r.json()));
+    const listed = place ? after.journal.acts.flatMap((act) => act.bosses).find((boss) => boss.name === bosses[id].name) : null;
+    if (after.state.pending !== null || (listed && !listed.defeated)) errors.push(`${name}: after the victory: pending ${JSON.stringify(after.state.pending)}, journal ${JSON.stringify(listed)}`);
+  }
+  return fought;
 }
 
 /**
@@ -1349,6 +1608,7 @@ try {
   await page.waitForSelector('#menu', { state: 'visible', timeout: 5000 });
   if (!(await page.evaluate(() => window.__aiv.menuOpen))) errors.push('the menu is visible but __aiv.menuOpen is false');
   await shot('menu');
+  await helpStep('help-menu', '#menu-help', '#menu');
 
   // 8. The menu leads to no other page: every entry of it is a button.
   const links = await page.evaluate(() => [...document.querySelectorAll('#menu a')].map((a) => a.getAttribute('href')));
@@ -2452,6 +2712,20 @@ try {
     }
   } else {
     console.log(`skipped without --serve (the session cannot be edited): ${journeySteps.join(', ')}`);
+  }
+
+  // 16d. The whole campaign on foot: all 51 areas through their gates, then each of the nine bosses to the
+  // victory. What was seen is written to tour.json.
+  if (serve) {
+    const areas = await tour();
+    const fought = await bossRound();
+    writeFileSync(join(out, 'tour.json'), `${JSON.stringify({ areas, bosses: fought }, null, 1)}\n`);
+    const distinct = new Set(areas.map((entry) => `${entry.location}/${entry.area}`));
+    if (areas.length !== 51 || distinct.size !== 51) errors.push(`tour: ${areas.length} areas visited, ${distinct.size} distinct, expected 51`);
+    const won = fought.filter((entry) => entry.result === 'victory');
+    if (fought.length !== 9 || won.length !== 9) errors.push(`tour: ${won.length} of ${fought.length} boss fights won, expected 9 of 9`);
+  } else {
+    console.log('skipped without --serve (the session cannot be edited): the tour of the 51 areas and the boss round');
   }
 
   // 17. A model that does not load: a fresh page in the town square, with the request for the well refused.

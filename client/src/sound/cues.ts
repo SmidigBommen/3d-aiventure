@@ -144,5 +144,7 @@ export const ACTION_SOUNDS: Record<string, SoundCue | null> = {
   confirm_ask: 'click',
   quit: 'click',
   settings_change: 'click',
+  help_open: 'click',
+  help_close: 'click',
   mute: null,
 };

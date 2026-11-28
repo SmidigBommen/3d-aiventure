@@ -6,6 +6,7 @@ import {
   type Choices, type ClassEntry, type CreationStep, type CreationView, type Opening, type PreviewView,
 } from './creation';
 import { slotLine, slotRows, type SavesView } from './saves';
+import { HELP_SECTIONS } from './help';
 import { FOV_RANGE, KEY_LIST, SENSITIVITY_RANGE, clampSettings, type Settings } from './settings';
 import { VOLUME_RANGE, type SoundSettings } from './sound/volume';
 import type { PanelMessage } from './world/sheetPanel';
@@ -368,6 +369,24 @@ export function bindSettingsPanel(handlers: { change: (settings: Settings) => vo
   el('settings-close').addEventListener('click', () => handlers.close());
   el('settings-keys').replaceChildren(...KEY_LIST.map((entry) =>
     node('div', 'settings-key', '', [node('kbd', '', entry.keys), node('span', '', entry.action)])));
+}
+
+/** The "How to play" panel, filled once from HELP_SECTIONS. */
+export function bindHelpPanel(handlers: { close: () => void }): void {
+  el('help-sections').replaceChildren(...HELP_SECTIONS.map((section) => {
+    const block = node('section', 'help-section', '', [
+      node('h3', '', section.title),
+      ...section.lines.map((line) => node('div', 'help-line', '', [node('kbd', '', line.label), node('span', '', line.text)])),
+    ]);
+    block.dataset.section = section.id;
+    return block;
+  }));
+  el('help-close').addEventListener('click', handlers.close);
+}
+
+export function showHelpPanel(on: boolean): void {
+  el('help-panel').hidden = !on;
+  if (on) el('help-panel').scrollTop = 0;
 }
 
 export function showSettingsPanel(on: boolean): void {

@@ -78,6 +78,11 @@ export function hideTitle(): void {
   show(el('title-screen'), false);
 }
 
+/** The title panel back as it was, after a panel that covered it. */
+export function unhideTitle(): void {
+  show(el('title-screen'), true);
+}
+
 /** The loading indicator, shown while an area's models are on their way. `card`: the location one arrives in, in place of the plain text. */
 export function showLoading(on: boolean, card: { title: string; text: string } | null = null): void {
   const panel = el('loading');

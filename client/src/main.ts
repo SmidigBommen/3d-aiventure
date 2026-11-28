@@ -23,12 +23,12 @@ import { createSoundEngine } from './sound/audio';
 import { ACTION_SOUNDS, ambienceFor, resultSounds, stepSound, turnSounds, type Ambience, type SoundCue } from './sound/cues';
 import { DEFAULT_SOUND, SOUND_KEY, gains, parseSound, serializeSound, toggleMute, type SoundSettings } from './sound/volume';
 import {
-  bindCreationPanel, bindOpeningPanel, bindSavesPanel, bindSettingsPanel, forgetCreationStep, renderCreation, renderSaves, renderSettings, renderSound,
-  showCreationFoot, showCreationPanel, showOpening, showSavesPanel, showSettingsPanel, type SaveConfirm, type SavesMode, type SlotAction,
+  bindCreationPanel, bindHelpPanel, bindOpeningPanel, bindSavesPanel, bindSettingsPanel, forgetCreationStep, renderCreation, renderSaves, renderSettings, renderSound,
+  showCreationFoot, showCreationPanel, showOpening, showHelpPanel, showSavesPanel, showSettingsPanel, type SaveConfirm, type SavesMode, type SlotAction,
 } from './startPanel';
 import { buildTitleScene } from './titleScene';
 import {
-  fade, hideHud, hideNotice, hideTitle, showHud, showLoading, showMenu, showMuted, showNotice, showPrompt, showRoadHud, showTitle, showVignette, veil,
+  fade, hideHud, hideNotice, hideTitle, showHud, showLoading, showMenu, showMuted, showNotice, showPrompt, showRoadHud, showTitle, showVignette, unhideTitle, veil,
 } from './ui';
 import { buildAreaScene, type AreaScene } from './world/areaScene';
 import { airFor } from './world/atmosphere';
@@ -157,6 +157,7 @@ declare global {
       readonly saves: Slots | null;
       readonly settings: Settings;
       readonly settingsOpen: boolean;
+      readonly help: boolean;
       // Sound and feel. `sound.cues`: the last 500 cues requested since the page loaded, oldest first (also when
       // muted; none before the first pointerdown or keydown), `count` how many in all. `monster`: where the
       // area's monster wanders (`layout.slots.monster` stays its home). `vignette`: the opacity of the red edge
@@ -186,6 +187,8 @@ function storedSettings(): Settings {
 }
 let settings = storedSettings();
 let settingsOpen = false;
+// The "How to play" panel is on screen, over the menu or over the title screen.
+let helpOpen: 'title' | 'menu' | null = null;
 
 // Sound. Nothing sounds, and no cue is recorded, before the first pointerdown or keydown of the page.
 const CUE_LOG = 500;
@@ -408,6 +411,7 @@ window.__aiv = {
   get saves() { return slots; },
   get settings() { return settings; },
   get settingsOpen() { return settingsOpen; },
+  get help() { return helpOpen !== null; },
   get travel() { return atlas; },
   get journal() { return journal; },
   get arrival() { return arrival; },
@@ -1855,8 +1859,8 @@ function drawSaves(): void {
 }
 
 /** Whether the save slots or the settings can open from where the player is: the menu, or the title screen. */
-const menuShown = (): boolean => inWorld() && menuOpen && !slots && !settingsOpen;
-const titleShown = (): boolean => atTitle() && !busy && !loading && !slots;
+const menuShown = (): boolean => inWorld() && menuOpen && !slots && !settingsOpen && !helpOpen;
+const titleShown = (): boolean => atTitle() && !busy && !loading && !slots && !helpOpen;
 
 /** Opens the save slots: from the menu to save or load, from the title screen to load. */
 async function openSaves(mode: SavesMode): Promise<void> {
@@ -2027,6 +2031,37 @@ bindSettingsPanel({
   close: dismissSettings,
 });
 
+/** "How to play", from the title screen or from the menu, which stays open underneath. Sends nothing. */
+function openHelp(): void {
+  const from = atTitle() ? 'title' : 'menu';
+  if (!(from === 'title' ? titleShown() : menuShown())) return;
+  helpOpen = from;
+  actionSound('help_open');
+  if (from === 'title') hideTitle();
+  else showMenu(false);
+  showHelpPanel(true);
+}
+
+/** Takes the help off the screen. `back`: to where it was opened from. */
+function closeHelp(back = true): void {
+  if (!helpOpen) return;
+  const from = helpOpen;
+  helpOpen = null;
+  showHelpPanel(false);
+  if (!back) return;
+  if (from === 'title') unhideTitle();
+  else showMenu(true);
+}
+
+/** Esc and Close in the help. */
+function dismissHelp(): void {
+  if (!helpOpen) return;
+  actionSound('help_close');
+  closeHelp();
+}
+
+bindHelpPanel({ close: dismissHelp });
+
 /** Quit to title: nothing is sent; the session keeps its character, so Continue is offered. */
 function quitToTitle(): void {
   if (!menuShown()) return;
@@ -2053,6 +2088,7 @@ function setMenu(open: boolean): void {
   // The save slots and the settings are part of the menu: they go with it.
   closeSaves(false);
   closeSettings(false);
+  closeHelp(false);
   showMenu(open);
   if (open) {
     held.clear();
@@ -2094,6 +2130,13 @@ window.addEventListener('keydown', (event) => {
       useSound(toggleMute(soundSettings));
       actionSound('mute');
     }
+    return;
+  }
+  if (helpOpen) {
+    // The help is open: Esc closes it and no other key does anything.
+    if (event.code !== 'Escape') return;
+    event.preventDefault();
+    if (!event.repeat) dismissHelp();
     return;
   }
   if (screen === 'creation') {
@@ -2218,7 +2261,9 @@ for (const [id, kind] of [['menu-inventory', 'inventory'], ['menu-character', 's
 document.getElementById('menu-save')?.addEventListener('click', () => void openSaves('save'));
 document.getElementById('menu-load')?.addEventListener('click', () => void openSaves('load'));
 document.getElementById('menu-settings')?.addEventListener('click', () => openSettings());
+document.getElementById('menu-help')?.addEventListener('click', () => openHelp());
 document.getElementById('menu-quit')?.addEventListener('click', () => quitToTitle());
+document.getElementById('btn-how-to-play')?.addEventListener('click', () => openHelp());
 
 document.getElementById('btn-continue')?.addEventListener('click', () => void enterGame());
 document.getElementById('btn-new-game')?.addEventListener('click', () => void openCreation());
