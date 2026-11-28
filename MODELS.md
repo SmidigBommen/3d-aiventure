@@ -377,3 +377,24 @@ Checks not done
 Size
 - `skeleton_warrior.glb` is 4.6 MB because it carries 95 clips. Removing unused clips would save about 4 MB.
 
+## Fantastic Village Pack (`client/public/models/village/`)
+
+426 models of a stylised medieval village with hand-painted textures: 14 houses (`SM_BLD_body_*`),
+foundations, doors, windows, chimneys, stairs, a water wheel and windmill sails; market stalls, carts,
+barrels, crates, sacks, hay, 113 pieces of food and tableware; fences, stone walls, a wooden palisade
+with gate frames, corners and watchtowers; bridges, street lamps, lanterns, braziers, campfires, signs,
+signposts, flags, a well, a rowboat, a gallows; one tree, grass, leaves and potted plants.
+
+- **Licence:** Fab Standard License, not CC0. See `licenses/fantastic-village-pack.txt`.
+- **Format:** one `NAME.gltf` + `NAME.bin` per model, all pointing at the 36 images in `village/textures/`
+  (WebP, 1024 px at most). A model has its pivot at the origin, Y up, 1 unit = 1 m; the houses are 8 to 14 m
+  tall as drawn.
+- **Catalogue:** `client/public/models/village/catalogue.json` lists every model with its collection in the
+  pack, triangle count, size in metres (width, depth, height, in the pack's Z-up axes), the height of its
+  lowest point (`ground`) and its materials.
+- **Pictures:** `docs/village-pack/*.jpg` show every model with its name (without the `SM_` prefix).
+- **Materials:** matt (roughness 0.9), metal at 0.55/0.6; six materials are cut-outs (`alphaMode: MASK`):
+  chains, grass, plants, flags, hay, pot plants. `M_CLR_yellow_E` is the emissive yellow of lit windows and lamps.
+- **Made with:** `tools/village_pack/fvp_export.py` (Blender 4.5, from the pack's `.blend`), pictures with
+  `fvp_thumbs.py` and `contact_sheet.py`. Collision meshes and the lower levels of detail are left out.
+

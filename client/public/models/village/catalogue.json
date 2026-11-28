@@ -1,0 +1,6912 @@
+[
+ {
+  "name": "SM_BLD_balcony_v01_01",
+  "collection": "balcony",
+  "triangles": 553,
+  "size": [
+   3.16,
+   5.21,
+   6.56
+  ],
+  "ground": -2.57,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_02",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_balcony_v02_01",
+  "collection": "balcony",
+  "triangles": 619,
+  "size": [
+   5.35,
+   4.82,
+   7.98
+  ],
+  "ground": -3.2,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v01_01",
+  "collection": "base",
+  "triangles": 416,
+  "size": [
+   6.47,
+   6.43,
+   1.09
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v02_01",
+  "collection": "base",
+  "triangles": 294,
+  "size": [
+   6.2,
+   6.22,
+   0.63
+  ],
+  "ground": -0.29,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v03_01",
+  "collection": "base",
+  "triangles": 60,
+  "size": [
+   6.0,
+   6.1,
+   0.41
+  ],
+  "ground": -0.23,
+  "materials": [
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v04_01",
+  "collection": "base",
+  "triangles": 848,
+  "size": [
+   6.53,
+   6.66,
+   2.35
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v04_02",
+  "collection": "base",
+  "triangles": 584,
+  "size": [
+   6.21,
+   6.2,
+   2.35
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_base_v05_01",
+  "collection": "base",
+  "triangles": 584,
+  "size": [
+   6.22,
+   6.2,
+   2.35
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v01_01",
+  "collection": "deco",
+  "triangles": 168,
+  "size": [
+   1.64,
+   8.64,
+   1.97
+  ],
+  "ground": -0.88,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v01_v2",
+  "collection": "deco",
+  "triangles": 224,
+  "size": [
+   1.79,
+   8.64,
+   1.98
+  ],
+  "ground": -0.9,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v02_01",
+  "collection": "deco",
+  "triangles": 216,
+  "size": [
+   1.46,
+   8.64,
+   1.87
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v02_02",
+  "collection": "deco",
+  "triangles": 246,
+  "size": [
+   1.56,
+   8.64,
+   1.92
+  ],
+  "ground": -0.84,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v03_01",
+  "collection": "deco",
+  "triangles": 116,
+  "size": [
+   1.63,
+   8.25,
+   1.7
+  ],
+  "ground": -0.32,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v03_02",
+  "collection": "deco",
+  "triangles": 148,
+  "size": [
+   1.63,
+   8.24,
+   1.7
+  ],
+  "ground": -0.32,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_big_v03_03",
+  "collection": "deco",
+  "triangles": 180,
+  "size": [
+   1.63,
+   8.24,
+   1.7
+  ],
+  "ground": -0.32,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v01_01",
+  "collection": "deco",
+  "triangles": 126,
+  "size": [
+   0.58,
+   2.87,
+   1.05
+  ],
+  "ground": -0.25,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v01_02",
+  "collection": "deco",
+  "triangles": 166,
+  "size": [
+   0.58,
+   2.87,
+   1.05
+  ],
+  "ground": -0.25,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v02_01",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.66,
+   3.16,
+   0.7
+  ],
+  "ground": -0.23,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v02_02",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.66,
+   3.16,
+   0.7
+  ],
+  "ground": -0.23,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v03_01",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.66,
+   3.02,
+   0.68
+  ],
+  "ground": -0.27,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v03_02",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.66,
+   3.02,
+   0.68
+  ],
+  "ground": -0.27,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v04_01",
+  "collection": "deco",
+  "triangles": 106,
+  "size": [
+   0.92,
+   3.01,
+   0.94
+  ],
+  "ground": -0.39,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v04_02",
+  "collection": "deco",
+  "triangles": 106,
+  "size": [
+   0.92,
+   3.01,
+   0.94
+  ],
+  "ground": -0.39,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v05_01",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.75,
+   3.01,
+   0.91
+  ],
+  "ground": -0.35,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v05_02",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.75,
+   3.01,
+   0.91
+  ],
+  "ground": -0.35,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v06_01",
+  "collection": "deco",
+  "triangles": 50,
+  "size": [
+   0.89,
+   3.4,
+   0.96
+  ],
+  "ground": -0.14,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v06_02",
+  "collection": "deco",
+  "triangles": 50,
+  "size": [
+   0.89,
+   3.4,
+   0.96
+  ],
+  "ground": -0.14,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v06_03",
+  "collection": "deco",
+  "triangles": 66,
+  "size": [
+   0.86,
+   3.39,
+   0.96
+  ],
+  "ground": -0.14,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_beam_small_v07_01",
+  "collection": "deco",
+  "triangles": 42,
+  "size": [
+   0.5,
+   3.03,
+   0.65
+  ],
+  "ground": -0.26,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_add_v01_01",
+  "collection": "deco",
+  "triangles": 222,
+  "size": [
+   3.8,
+   1.72,
+   4.67
+  ],
+  "ground": -0.19,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_add_v02_01",
+  "collection": "deco",
+  "triangles": 253,
+  "size": [
+   5.35,
+   4.6,
+   8.98
+  ],
+  "ground": -0.34,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_add_v03_01",
+  "collection": "deco",
+  "triangles": 410,
+  "size": [
+   7.34,
+   6.47,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_add_v04_01",
+  "collection": "deco",
+  "triangles": 492,
+  "size": [
+   4.65,
+   4.09,
+   4.21
+  ],
+  "ground": -0.15,
+  "materials": [
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v01_01",
+  "collection": "body",
+  "triangles": 1708,
+  "size": [
+   8.21,
+   7.11,
+   14.28
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v01_02",
+  "collection": "body",
+  "triangles": 1708,
+  "size": [
+   8.21,
+   7.11,
+   14.28
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v02_01",
+  "collection": "body",
+  "triangles": 1128,
+  "size": [
+   7.91,
+   7.88,
+   8.47
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v02_02",
+  "collection": "body",
+  "triangles": 1128,
+  "size": [
+   7.91,
+   7.88,
+   8.47
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v03_01",
+  "collection": "body",
+  "triangles": 912,
+  "size": [
+   7.22,
+   6.9,
+   8.36
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v03_02",
+  "collection": "body",
+  "triangles": 912,
+  "size": [
+   7.22,
+   6.9,
+   8.36
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v04_01",
+  "collection": "body",
+  "triangles": 1644,
+  "size": [
+   7.59,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v04_02",
+  "collection": "body",
+  "triangles": 1644,
+  "size": [
+   7.59,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v05_01",
+  "collection": "body",
+  "triangles": 2242,
+  "size": [
+   10.24,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v05_02",
+  "collection": "body",
+  "triangles": 2242,
+  "size": [
+   10.24,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v06_01",
+  "collection": "body",
+  "triangles": 1780,
+  "size": [
+   10.24,
+   10.21,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v06_02",
+  "collection": "body",
+  "triangles": 1780,
+  "size": [
+   10.24,
+   10.21,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v07_01",
+  "collection": "body",
+  "triangles": 2548,
+  "size": [
+   12.88,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_body_v07_02",
+  "collection": "body",
+  "triangles": 2548,
+  "size": [
+   12.88,
+   12.88,
+   10.78
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v01_01",
+  "collection": "chimney",
+  "triangles": 58,
+  "size": [
+   1.42,
+   1.42,
+   5.7
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v01_02",
+  "collection": "chimney",
+  "triangles": 114,
+  "size": [
+   1.42,
+   1.42,
+   5.7
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v01_03",
+  "collection": "chimney",
+  "triangles": 152,
+  "size": [
+   1.44,
+   1.48,
+   7.38
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v02_01",
+  "collection": "chimney",
+  "triangles": 58,
+  "size": [
+   1.36,
+   1.38,
+   10.31
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v02_02",
+  "collection": "chimney",
+  "triangles": 118,
+  "size": [
+   1.36,
+   1.38,
+   10.31
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_chimney_v02_03",
+  "collection": "chimney",
+  "triangles": 156,
+  "size": [
+   1.44,
+   1.44,
+   12.05
+  ],
+  "ground": -2.0,
+  "materials": [
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_door_v01_01",
+  "collection": "doors",
+  "triangles": 255,
+  "size": [
+   3.21,
+   2.01,
+   3.19
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_metal_01",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_door_v02_01",
+  "collection": "doors",
+  "triangles": 310,
+  "size": [
+   2.45,
+   1.94,
+   3.29
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_rooftiles_01",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_door_v03_01",
+  "collection": "doors",
+  "triangles": 218,
+  "size": [
+   1.95,
+   1.77,
+   2.9
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_metal_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_door_v04_01",
+  "collection": "doors",
+  "triangles": 176,
+  "size": [
+   2.21,
+   0.71,
+   2.84
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_metal_01",
+   "M_stonebrick_02",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v01_01",
+  "collection": "stairs",
+  "triangles": 246,
+  "size": [
+   2.4,
+   3.4,
+   2.06
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v02_01",
+  "collection": "stairs",
+  "triangles": 402,
+  "size": [
+   3.15,
+   5.08,
+   5.87
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v02_02",
+  "collection": "stairs",
+  "triangles": 402,
+  "size": [
+   3.15,
+   5.08,
+   5.87
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v03_v1",
+  "collection": "stairs",
+  "triangles": 302,
+  "size": [
+   3.08,
+   5.08,
+   3.23
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v03_v2",
+  "collection": "stairs",
+  "triangles": 302,
+  "size": [
+   3.08,
+   5.08,
+   3.23
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v04_v1",
+  "collection": "stairs",
+  "triangles": 300,
+  "size": [
+   3.12,
+   5.08,
+   3.26
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_stairs_v04_v2",
+  "collection": "stairs",
+  "triangles": 300,
+  "size": [
+   3.12,
+   5.08,
+   3.26
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_waterwheel_construct",
+  "collection": "deco",
+  "triangles": 1514,
+  "size": [
+   6.24,
+   5.77,
+   7.36
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_metal_02",
+   "M_stonebrick_02",
+   "M_wood_06",
+   "M_wood_07",
+   "M_wood_planks_04"
+  ],
+  "parts": [
+   "SM_BLD_waterwheel"
+  ]
+ },
+ {
+  "name": "SM_BLD_windmill_sail",
+  "collection": "deco",
+  "triangles": 788,
+  "size": [
+   17.07,
+   3.48,
+   17.07
+  ],
+  "ground": -8.53,
+  "materials": [
+   "M_cloth_01",
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v01_01",
+  "collection": "window",
+  "triangles": 304,
+  "size": [
+   2.39,
+   2.02,
+   3.32
+  ],
+  "ground": -0.98,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_rooftiles_01",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v02_01",
+  "collection": "window",
+  "triangles": 253,
+  "size": [
+   2.15,
+   2.22,
+   2.83
+  ],
+  "ground": -0.59,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v03_01",
+  "collection": "window",
+  "triangles": 311,
+  "size": [
+   3.11,
+   3.54,
+   3.74
+  ],
+  "ground": -0.64,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v04_01",
+  "collection": "window",
+  "triangles": 513,
+  "size": [
+   4.28,
+   3.83,
+   3.82
+  ],
+  "ground": -0.71,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v05_01",
+  "collection": "window",
+  "triangles": 277,
+  "size": [
+   4.55,
+   3.69,
+   3.78
+  ],
+  "ground": -0.73,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_rooftiles_01",
+   "M_wall_02",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v06_01",
+  "collection": "window",
+  "triangles": 52,
+  "size": [
+   1.21,
+   0.52,
+   1.3
+  ],
+  "ground": -0.65,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v06_02",
+  "collection": "window",
+  "triangles": 52,
+  "size": [
+   1.21,
+   0.52,
+   1.3
+  ],
+  "ground": -0.65,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v07_01",
+  "collection": "window",
+  "triangles": 66,
+  "size": [
+   1.22,
+   0.41,
+   1.19
+  ],
+  "ground": -0.57,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v07_02",
+  "collection": "window",
+  "triangles": 66,
+  "size": [
+   1.22,
+   0.41,
+   1.19
+  ],
+  "ground": -0.57,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v08_01",
+  "collection": "window",
+  "triangles": 94,
+  "size": [
+   1.13,
+   0.52,
+   0.87
+  ],
+  "ground": -0.43,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v08_02",
+  "collection": "window",
+  "triangles": 94,
+  "size": [
+   1.13,
+   0.52,
+   0.87
+  ],
+  "ground": -0.43,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v08_03",
+  "collection": "window",
+  "triangles": 70,
+  "size": [
+   0.79,
+   0.4,
+   0.87
+  ],
+  "ground": -0.43,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v08_04",
+  "collection": "window",
+  "triangles": 70,
+  "size": [
+   0.79,
+   0.4,
+   0.87
+  ],
+  "ground": -0.43,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_wood_05",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v09_01",
+  "collection": "window",
+  "triangles": 79,
+  "size": [
+   1.25,
+   0.62,
+   0.97
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_CLR_black",
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v09_02",
+  "collection": "window",
+  "triangles": 89,
+  "size": [
+   1.54,
+   0.74,
+   1.22
+  ],
+  "ground": -0.35,
+  "materials": [
+   "M_CLR_black",
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v09_03",
+  "collection": "window",
+  "triangles": 79,
+  "size": [
+   1.25,
+   0.3,
+   0.97
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_BLD_window_v09_04",
+  "collection": "window",
+  "triangles": 89,
+  "size": [
+   1.54,
+   0.43,
+   1.22
+  ],
+  "ground": -0.35,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_ENV_PLANT_grass_village",
+  "collection": "plants",
+  "triangles": 6,
+  "size": [
+   0.58,
+   0.49,
+   0.51
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_ENV_grass_village"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_ENV_PLANT_leaf_village",
+  "collection": "plants",
+  "triangles": 96,
+  "size": [
+   2.04,
+   2.12,
+   0.79
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_ENV_plants_village"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_ENV_TREE_village",
+  "collection": "plants",
+  "triangles": 392,
+  "size": [
+   4.71,
+   4.71,
+   5.94
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_ENV_plants_village",
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v1_01",
+  "collection": "plants",
+  "triangles": 180,
+  "size": [
+   1.06,
+   0.6,
+   0.4
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v1_02",
+  "collection": "plants",
+  "triangles": 180,
+  "size": [
+   1.05,
+   0.6,
+   0.4
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v1_03",
+  "collection": "plants",
+  "triangles": 180,
+  "size": [
+   1.09,
+   0.6,
+   0.43
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v1_04",
+  "collection": "plants",
+  "triangles": 180,
+  "size": [
+   1.12,
+   0.6,
+   0.4
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v2_01",
+  "collection": "plants",
+  "triangles": 128,
+  "size": [
+   0.83,
+   0.76,
+   0.75
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v2_02",
+  "collection": "plants",
+  "triangles": 128,
+  "size": [
+   0.77,
+   0.79,
+   0.7
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v2_03",
+  "collection": "plants",
+  "triangles": 128,
+  "size": [
+   0.78,
+   0.77,
+   0.66
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v2_04",
+  "collection": "plants",
+  "triangles": 128,
+  "size": [
+   0.77,
+   0.74,
+   0.68
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v3_01",
+  "collection": "plants",
+  "triangles": 215,
+  "size": [
+   1.23,
+   1.16,
+   1.3
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v3_02",
+  "collection": "plants",
+  "triangles": 215,
+  "size": [
+   1.23,
+   1.16,
+   1.3
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v3_03",
+  "collection": "plants",
+  "triangles": 215,
+  "size": [
+   1.23,
+   1.16,
+   1.3
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v3_04",
+  "collection": "plants",
+  "triangles": 215,
+  "size": [
+   1.23,
+   1.16,
+   1.3
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v4_01",
+  "collection": "plants",
+  "triangles": 556,
+  "size": [
+   1.6,
+   0.68,
+   0.77
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v5_01",
+  "collection": "plants",
+  "triangles": 380,
+  "size": [
+   1.26,
+   0.78,
+   0.83
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_PLANT_pot_v6_01",
+  "collection": "plants",
+  "triangles": 232,
+  "size": [
+   0.76,
+   0.76,
+   0.94
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_potplants",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_01",
+  "collection": "props",
+  "triangles": 210,
+  "size": [
+   0.77,
+   0.75,
+   0.89
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_02",
+  "collection": "props",
+  "triangles": 224,
+  "size": [
+   0.77,
+   0.75,
+   0.84
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_03",
+  "collection": "props",
+  "triangles": 210,
+  "size": [
+   0.77,
+   0.75,
+   0.84
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_04",
+  "collection": "props",
+  "triangles": 210,
+  "size": [
+   0.77,
+   0.75,
+   0.84
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_05",
+  "collection": "props",
+  "triangles": 210,
+  "size": [
+   0.77,
+   0.75,
+   0.84
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_06",
+  "collection": "props",
+  "triangles": 630,
+  "size": [
+   0.93,
+   1.4,
+   1.24
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_07",
+  "collection": "props",
+  "triangles": 1504,
+  "size": [
+   1.0,
+   2.49,
+   2.1
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_03",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_barrel_08",
+  "collection": "props",
+  "triangles": 344,
+  "size": [
+   1.04,
+   0.97,
+   1.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_03",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_basket_01",
+  "collection": "props",
+  "triangles": 80,
+  "size": [
+   0.55,
+   0.54,
+   0.24
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_basket_02",
+  "collection": "props",
+  "triangles": 80,
+  "size": [
+   0.51,
+   0.47,
+   0.45
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_basket_03",
+  "collection": "props",
+  "triangles": 80,
+  "size": [
+   0.42,
+   0.6,
+   0.23
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bench_01",
+  "collection": "props",
+  "triangles": 124,
+  "size": [
+   1.81,
+   0.64,
+   0.44
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bench_02",
+  "collection": "props",
+  "triangles": 156,
+  "size": [
+   1.89,
+   0.9,
+   1.1
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_board_01",
+  "collection": "props",
+  "triangles": 192,
+  "size": [
+   2.15,
+   0.39,
+   1.54
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_PROP_paper",
+   "M_metal_02",
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_board_02",
+  "collection": "props",
+  "triangles": 100,
+  "size": [
+   2.15,
+   0.25,
+   1.54
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_01",
+  "collection": "food",
+  "triangles": 72,
+  "size": [
+   0.11,
+   0.13,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_02",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.17,
+   0.19,
+   0.29
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_03",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.2,
+   0.22,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_04",
+  "collection": "food",
+  "triangles": 72,
+  "size": [
+   0.11,
+   0.13,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_05",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.17,
+   0.19,
+   0.29
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_06",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.2,
+   0.22,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_07",
+  "collection": "food",
+  "triangles": 72,
+  "size": [
+   0.11,
+   0.13,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_08",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.17,
+   0.19,
+   0.29
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bottle_09",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.2,
+   0.22,
+   0.28
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_metal",
+  "collection": "props",
+  "triangles": 96,
+  "size": [
+   0.35,
+   0.34,
+   0.13
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_wood_01",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.28,
+   0.27,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_wood_02",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.28,
+   0.27,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_wood_03",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.28,
+   0.27,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_wood_04",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.28,
+   0.27,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bowl_wood_05",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.28,
+   0.27,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_box_01",
+  "collection": "props",
+  "triangles": 160,
+  "size": [
+   0.98,
+   1.06,
+   0.97
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_01",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_box_02",
+  "collection": "props",
+  "triangles": 238,
+  "size": [
+   1.57,
+   0.94,
+   0.86
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_wood_planks_01",
+   "M_wood_planks_03"
+  ],
+  "parts": [
+   "SM_PROP_box_lid_02"
+  ]
+ },
+ {
+  "name": "SM_PROP_box_03",
+  "collection": "props",
+  "triangles": 238,
+  "size": [
+   1.57,
+   0.99,
+   0.86
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_wood_planks_01",
+   "M_wood_planks_03"
+  ],
+  "parts": [
+   "SM_PROP_box_lid_03"
+  ]
+ },
+ {
+  "name": "SM_PROP_box_04",
+  "collection": "props",
+  "triangles": 238,
+  "size": [
+   1.56,
+   0.98,
+   0.86
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_01",
+   "M_wood_planks_03"
+  ],
+  "parts": [
+   "SM_PROP_box_lid_04"
+  ]
+ },
+ {
+  "name": "SM_PROP_box_05",
+  "collection": "props",
+  "triangles": 144,
+  "size": [
+   0.63,
+   0.93,
+   0.49
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_01",
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_brazier_01",
+  "collection": "props",
+  "triangles": 366,
+  "size": [
+   1.19,
+   1.23,
+   0.74
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_PROP_wood_log_burn",
+   "M_ember",
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_brazier_02",
+  "collection": "props",
+  "triangles": 246,
+  "size": [
+   1.19,
+   1.23,
+   0.48
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_brazier_03",
+  "collection": "props",
+  "triangles": 292,
+  "size": [
+   0.43,
+   0.31,
+   0.73
+  ],
+  "ground": -0.46,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_brazier_04",
+  "collection": "props",
+  "triangles": 640,
+  "size": [
+   0.9,
+   0.87,
+   1.22
+  ],
+  "ground": -1.23,
+  "materials": [
+   "M_chains",
+   "M_ember",
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_brazier_05",
+  "collection": "props",
+  "triangles": 272,
+  "size": [
+   0.41,
+   0.42,
+   2.18
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bridge_stone_01",
+  "collection": "bridges",
+  "triangles": 432,
+  "size": [
+   3.57,
+   9.33,
+   3.22
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bridge_wood_01",
+  "collection": "bridges",
+  "triangles": 360,
+  "size": [
+   1.99,
+   4.42,
+   1.43
+  ],
+  "ground": 0.05,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bridge_wood_02",
+  "collection": "bridges",
+  "triangles": 408,
+  "size": [
+   2.03,
+   4.42,
+   1.43
+  ],
+  "ground": 0.05,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bridge_wood_03",
+  "collection": "bridges",
+  "triangles": 392,
+  "size": [
+   2.0,
+   4.29,
+   1.77
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bridge_wood_04",
+  "collection": "bridges",
+  "triangles": 440,
+  "size": [
+   2.02,
+   6.79,
+   2.24
+  ],
+  "ground": -0.5,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bucket_01",
+  "collection": "props",
+  "triangles": 128,
+  "size": [
+   0.54,
+   0.6,
+   0.36
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bucket_02",
+  "collection": "props",
+  "triangles": 128,
+  "size": [
+   0.69,
+   0.6,
+   0.37
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bucket_03",
+  "collection": "props",
+  "triangles": 158,
+  "size": [
+   0.71,
+   0.6,
+   0.37
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_laundry",
+   "M_metal_02",
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_bucket_04",
+  "collection": "props",
+  "triangles": 640,
+  "size": [
+   0.66,
+   0.63,
+   0.88
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_06"
+  ],
+  "parts": [
+   "SM_PROP_bucket_04_handle"
+  ]
+ },
+ {
+  "name": "SM_PROP_campfire",
+  "collection": "props",
+  "triangles": 668,
+  "size": [
+   1.02,
+   1.05,
+   0.33
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_ENV_stone",
+   "M_PROP_wood_log_burn"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_campfire_poles",
+  "collection": "props",
+  "triangles": 220,
+  "size": [
+   1.68,
+   0.38,
+   1.13
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_cart_01",
+  "collection": "props",
+  "triangles": 1432,
+  "size": [
+   2.34,
+   4.38,
+   1.68
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": [
+   "SM_PROP_cart_wheel_small_L",
+   "SM_PROP_cart_wheel_small_R"
+  ]
+ },
+ {
+  "name": "SM_PROP_cart_02",
+  "collection": "props",
+  "triangles": 1432,
+  "size": [
+   2.75,
+   4.38,
+   1.94
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": [
+   "SM_PROP_cart_wheel_big_L_02",
+   "SM_PROP_cart_wheel_big_R_02"
+  ]
+ },
+ {
+  "name": "SM_PROP_cart_03",
+  "collection": "props",
+  "triangles": 1672,
+  "size": [
+   2.75,
+   4.38,
+   2.31
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_PROP_hay",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": [
+   "SM_PROP_cart_wheel_big_L_03",
+   "SM_PROP_cart_wheel_big_R_03"
+  ]
+ },
+ {
+  "name": "SM_PROP_cart_wheel_big",
+  "collection": "props",
+  "triangles": 432,
+  "size": [
+   0.35,
+   1.41,
+   1.41
+  ],
+  "ground": -0.71,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_cart_wheel_small",
+  "collection": "props",
+  "triangles": 432,
+  "size": [
+   0.1,
+   0.66,
+   0.66
+  ],
+  "ground": -0.33,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_chair_02",
+  "collection": "props",
+  "triangles": 98,
+  "size": [
+   0.5,
+   0.66,
+   1.17
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_chair_03",
+  "collection": "props",
+  "triangles": 128,
+  "size": [
+   0.54,
+   0.61,
+   0.97
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_clothesline_01",
+  "collection": "props",
+  "triangles": 220,
+  "size": [
+   0.28,
+   2.9,
+   1.29
+  ],
+  "ground": -1.13,
+  "materials": [
+   "M_PROP_laundry",
+   "M_metal_02",
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_clothesline_02",
+  "collection": "props",
+  "triangles": 240,
+  "size": [
+   0.2,
+   2.9,
+   0.99
+  ],
+  "ground": -0.83,
+  "materials": [
+   "M_PROP_laundry",
+   "M_metal_02",
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_clothesline_03",
+  "collection": "props",
+  "triangles": 180,
+  "size": [
+   0.19,
+   2.9,
+   0.45
+  ],
+  "ground": -0.29,
+  "materials": [
+   "M_metal_02",
+   "M_rope"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_coffin",
+  "collection": "props",
+  "triangles": 154,
+  "size": [
+   1.54,
+   2.72,
+   0.79
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_06"
+  ],
+  "parts": [
+   "SM_PROP_coffin_lid"
+  ]
+ },
+ {
+  "name": "SM_PROP_cookingpot_big",
+  "collection": "props",
+  "triangles": 628,
+  "size": [
+   1.61,
+   1.25,
+   0.82
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_cookingpot_small",
+  "collection": "props",
+  "triangles": 446,
+  "size": [
+   0.58,
+   0.63,
+   0.38
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_cookingpot_small_handle",
+  "collection": "props",
+  "triangles": 416,
+  "size": [
+   0.11,
+   0.53,
+   0.31
+  ],
+  "ground": -0.06,
+  "materials": [
+   "M_food",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_crate_01",
+  "collection": "food",
+  "triangles": 280,
+  "size": [
+   0.65,
+   0.89,
+   0.46
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_crate_02",
+  "collection": "food",
+  "triangles": 760,
+  "size": [
+   0.65,
+   0.89,
+   0.51
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_planks_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_crate_03",
+  "collection": "food",
+  "triangles": 696,
+  "size": [
+   0.65,
+   0.89,
+   0.55
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_planks_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_crate_04",
+  "collection": "food",
+  "triangles": 808,
+  "size": [
+   0.65,
+   0.89,
+   0.46
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_planks_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_crate_05",
+  "collection": "food",
+  "triangles": 848,
+  "size": [
+   0.65,
+   0.89,
+   0.47
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food",
+   "M_wood_planks_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_cup",
+  "collection": "props",
+  "triangles": 124,
+  "size": [
+   0.16,
+   0.12,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_door_gate",
+  "collection": "fences",
+  "triangles": 196,
+  "size": [
+   2.06,
+   0.33,
+   1.16
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_metal_01",
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": [
+   "SM_PROP_fence_door"
+  ]
+ },
+ {
+  "name": "SM_PROP_fence_v01_01",
+  "collection": "fences",
+  "triangles": 212,
+  "size": [
+   2.86,
+   0.46,
+   2.01
+  ],
+  "ground": -0.06,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v01_02",
+  "collection": "fences",
+  "triangles": 212,
+  "size": [
+   2.82,
+   0.54,
+   2.01
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v01_03",
+  "collection": "fences",
+  "triangles": 212,
+  "size": [
+   2.8,
+   0.54,
+   2.05
+  ],
+  "ground": -0.08,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v01_04",
+  "collection": "fences",
+  "triangles": 172,
+  "size": [
+   2.79,
+   0.54,
+   2.02
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v01_05",
+  "collection": "fences",
+  "triangles": 140,
+  "size": [
+   3.27,
+   1.25,
+   2.02
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v02_01",
+  "collection": "fences",
+  "triangles": 104,
+  "size": [
+   2.11,
+   0.42,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v02_02",
+  "collection": "fences",
+  "triangles": 104,
+  "size": [
+   2.09,
+   0.39,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v02_03",
+  "collection": "fences",
+  "triangles": 104,
+  "size": [
+   2.09,
+   0.41,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v02_04",
+  "collection": "fences",
+  "triangles": 144,
+  "size": [
+   2.08,
+   0.43,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v03_01",
+  "collection": "fences",
+  "triangles": 84,
+  "size": [
+   2.13,
+   0.42,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v03_02",
+  "collection": "fences",
+  "triangles": 84,
+  "size": [
+   2.06,
+   0.37,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v03_03",
+  "collection": "fences",
+  "triangles": 84,
+  "size": [
+   2.07,
+   0.39,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v03_04",
+  "collection": "fences",
+  "triangles": 104,
+  "size": [
+   2.07,
+   0.42,
+   1.17
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_05",
+   "M_wood_detail_01",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v04_01",
+  "collection": "fences",
+  "triangles": 192,
+  "size": [
+   5.72,
+   0.93,
+   4.01
+  ],
+  "ground": -0.13,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v04_02",
+  "collection": "fences",
+  "triangles": 192,
+  "size": [
+   5.63,
+   1.08,
+   4.02
+  ],
+  "ground": -0.13,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_fence_v04_03",
+  "collection": "fences",
+  "triangles": 192,
+  "size": [
+   5.6,
+   1.08,
+   4.1
+  ],
+  "ground": -0.16,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_firepit",
+  "collection": "props",
+  "triangles": 126,
+  "size": [
+   1.36,
+   1.36,
+   0.23
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_firepit_woodpile",
+  "collection": "props",
+  "triangles": 84,
+  "size": [
+   0.73,
+   0.66,
+   0.28
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_01",
+  "collection": "props",
+  "triangles": 470,
+  "size": [
+   1.23,
+   3.78,
+   5.87
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_02",
+  "collection": "props",
+  "triangles": 470,
+  "size": [
+   1.23,
+   3.78,
+   5.9
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_03",
+  "collection": "props",
+  "triangles": 186,
+  "size": [
+   0.41,
+   0.76,
+   6.56
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_04",
+  "collection": "props",
+  "triangles": 186,
+  "size": [
+   0.41,
+   0.76,
+   6.56
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_05",
+  "collection": "props",
+  "triangles": 186,
+  "size": [
+   0.41,
+   2.86,
+   6.56
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_flag_06",
+  "collection": "props",
+  "triangles": 186,
+  "size": [
+   0.41,
+   2.86,
+   6.56
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_PROP_flags",
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_apple",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.18,
+   0.18,
+   0.18
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_banana_01",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.15,
+   0.38,
+   0.09
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_banana_02",
+  "collection": "food",
+  "triangles": 420,
+  "size": [
+   0.26,
+   0.37,
+   0.17
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bellpepper",
+  "collection": "food",
+  "triangles": 104,
+  "size": [
+   0.16,
+   0.16,
+   0.19
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_01",
+  "collection": "food",
+  "triangles": 30,
+  "size": [
+   0.35,
+   0.17,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_02",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.35,
+   0.35,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_03",
+  "collection": "food",
+  "triangles": 40,
+  "size": [
+   0.13,
+   0.07,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_04",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.18,
+   0.18,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_05",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.18,
+   0.18,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_06",
+  "collection": "food",
+  "triangles": 24,
+  "size": [
+   0.24,
+   0.07,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_07",
+  "collection": "food",
+  "triangles": 36,
+  "size": [
+   0.24,
+   0.32,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_08",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.24,
+   0.6,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_09",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.19,
+   1.04,
+   0.15
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_10",
+  "collection": "food",
+  "triangles": 36,
+  "size": [
+   0.18,
+   0.62,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_bread_11",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.21,
+   0.35,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_broccoli",
+  "collection": "food",
+  "triangles": 94,
+  "size": [
+   0.3,
+   0.39,
+   0.31
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_carrot_01",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.24,
+   0.91,
+   0.13
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_carrot_02",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.1,
+   0.39,
+   0.09
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cauliflower",
+  "collection": "food",
+  "triangles": 120,
+  "size": [
+   0.37,
+   0.37,
+   0.29
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_01",
+  "collection": "food",
+  "triangles": 32,
+  "size": [
+   0.43,
+   0.43,
+   0.13
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_02",
+  "collection": "food",
+  "triangles": 36,
+  "size": [
+   0.48,
+   0.48,
+   0.13
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_03",
+  "collection": "food",
+  "triangles": 20,
+  "size": [
+   0.42,
+   0.16,
+   0.13
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_04",
+  "collection": "food",
+  "triangles": 12,
+  "size": [
+   0.16,
+   0.16,
+   0.11
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_05",
+  "collection": "food",
+  "triangles": 8,
+  "size": [
+   0.14,
+   0.08,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cheese_06",
+  "collection": "food",
+  "triangles": 8,
+  "size": [
+   0.06,
+   0.09,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_chili_01",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.08,
+   0.23,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_chili_02",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.15,
+   0.24,
+   0.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_chili_03",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.15,
+   0.33,
+   0.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_chili_04",
+  "collection": "food",
+  "triangles": 84,
+  "size": [
+   0.17,
+   0.31,
+   0.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_coconut_01",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.22,
+   0.21,
+   0.21
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_coconut_02",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.16,
+   0.16,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_corn",
+  "collection": "food",
+  "triangles": 56,
+  "size": [
+   0.22,
+   0.34,
+   0.12
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cucumber_01",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.14,
+   0.54,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cucumber_02",
+  "collection": "food",
+  "triangles": 36,
+  "size": [
+   0.13,
+   0.32,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_cucumber_03",
+  "collection": "food",
+  "triangles": 22,
+  "size": [
+   0.13,
+   0.12,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_egg_01",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.1,
+   0.1,
+   0.12
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_egg_02",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.11,
+   0.11,
+   0.11
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_egg_03",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.1,
+   0.1,
+   0.12
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_egg_04",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.11,
+   0.11,
+   0.11
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_egg_05",
+  "collection": "food",
+  "triangles": 32,
+  "size": [
+   0.19,
+   0.22,
+   0.03
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_fish_01",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.32,
+   0.38,
+   0.12
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_fish_02",
+  "collection": "food",
+  "triangles": 108,
+  "size": [
+   0.4,
+   0.61,
+   0.36
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_garlic",
+  "collection": "food",
+  "triangles": 88,
+  "size": [
+   0.19,
+   0.19,
+   0.18
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_grapes_01",
+  "collection": "food",
+  "triangles": 414,
+  "size": [
+   0.32,
+   0.2,
+   0.23
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_grapes_02",
+  "collection": "food",
+  "triangles": 414,
+  "size": [
+   0.32,
+   0.2,
+   0.23
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_leek",
+  "collection": "food",
+  "triangles": 62,
+  "size": [
+   0.19,
+   0.59,
+   0.23
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_lemon_01",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.34,
+   0.26,
+   0.16
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_lemon_02",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.15,
+   0.14,
+   0.13
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_lemon_03",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.1,
+   0.14,
+   0.14
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_mango_01",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.2,
+   0.17,
+   0.17
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_mango_02",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.12,
+   0.17,
+   0.17
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_01",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.3,
+   0.49,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_02",
+  "collection": "food",
+  "triangles": 192,
+  "size": [
+   0.52,
+   0.58,
+   0.16
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_03",
+  "collection": "food",
+  "triangles": 192,
+  "size": [
+   0.42,
+   0.58,
+   0.4
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_04",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.37,
+   0.36,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_05",
+  "collection": "food",
+  "triangles": 124,
+  "size": [
+   0.41,
+   0.71,
+   0.53
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_06",
+  "collection": "food",
+  "triangles": 124,
+  "size": [
+   0.37,
+   0.45,
+   0.39
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_07",
+  "collection": "food",
+  "triangles": 108,
+  "size": [
+   0.19,
+   0.38,
+   0.18
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_08",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.24,
+   0.39,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_09",
+  "collection": "food",
+  "triangles": 44,
+  "size": [
+   0.09,
+   0.32,
+   0.02
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_10",
+  "collection": "food",
+  "triangles": 132,
+  "size": [
+   0.27,
+   0.33,
+   0.04
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_meat_11",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.14,
+   0.34,
+   0.09
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_mushroom_01",
+  "collection": "food",
+  "triangles": 118,
+  "size": [
+   0.12,
+   0.13,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_mushroom_02",
+  "collection": "food",
+  "triangles": 118,
+  "size": [
+   0.12,
+   0.13,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_onion",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.17,
+   0.18,
+   0.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_orange_01",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.19,
+   0.18,
+   0.18
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_orange_02",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.12,
+   0.19,
+   0.19
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_pear",
+  "collection": "food",
+  "triangles": 96,
+  "size": [
+   0.15,
+   0.15,
+   0.17
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_plum",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.08,
+   0.09,
+   0.09
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_potato_01",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.14,
+   0.12,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_potato_02",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.12,
+   0.12,
+   0.12
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_potato_03",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.23,
+   0.17,
+   0.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_pumpkin_01",
+  "collection": "food",
+  "triangles": 104,
+  "size": [
+   0.63,
+   0.63,
+   0.48
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_pumpkin_02",
+  "collection": "food",
+  "triangles": 104,
+  "size": [
+   0.39,
+   0.39,
+   0.36
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_pumpkin_03",
+  "collection": "food",
+  "triangles": 104,
+  "size": [
+   0.33,
+   0.33,
+   0.22
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_pumpkin_04",
+  "collection": "food",
+  "triangles": 190,
+  "size": [
+   0.45,
+   0.45,
+   0.4
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_salad",
+  "collection": "food",
+  "triangles": 64,
+  "size": [
+   0.32,
+   0.32,
+   0.27
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_01",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.11,
+   0.3,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_02",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.16,
+   0.5,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_03",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.07,
+   0.36,
+   0.13
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_04",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.11,
+   0.3,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_05",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.16,
+   0.5,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_sausage_06",
+  "collection": "food",
+  "triangles": 60,
+  "size": [
+   0.07,
+   0.36,
+   0.13
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_springonion",
+  "collection": "food",
+  "triangles": 86,
+  "size": [
+   0.11,
+   0.47,
+   0.14
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_tomato",
+  "collection": "food",
+  "triangles": 76,
+  "size": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_turnip",
+  "collection": "food",
+  "triangles": 72,
+  "size": [
+   0.19,
+   0.63,
+   0.17
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_watermelon_01",
+  "collection": "food",
+  "triangles": 80,
+  "size": [
+   0.51,
+   0.46,
+   0.46
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_watermelon_02",
+  "collection": "food",
+  "triangles": 48,
+  "size": [
+   0.42,
+   0.25,
+   0.42
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_watermelon_03",
+  "collection": "food",
+  "triangles": 14,
+  "size": [
+   0.46,
+   0.23,
+   0.11
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_food_watermelon_04",
+  "collection": "food",
+  "triangles": 12,
+  "size": [
+   0.26,
+   0.18,
+   0.04
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_foundation_wood_01",
+  "collection": "props",
+  "triangles": 300,
+  "size": [
+   3.9,
+   2.66,
+   1.06
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_foundation_wood_02",
+  "collection": "props",
+  "triangles": 200,
+  "size": [
+   2.68,
+   2.66,
+   1.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_foundation_wood_03",
+  "collection": "props",
+  "triangles": 340,
+  "size": [
+   5.21,
+   2.66,
+   1.05
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_foundation_wood_04",
+  "collection": "props",
+  "triangles": 240,
+  "size": [
+   4.19,
+   2.66,
+   1.05
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_foundation_wood_05",
+  "collection": "props",
+  "triangles": 470,
+  "size": [
+   5.22,
+   5.18,
+   1.05
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_gallows",
+  "collection": "props",
+  "triangles": 674,
+  "size": [
+   3.9,
+   3.1,
+   5.45
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_02",
+   "M_rope",
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_guillotine",
+  "collection": "props",
+  "triangles": 306,
+  "size": [
+   2.02,
+   2.86,
+   4.24
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_rope",
+   "M_wood_06",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_guillotine_blade",
+  "collection": "props",
+  "triangles": 100,
+  "size": [
+   0.16,
+   1.85,
+   1.91
+  ],
+  "ground": -1.24,
+  "materials": [
+   "M_metal_02",
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hangingboard",
+  "collection": "props",
+  "triangles": 166,
+  "size": [
+   0.4,
+   2.13,
+   1.8
+  ],
+  "ground": -1.53,
+  "materials": [
+   "M_metal_01",
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_01",
+  "collection": "props",
+  "triangles": 320,
+  "size": [
+   1.63,
+   1.29,
+   1.23
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_02",
+  "collection": "props",
+  "triangles": 320,
+  "size": [
+   0.89,
+   0.77,
+   0.61
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_03",
+  "collection": "props",
+  "triangles": 152,
+  "size": [
+   0.87,
+   0.63,
+   0.57
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_04",
+  "collection": "props",
+  "triangles": 456,
+  "size": [
+   0.98,
+   1.25,
+   0.99
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_05",
+  "collection": "props",
+  "triangles": 198,
+  "size": [
+   2.48,
+   2.41,
+   1.3
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_hay_06",
+  "collection": "props",
+  "triangles": 141,
+  "size": [
+   1.47,
+   1.51,
+   0.33
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_PROP_hay"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_horsestation",
+  "collection": "props",
+  "triangles": 376,
+  "size": [
+   2.05,
+   0.33,
+   1.16
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_rope",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_knife_01",
+  "collection": "props",
+  "triangles": 42,
+  "size": [
+   0.7,
+   0.27,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_knife_02",
+  "collection": "props",
+  "triangles": 72,
+  "size": [
+   0.74,
+   0.16,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_ladder",
+  "collection": "props",
+  "triangles": 180,
+  "size": [
+   1.09,
+   0.21,
+   3.25
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_lantern_01",
+  "collection": "streetlamps",
+  "triangles": 204,
+  "size": [
+   0.51,
+   0.59,
+   0.94
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_lantern_02",
+  "collection": "streetlamps",
+  "triangles": 216,
+  "size": [
+   0.51,
+   0.59,
+   0.94
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_lantern_03",
+  "collection": "streetlamps",
+  "triangles": 252,
+  "size": [
+   0.51,
+   0.59,
+   0.94
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_lantern_04",
+  "collection": "streetlamps",
+  "triangles": 324,
+  "size": [
+   0.51,
+   0.59,
+   0.94
+  ],
+  "ground": -0.79,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_mailbox",
+  "collection": "props",
+  "triangles": 280,
+  "size": [
+   0.67,
+   0.36,
+   1.51
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_planks_05",
+   "M_wood_planks_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_shelf_01",
+  "collection": "market",
+  "triangles": 160,
+  "size": [
+   3.16,
+   1.19,
+   0.97
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_shelf_02",
+  "collection": "market",
+  "triangles": 120,
+  "size": [
+   2.93,
+   1.12,
+   0.8
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_shelf_03",
+  "collection": "market",
+  "triangles": 232,
+  "size": [
+   2.93,
+   1.12,
+   1.6
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v01_01",
+  "collection": "market",
+  "triangles": 772,
+  "size": [
+   4.21,
+   3.62,
+   3.5
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_cloth_01",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v01_02",
+  "collection": "market",
+  "triangles": 642,
+  "size": [
+   3.91,
+   3.62,
+   3.47
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v02_01",
+  "collection": "market",
+  "triangles": 624,
+  "size": [
+   4.21,
+   3.62,
+   3.48
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_cloth_01",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v02_02",
+  "collection": "market",
+  "triangles": 494,
+  "size": [
+   3.91,
+   3.62,
+   3.45
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v03_01",
+  "collection": "market",
+  "triangles": 1176,
+  "size": [
+   3.71,
+   3.7,
+   3.82
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_leather",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v03_02",
+  "collection": "market",
+  "triangles": 1176,
+  "size": [
+   3.71,
+   3.7,
+   3.82
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_cloth_01",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v04_01",
+  "collection": "market",
+  "triangles": 1436,
+  "size": [
+   6.68,
+   3.49,
+   3.78
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_cloth_01",
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_market_v04_02",
+  "collection": "market",
+  "triangles": 1364,
+  "size": [
+   6.68,
+   3.49,
+   3.78
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_outhouse",
+  "collection": "props",
+  "triangles": 544,
+  "size": [
+   1.91,
+   1.67,
+   2.72
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_metal_01",
+   "M_wood_planks_06"
+  ],
+  "parts": [
+   "SM_PROP_outhouse_door"
+  ]
+ },
+ {
+  "name": "SM_PROP_pan",
+  "collection": "props",
+  "triangles": 252,
+  "size": [
+   0.44,
+   0.74,
+   0.25
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": [
+   "SM_PROP_pan_lid"
+  ]
+ },
+ {
+  "name": "SM_PROP_paper_01",
+  "collection": "props",
+  "triangles": 8,
+  "size": [
+   0.41,
+   0.51,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_paper"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_paper_02",
+  "collection": "props",
+  "triangles": 8,
+  "size": [
+   0.38,
+   0.5,
+   0.08
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_paper"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_paper_03",
+  "collection": "props",
+  "triangles": 44,
+  "size": [
+   0.47,
+   0.55,
+   0.19
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_PROP_paper"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_paper_04",
+  "collection": "props",
+  "triangles": 44,
+  "size": [
+   0.53,
+   0.2,
+   0.17
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_paper"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_pitchfork",
+  "collection": "props",
+  "triangles": 142,
+  "size": [
+   0.37,
+   1.74,
+   0.17
+  ],
+  "ground": -0.11,
+  "materials": [
+   "M_metal_01",
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_planks_01",
+  "collection": "props",
+  "triangles": 40,
+  "size": [
+   1.92,
+   1.04,
+   0.37
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_planks_02",
+  "collection": "props",
+  "triangles": 60,
+  "size": [
+   1.9,
+   1.9,
+   0.26
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_planks_03",
+  "collection": "props",
+  "triangles": 20,
+  "size": [
+   1.79,
+   1.09,
+   0.12
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_plate_metal_01",
+  "collection": "props",
+  "triangles": 64,
+  "size": [
+   0.67,
+   0.63,
+   0.1
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_plate_metal_02",
+  "collection": "props",
+  "triangles": 64,
+  "size": [
+   0.37,
+   0.35,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_plate_wood",
+  "collection": "props",
+  "triangles": 64,
+  "size": [
+   0.32,
+   0.31,
+   0.05
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_poster_01",
+  "collection": "props",
+  "triangles": 30,
+  "size": [
+   0.37,
+   0.26,
+   0.53
+  ],
+  "ground": -0.47,
+  "materials": [
+   "M_PROP_paper",
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_poster_02",
+  "collection": "props",
+  "triangles": 30,
+  "size": [
+   0.4,
+   0.28,
+   0.53
+  ],
+  "ground": -0.47,
+  "materials": [
+   "M_PROP_paper",
+   "M_metal_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v01_01",
+  "collection": "railings",
+  "triangles": 100,
+  "size": [
+   0.41,
+   3.1,
+   1.03
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v01_02",
+  "collection": "railings",
+  "triangles": 100,
+  "size": [
+   0.34,
+   3.1,
+   1.16
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v02_01",
+  "collection": "railings",
+  "triangles": 220,
+  "size": [
+   0.38,
+   3.18,
+   1.04
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v02_02",
+  "collection": "railings",
+  "triangles": 220,
+  "size": [
+   1.93,
+   3.45,
+   1.44
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v03_01",
+  "collection": "railings",
+  "triangles": 144,
+  "size": [
+   0.34,
+   2.01,
+   1.03
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_railing_v03_02",
+  "collection": "railings",
+  "triangles": 144,
+  "size": [
+   0.37,
+   1.87,
+   1.01
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_rope",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_rowboat",
+  "collection": "props",
+  "triangles": 1250,
+  "size": [
+   2.7,
+   4.06,
+   2.21
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_05",
+   "M_wood_07",
+   "M_wood_planks_03"
+  ],
+  "parts": [
+   "SM_PROP_rowboat_handle_01",
+   "SM_PROP_rowboat_handle_02",
+   "SM_PROP_rowboat_lantern",
+   "SM_PROP_rowboat_paddle_02"
+  ]
+ },
+ {
+  "name": "SM_PROP_rowboat_paddle_01",
+  "collection": "props",
+  "triangles": 190,
+  "size": [
+   2.02,
+   2.02,
+   2.1
+  ],
+  "ground": -1.29,
+  "materials": [
+   "M_metal_02",
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_01",
+  "collection": "food",
+  "triangles": 122,
+  "size": [
+   0.7,
+   0.63,
+   0.49
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_cloth_01",
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_02",
+  "collection": "food",
+  "triangles": 122,
+  "size": [
+   0.7,
+   0.63,
+   0.49
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_cloth_01",
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_03",
+  "collection": "food",
+  "triangles": 122,
+  "size": [
+   0.7,
+   0.63,
+   0.49
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_cloth_01",
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_04",
+  "collection": "food",
+  "triangles": 122,
+  "size": [
+   0.7,
+   0.63,
+   0.49
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_cloth_01",
+   "M_food"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_05",
+  "collection": "props",
+  "triangles": 132,
+  "size": [
+   0.35,
+   0.54,
+   0.52
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_cloth_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_06",
+  "collection": "props",
+  "triangles": 112,
+  "size": [
+   0.67,
+   0.55,
+   0.23
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_cloth_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_07",
+  "collection": "props",
+  "triangles": 122,
+  "size": [
+   0.66,
+   0.68,
+   0.5
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_leather"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_08",
+  "collection": "props",
+  "triangles": 122,
+  "size": [
+   0.62,
+   0.68,
+   0.55
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_leather"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_09",
+  "collection": "props",
+  "triangles": 122,
+  "size": [
+   0.65,
+   0.71,
+   0.49
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_leather"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_10",
+  "collection": "props",
+  "triangles": 122,
+  "size": [
+   0.65,
+   0.75,
+   0.51
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_food",
+   "M_leather"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sack_11",
+  "collection": "props",
+  "triangles": 448,
+  "size": [
+   1.27,
+   1.29,
+   0.36
+  ],
+  "ground": -0.03,
+  "materials": [
+   "M_cloth_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_scroll",
+  "collection": "props",
+  "triangles": 44,
+  "size": [
+   0.4,
+   0.14,
+   0.15
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_paper"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_01",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_02",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_03",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_04",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_05",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_sign_06",
+  "collection": "signposts",
+  "triangles": 502,
+  "size": [
+   0.66,
+   1.83,
+   3.4
+  ],
+  "ground": -0.24,
+  "materials": [
+   "M_PROP_signs",
+   "M_metal_02",
+   "M_rope",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_signpost_01",
+  "collection": "signposts",
+  "triangles": 150,
+  "size": [
+   2.3,
+   2.18,
+   4.12
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_signpost_02",
+  "collection": "signposts",
+  "triangles": 66,
+  "size": [
+   0.54,
+   1.41,
+   3.98
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_PROP_signpost",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_signpost_03",
+  "collection": "signposts",
+  "triangles": 194,
+  "size": [
+   2.39,
+   2.39,
+   4.38
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_PROP_signpost",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_signpost_04",
+  "collection": "signposts",
+  "triangles": 98,
+  "size": [
+   0.32,
+   2.39,
+   4.12
+  ],
+  "ground": -0.1,
+  "materials": [
+   "M_PROP_signpost",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v01_01",
+  "collection": "spikes",
+  "triangles": 264,
+  "size": [
+   2.03,
+   2.3,
+   2.21
+  ],
+  "ground": -0.21,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v01_02",
+  "collection": "spikes",
+  "triangles": 264,
+  "size": [
+   2.06,
+   2.07,
+   2.05
+  ],
+  "ground": -0.17,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v01_03",
+  "collection": "spikes",
+  "triangles": 264,
+  "size": [
+   1.99,
+   2.04,
+   2.04
+  ],
+  "ground": -0.21,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v02_01",
+  "collection": "spikes",
+  "triangles": 506,
+  "size": [
+   4.03,
+   2.44,
+   2.21
+  ],
+  "ground": -0.21,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v02_02",
+  "collection": "spikes",
+  "triangles": 506,
+  "size": [
+   3.82,
+   2.09,
+   2.05
+  ],
+  "ground": -0.17,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spikes_v02_03",
+  "collection": "spikes",
+  "triangles": 484,
+  "size": [
+   3.46,
+   2.14,
+   2.08
+  ],
+  "ground": -0.26,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spoon_01",
+  "collection": "props",
+  "triangles": 126,
+  "size": [
+   0.08,
+   0.26,
+   0.05
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_spoon_02",
+  "collection": "props",
+  "triangles": 126,
+  "size": [
+   0.08,
+   0.26,
+   0.05
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_wood_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stairs_wood_01",
+  "collection": "wood",
+  "triangles": 200,
+  "size": [
+   4.12,
+   2.81,
+   3.61
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stairs_wood_02",
+  "collection": "wood",
+  "triangles": 120,
+  "size": [
+   2.71,
+   2.74,
+   2.06
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stairs_wood_03",
+  "collection": "props",
+  "triangles": 100,
+  "size": [
+   1.28,
+   1.86,
+   1.03
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stepladder",
+  "collection": "props",
+  "triangles": 136,
+  "size": [
+   0.56,
+   0.6,
+   0.76
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stone_01",
+  "collection": "props",
+  "triangles": 92,
+  "size": [
+   1.82,
+   1.79,
+   0.27
+  ],
+  "ground": -0.16,
+  "materials": [
+   "M_ENV_stone"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stone_02",
+  "collection": "props",
+  "triangles": 92,
+  "size": [
+   1.09,
+   1.12,
+   0.18
+  ],
+  "ground": -0.07,
+  "materials": [
+   "M_ENV_stone"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stone_03",
+  "collection": "props",
+  "triangles": 92,
+  "size": [
+   0.84,
+   0.7,
+   0.15
+  ],
+  "ground": -0.09,
+  "materials": [
+   "M_ENV_stone"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stone_04",
+  "collection": "props",
+  "triangles": 46,
+  "size": [
+   1.82,
+   1.79,
+   0.21
+  ],
+  "ground": -0.16,
+  "materials": [
+   "M_ENV_stone"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stool_01",
+  "collection": "props",
+  "triangles": 92,
+  "size": [
+   0.36,
+   0.58,
+   0.33
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_stool_02",
+  "collection": "props",
+  "triangles": 92,
+  "size": [
+   0.43,
+   0.58,
+   0.51
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_06"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v01_01",
+  "collection": "streetlamps",
+  "triangles": 362,
+  "size": [
+   0.86,
+   2.0,
+   3.74
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_metal_02",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v01_02",
+  "collection": "streetlamps",
+  "triangles": 698,
+  "size": [
+   14.95,
+   13.81,
+   5.31
+  ],
+  "ground": -1.57,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_metal_02",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v01_03",
+  "collection": "streetlamps",
+  "triangles": 546,
+  "size": [
+   0.88,
+   2.0,
+   3.74
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_metal_02",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v01_04",
+  "collection": "streetlamps",
+  "triangles": 1056,
+  "size": [
+   0.88,
+   3.22,
+   3.74
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_metal_01",
+   "M_metal_02",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v02_01",
+  "collection": "streetlamps",
+  "triangles": 496,
+  "size": [
+   0.82,
+   1.69,
+   3.78
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_ENV_stone",
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v02_02",
+  "collection": "streetlamps",
+  "triangles": 944,
+  "size": [
+   0.82,
+   2.63,
+   4.02
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_ENV_stone",
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v02_03",
+  "collection": "streetlamps",
+  "triangles": 388,
+  "size": [
+   0.82,
+   1.69,
+   3.77
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_ENV_stone",
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_streetlamp_v02_04",
+  "collection": "streetlamps",
+  "triangles": 728,
+  "size": [
+   0.82,
+   2.63,
+   4.03
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_CLR_yellow_E",
+   "M_ENV_stone",
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_table_01",
+  "collection": "props",
+  "triangles": 132,
+  "size": [
+   1.79,
+   1.14,
+   0.82
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_table_02",
+  "collection": "props",
+  "triangles": 144,
+  "size": [
+   2.41,
+   1.37,
+   0.79
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_wood_planks_03"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_table_03",
+  "collection": "props",
+  "triangles": 84,
+  "size": [
+   1.24,
+   1.12,
+   0.75
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_table_04",
+  "collection": "props",
+  "triangles": 84,
+  "size": [
+   0.64,
+   0.58,
+   0.44
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_treasurechest",
+  "collection": "props",
+  "triangles": 818,
+  "size": [
+   0.82,
+   0.58,
+   0.7
+  ],
+  "ground": -0.02,
+  "materials": [
+   "M_gold",
+   "M_metal_02",
+   "M_wood_planks_05"
+  ],
+  "parts": [
+   "SM_PROP_treasurechest_top"
+  ]
+ },
+ {
+  "name": "SM_PROP_treetrunk_01",
+  "collection": "props",
+  "triangles": 180,
+  "size": [
+   4.84,
+   2.57,
+   1.6
+  ],
+  "ground": -0.06,
+  "materials": [
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_treetrunk_02",
+  "collection": "props",
+  "triangles": 36,
+  "size": [
+   4.59,
+   0.91,
+   0.79
+  ],
+  "ground": -0.01,
+  "materials": [
+   "M_wood_07",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_treetrunk_03",
+  "collection": "props",
+  "triangles": 180,
+  "size": [
+   4.84,
+   2.55,
+   1.62
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_treetrunk_04",
+  "collection": "props",
+  "triangles": 36,
+  "size": [
+   4.59,
+   0.79,
+   0.91
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_trough_01",
+  "collection": "props",
+  "triangles": 284,
+  "size": [
+   1.04,
+   2.61,
+   0.92
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_PROP_hay",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_trough_02",
+  "collection": "props",
+  "triangles": 90,
+  "size": [
+   1.11,
+   2.55,
+   0.82
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_CLR_blue",
+   "M_wood_planks_05"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_walkway_wood",
+  "collection": "wood",
+  "triangles": 200,
+  "size": [
+   2.91,
+   5.79,
+   0.65
+  ],
+  "ground": -0.35,
+  "materials": [
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_stone_small_01",
+  "collection": "fences",
+  "triangles": 16,
+  "size": [
+   0.43,
+   2.98,
+   1.07
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_stone_small_02",
+  "collection": "fences",
+  "triangles": 16,
+  "size": [
+   0.55,
+   2.97,
+   1.18
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_stone_small_03",
+  "collection": "fences",
+  "triangles": 54,
+  "size": [
+   0.47,
+   2.97,
+   1.29
+  ],
+  "ground": 0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_stone_small_04",
+  "collection": "fences",
+  "triangles": 78,
+  "size": [
+   0.92,
+   2.97,
+   1.27
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_stonebrick_02"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood",
+  "collection": "wood",
+  "triangles": 596,
+  "size": [
+   3.6,
+   6.26,
+   10.3
+  ],
+  "ground": -5.14,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_corner_01",
+  "collection": "wood",
+  "triangles": 654,
+  "size": [
+   5.4,
+   5.33,
+   5.21
+  ],
+  "ground": -0.05,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_corner_02",
+  "collection": "wood",
+  "triangles": 578,
+  "size": [
+   4.58,
+   5.63,
+   5.27
+  ],
+  "ground": -0.18,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_gate_frame_01",
+  "collection": "wood",
+  "triangles": 544,
+  "size": [
+   1.53,
+   6.48,
+   7.47
+  ],
+  "ground": -0.17,
+  "materials": [
+   "M_metal_01",
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_planks_07"
+  ],
+  "parts": [
+   "SM_PROP_wall_wood_gate_door_L_01",
+   "SM_PROP_wall_wood_gate_door_R_01"
+  ]
+ },
+ {
+  "name": "SM_PROP_wall_wood_gate_frame_02",
+  "collection": "wood",
+  "triangles": 328,
+  "size": [
+   1.21,
+   6.06,
+   5.92
+  ],
+  "ground": -0.17,
+  "materials": [
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": [
+   "SM_PROP_wall_wood_gate_door_L_02",
+   "SM_PROP_wall_wood_gate_door_R_02"
+  ]
+ },
+ {
+  "name": "SM_PROP_wall_wood_post_01",
+  "collection": "wood",
+  "triangles": 56,
+  "size": [
+   1.15,
+   1.03,
+   5.82
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_post_02",
+  "collection": "wood",
+  "triangles": 16,
+  "size": [
+   0.9,
+   0.96,
+   5.82
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_post_03",
+  "collection": "wood",
+  "triangles": 18,
+  "size": [
+   0.68,
+   0.55,
+   4.84
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_post_04",
+  "collection": "wood",
+  "triangles": 198,
+  "size": [
+   0.89,
+   5.86,
+   4.91
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_stairs_01",
+  "collection": "wood",
+  "triangles": 986,
+  "size": [
+   6.17,
+   6.27,
+   5.41
+  ],
+  "ground": -0.33,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_wall_wood_stairs_02",
+  "collection": "wood",
+  "triangles": 986,
+  "size": [
+   6.17,
+   6.27,
+   5.41
+  ],
+  "ground": -0.33,
+  "materials": [
+   "M_wood_06",
+   "M_wood_detail_01",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_watchtower_wood_01",
+  "collection": "wood",
+  "triangles": 1406,
+  "size": [
+   5.01,
+   4.48,
+   11.21
+  ],
+  "ground": -0.15,
+  "materials": [
+   "M_wood_06",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_watchtower_wood_02",
+  "collection": "wood",
+  "triangles": 1604,
+  "size": [
+   7.34,
+   6.08,
+   13.1
+  ],
+  "ground": -0.27,
+  "materials": [
+   "M_wood_06",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_watchtower_wood_02_small",
+  "collection": "wood",
+  "triangles": 1670,
+  "size": [
+   5.01,
+   4.48,
+   11.3
+  ],
+  "ground": -0.23,
+  "materials": [
+   "M_wood_06",
+   "M_wood_planks_05",
+   "M_wood_planks_07"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_weathervane",
+  "collection": "props",
+  "triangles": 123,
+  "size": [
+   2.09,
+   2.23,
+   3.94
+  ],
+  "ground": -0.04,
+  "materials": [
+   "M_metal_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_well",
+  "collection": "props",
+  "triangles": 590,
+  "size": [
+   2.5,
+   4.48,
+   4.24
+  ],
+  "ground": -0.0,
+  "materials": [
+   "M_metal_02",
+   "M_rooftiles_03",
+   "M_stonebrick_02",
+   "M_wood_05",
+   "M_wood_detail_01"
+  ],
+  "parts": []
+ },
+ {
+  "name": "SM_PROP_well_handle",
+  "collection": "props",
+  "triangles": 218,
+  "size": [
+   0.6,
+   3.33,
+   1.25
+  ],
+  "ground": -0.93,
+  "materials": [
+   "M_rope",
+   "M_wood_05"
+  ],
+  "parts": []
+ }
+]

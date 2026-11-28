@@ -37,9 +37,11 @@ implementer builds the change, and it is merged and deployed when every gate pas
    logic (layout of an area, movement, collision, what can be interacted with, how a list of turn
    events becomes a timeline) and have Vitest tests next to them. Modules that render or touch
    the DOM stay thin. A work item's acceptance tests can only reach the first kind and the API.
-7. **Models** are CC0 files under `client/public/models/`, listed with source and licence in
+7. **Models** are files under `client/public/models/`, listed with source and licence in
    `MODELS.md`. A creature without a fitting model uses the nearest one with a tint and a scale,
-   recorded in the same table. No other licences.
+   recorded in the same table. They are CC0, with one exception the owner added on 2026-11-28:
+   the Fantastic Village Pack in `client/public/models/village/` (Fab Standard License, see
+   `licenses/fantastic-village-pack.txt`). No other licences.
 8. **The smoke test grows with the game.** `execution/smoke.mjs` walks through what exists in a
    real browser and saves a screenshot per step. Each work item extends it to cover what it adds.
    The page exposes `window.__aiv` for it: read-only state plus actions that go through the same

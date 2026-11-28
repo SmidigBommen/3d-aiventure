@@ -1,0 +1,22 @@
+Fantastic Village Pack
+======================
+
+Files: client/public/models/village/ (426 models as glTF, 36 shared textures), converted from the
+pack's Blender file with tools/village_pack/fvp_export.py.
+
+Source:  Fab (fab.com), the "Fantastic Village Pack" listing; downloaded by the repository owner
+         on 2026-11-28 as a free listing.
+Licence: Fab Standard License, as shown on the listing. This is not an open licence. The full text
+         is the Fab End User License Agreement at https://www.fab.com/eula.
+
+What that means for this repository
+-----------------------------------
+The Fab Standard License allows using the assets in a project and distributing that project. It
+does not allow redistributing the assets on their own. These files are part of the game and are
+here so the game can be built; the terms of the rest of this repository do not apply to
+them. Do not copy the files in client/public/models/village/ into another project unless you have
+obtained the pack from Fab yourself. The archive holds no licence or author file; check the
+listing for the author's name before crediting.
+
+The repository owner chose to keep the files in this public repository on 2026-11-28, knowing
+that publishing source assets under this licence is not clearly permitted.
