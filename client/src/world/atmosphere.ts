@@ -9,6 +9,41 @@ export interface Air { drift: Drift; colour: string; count: number; glow: GlowKi
 
 export const MAX_PARTICLES = 200;
 export const MAX_GLOWS = 6;
+// Four lights, the strongest fires of the area. With six the dungeon reference scene sits on the edge of a frame slot in the
+// smoke test's software renderer (50.1 or 66.7 ms from run to run, also on the baseline commit); with four it stays at 50.1 ms.
+export const MAX_FLAMES = 4;
+
+const FIRE = 0xff9a3c;
+const LAMP = 0xffc070;
+const lamp = { colour: LAMP, strength: 18 };
+const lantern = { colour: LAMP, strength: 10 };
+/**
+ * Models that burn: each gets a flickering light, the MAX_FLAMES strongest of an area at least.
+ * `flame` adds a flame for a model that has none of its own. Keys of models.json; every brazier, fire,
+ * lantern and street lamp of the village pack that the dressing can place is here.
+ */
+export const BURNING: Record<string, { colour: number; strength: number; flame?: boolean }> = {
+  'env/dungeon/torch_mounted': { colour: FIRE, strength: 14 },
+  'env/dungeon/torch_lit': { colour: FIRE, strength: 14 },
+  'env/town/lantern_standing': lantern,
+  'village/SM_PROP_campfire': { colour: FIRE, strength: 40, flame: true },
+  'village/SM_PROP_firepit': { colour: FIRE, strength: 36, flame: true },
+  'village/SM_PROP_brazier_01': { colour: FIRE, strength: 22, flame: true },
+  'village/SM_PROP_brazier_03': { colour: FIRE, strength: 14, flame: true },
+  'village/SM_PROP_brazier_04': { colour: FIRE, strength: 16 },
+  'village/SM_PROP_brazier_05': { colour: FIRE, strength: 20, flame: true },
+  'village/SM_PROP_lantern_01': lantern,
+  'village/SM_PROP_lantern_02': lantern,
+  'village/SM_PROP_lantern_03': lantern,
+  'village/SM_PROP_lantern_04': lantern,
+  'village/SM_PROP_streetlamp_v01_01': lamp,
+  'village/SM_PROP_streetlamp_v01_03': lamp,
+  'village/SM_PROP_streetlamp_v01_04': lamp,
+  'village/SM_PROP_streetlamp_v02_01': lamp,
+  'village/SM_PROP_streetlamp_v02_02': lamp,
+  'village/SM_PROP_streetlamp_v02_03': lamp,
+  'village/SM_PROP_streetlamp_v02_04': lamp,
+};
 
 const air = (drift: Drift, colour: string, count: number, glow: GlowKind | null = null): Air => ({ drift, colour, count, glow });
 
@@ -36,7 +71,7 @@ export function airFor(location: string, type: string): Air {
 
 /** The models that glow, per kind. Keys of models.json. The stone arch is the gateway of every area. */
 export const GLOW_MODELS: Record<GlowKind, string[]> = {
-  water: ['env/town/well', 'env/town/bucket_water', 'env/wilderness/water_lily', 'env/wilderness/water_plant'],
+  water: ['village/SM_PROP_well', 'village/SM_PROP_bucket_04', 'env/wilderness/water_lily', 'env/wilderness/water_plant'],
   crystal: ['props/crystal_big', 'props/crystal_cluster'],
   void: ['env/dungeon/arch_stone', 'props/shrine', 'env/dungeon/altar_shrine_candles'],
 };

@@ -1,13 +1,17 @@
 # Models
 
-Every 3D model in the game is CC0. The files are binary glTF (.glb) with embedded textures under
-`client/public/`, so `models/creatures/goblin.glb` below is served at `/models/creatures/goblin.glb`.
-The licence text of each pack is in `licenses/`. 176 files, 32.4 MB.
+The 3D models are CC0, except the Fantastic Village Pack in `client/public/models/village/`, which is under
+the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
+The CC0 files are binary glTF (.glb) with embedded textures under `client/public/`, so
+`models/creatures/goblin.glb` below is served at `/models/creatures/goblin.glb`: 101 files, 27.1 MB.
+The village pack is 426 models as `.gltf` + `.bin` with 36 shared images: 889 files, 10.2 MB.
+The licence text of each pack is in `licenses/`.
 
 `node tools/validate_models.mjs client/public/models` loads every file and prints size, triangles,
 bounds, skin and clip names (needs `@gltf-transform/core` as a dev dependency).
 `node tools/make_model_manifest.mjs` measures the same bounds and triangle counts without any
-package and writes them to `client/src/world/models.json`, which the area dressing reads.
+package and writes them to `client/src/world/models.json`, which the area dressing reads. It measures the
+`.gltf` files of the village pack too (key `village/<NAME>`); `--check` compares all 527 entries.
 
 The environment models and props that the area dressing uses (`client/src/world/dressing.ts`) have
 been drawn in the browser; what turned out differently from this table is noted under
@@ -37,7 +41,7 @@ A tint is a colour multiplied into every material (`material.color.multiply`). "
 | Crystal Golem | `models/creatures/giant.glb` | poly.pizza (Quaternius) | stand-in (blocky giant) | #6fd6ff, emissive #1a4a66 | 0.67 (to 2.6 m; file is 3.88 units tall) | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Idle` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Attack` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|HitRecieve` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Death` | reuses the Stone Golem model |
 | Void Fiend | `models/creatures/demon.glb` | Quaternius Ultimate Monsters | exact | #4b1f7a | 0.75 (to 2.2 m; file is 2.93 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | cartoon horned demon |
 | The Shard Guardian | `models/creatures/robot.glb` | poly.pizza (Quaternius) | stand-in (robot as construct) | #7fd0e0 | 0.67 (to 3.0 m; file is 4.5 units tall) | `RobotArmature\|Robot_Idle` | `RobotArmature\|Robot_Punch` | none | `RobotArmature\|Robot_Death` | no hurt clip; `Robot_No` (head shake) can substitute |
-| Captain Aldric the Unresting | `models/creatures/skeleton_warrior.glb` | KayKit Skeletons | exact | #9fb0c8 | 0.77 (to 2.0 m; file is 2.59 units tall) | `Idle` | `1H_Melee_Attack_Chop` | `Hit_A` | `Death_A` | 95 clips; also `Idle_Combat`, `Taunt`, `Skeletons_Awaken_Floor`, `Death_C_Skeletons`; attach props/sword.glb to the hand bone |
+| Captain Aldric the Unresting | `models/creatures/skeleton_warrior.glb` | KayKit Skeletons | exact | #9fb0c8 | 0.77 (to 2.0 m; file is 2.59 units tall) | `Idle` | `1H_Melee_Attack_Chop` | `Hit_A` | `Death_A` | 95 clips; also `Idle_Combat`, `Taunt`, `Skeletons_Awaken_Floor`, `Death_C_Skeletons`; a sword would go to the hand bone |
 | Lady Vex | `models/creatures/witch.glb` | Quaternius Ultimate Animated Character | exact | #6a2a8a | 0.43 (to 1.8 m; file is 4.15 units tall) | `Idle` | `Punch` | `RecieveHit` | `Death` | witch with hat; the face is flat black by design of the pack |
 | Lady Vex Unbound | `models/creatures/blue_demon.glb` | Quaternius Ultimate Monsters | stand-in (horned demon) | #8a2be2 | 1.06 (to 2.8 m; file is 2.65 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | no visual link to the witch model |
 | High Flamecaller Ssarak | `models/creatures/dino.glb` | Quaternius Ultimate Monsters | stand-in (biped lizard) | #c8452a | 0.73 (to 2.2 m; file is 3.03 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | no robes or staff |
@@ -47,8 +51,6 @@ A tint is a colour multiplied into every material (`material.color.multiply`). "
 | Malachar the Void-touched | `models/creatures/wizard.glb` | Quaternius RPG Characters | exact after tint | #2a1f4a | 0.65 (to 2.0 m; file is 3.06 units tall) | `Idle` | `Spell1` | `RecieveHit` | `Death` | `Spell2` and `Staff_Attack` are further attacks |
 | Elara (shopkeeper) | `models/npcs/woman_dress.glb` | poly.pizza (Quaternius) | exact | none | 0.37 (to 1.7 m; file is 4.65 units tall) | `HumanArmature\|Female_Idle` | `HumanArmature\|Female_Punch` | none | `HumanArmature\|Female_Death` | woman in a red dress, lowest detail of the humans |
 | Innkeeper | `models/npcs/farmer.glb` | poly.pizza (Quaternius) | stand-in (farmer in overalls and hat) | none | 0.99 (to 1.8 m; file is 1.82 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Punch_Right` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | `Wave` and `Interact` suit dialogue |
-| Townsfolk 1 | `models/npcs/adventurer_male.glb` | poly.pizza (Quaternius) | exact | none | 0.98 (to 1.8 m; file is 1.83 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Punch_Right` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | bearded man with backpack |
-| Townsfolk 2 | `models/npcs/adventurer_female.glb` | poly.pizza (Quaternius) | exact | none | 0.98 (to 1.75 m; file is 1.79 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Punch_Right` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | woman with backpack |
 | Traveller | `models/npcs/hooded_adventurer.glb` | poly.pizza (Quaternius) | exact | none | 0.95 (to 1.75 m; file is 1.84 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Sword_Slash` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | hooded woman carrying a sword |
 
 Monsters and bosses: 10 exact, 11 stand-ins. Every character file has a skin and animation clips.
@@ -69,39 +71,13 @@ KayKit Medieval Hexagon pieces are strategy-map miniatures. Their factors are ch
 
 | File | Pack | Description | KB | Tris | Native size | Scale | Size after scale (m) |
 |---|---|---|---|---|---|---|---|
-| `models/env/town/house_a.glb` | KayKit Medieval Hexagon | small house, blue roof; strategy-map miniature, closed shell with no interior | 71 | 1011 | 0.79 x 0.93 x 0.85 | 6.99 | 5.52 x 6.5 x 5.94 |
-| `models/env/town/house_b.glb` | KayKit Medieval Hexagon | taller house with chimney, blue roof; miniature | 97 | 1393 | 0.87 x 1.28 x 1.1 | 6.25 | 5.44 x 8 x 6.88 |
-| `models/env/town/tavern.glb` | KayKit Medieval Hexagon | tavern / inn building, red roof; miniature | 184 | 2992 | 1.17 x 1.4 x 1.33 | 6.07 | 7.1 x 8.5 x 8.08 |
 | `models/env/town/blacksmith.glb` | KayKit Medieval Hexagon | blacksmith building with forge; miniature | 137 | 2410 | 1.29 x 0.99 x 1.25 | 6.57 | 8.47 x 6.5 x 8.21 |
 | `models/env/town/blacksmith_forge.glb` | poly.pizza (Quaternius) | larger blacksmith workshop with forge and chimney | 655 | 7659 | 3.89 x 3 x 3.28 | 1.5 | 5.83 x 4.5 x 4.92 |
-| `models/env/town/market.glb` | KayKit Medieval Hexagon | market building with awnings and goods; miniature | 165 | 3125 | 1.8 x 0.98 x 1.32 | 4.08 | 7.35 x 4 x 5.39 |
-| `models/env/town/market_stand.glb` | poly.pizza (Quaternius) | single market stall with canopy | 83 | 1548 | 0.95 x 1.05 x 1.19 | 2.48 | 2.35 x 2.6 x 2.95 |
 | `models/env/town/church.glb` | KayKit Medieval Hexagon | church with tower; miniature | 104 | 1601 | 1.03 x 1.65 x 1.16 | 7.27 | 7.49 x 12 x 8.44 |
-| `models/env/town/well.glb` | KayKit Medieval Hexagon | roofed stone well; miniature | 58 | 726 | 0.65 x 0.83 x 0.75 | 3.61 | 2.35 x 3 x 2.71 |
 | `models/env/town/tent.glb` | KayKit Medieval Hexagon | canvas tent; miniature | 23 | 86 | 0.52 x 0.52 x 0.52 | 4.81 | 2.5 x 2.5 x 2.5 |
-| `models/env/town/fence_wood.glb` | KayKit Medieval Hexagon | wooden fence section | 31 | 212 | 0.1 x 0.55 x 1.15 | 2 | 0.2 x 1.1 x 2.3 |
-| `models/env/town/fence_wood_gate.glb` | KayKit Medieval Hexagon | wooden fence gate | 36 | 308 | 0.14 x 0.65 x 1.15 | 2 | 0.28 x 1.3 x 2.3 |
-| `models/env/town/fence_stone.glb` | KayKit Medieval Hexagon | low stone wall section | 30 | 284 | 0.2 x 0.27 x 1.15 | 3.33 | 0.67 x 0.9 x 3.83 |
-| `models/env/town/signpost.glb` | poly.pizza (Kenney) | wooden signpost | 6 | 84 | 0.21 x 0.46 x 0.04 | 4.35 | 0.91 x 2 x 0.17 |
 | `models/env/town/lantern_standing.glb` | KayKit Halloween Bits | lantern standing on the ground | 28 | 264 | 0.64 x 0.93 x 0.64 | 0.73 | 0.47 x 0.68 x 0.47 |
-| `models/env/town/lantern_post.glb` | KayKit Halloween Bits | lantern hanging from a wooden post | 42 | 568 | 0.64 x 3.3 x 1.57 | 0.73 | 0.47 x 2.4 x 1.14 |
-| `models/env/town/lantern_hanging.glb` | KayKit Halloween Bits | lantern on a chain, for ceilings or brackets | 35 | 472 | 0.64 x 1.41 x 0.64 | 0.73 | 0.47 x 1.03 x 0.47 |
-| `models/env/town/cart.glb` | poly.pizza (Quaternius) | two-wheeled wooden cart | 106 | 2659 | 0.46 x 0.8 x 0.93 | 2 | 0.92 x 1.6 x 1.86 |
-| `models/env/town/wheelbarrow.glb` | KayKit Medieval Hexagon | wheelbarrow | 35 | 396 | 0.24 x 0.19 x 0.51 | 3 | 0.72 x 0.57 x 1.53 |
-| `models/env/town/barrel.glb` | KayKit Medieval Hexagon | small barrel | 32 | 240 | 0.2 x 0.21 x 0.2 | 4.29 | 0.86 x 0.9 x 0.86 |
-| `models/env/town/barrel_large.glb` | KayKit Dungeon Remastered | large barrel | 43 | 561 | 1.8 x 2 x 1.8 | 0.73 | 1.31 x 1.45 x 1.31 |
-| `models/env/town/barrel_stack.glb` | KayKit Dungeon Remastered | three small barrels stacked | 96 | 1149 | 1.85 x 1.77 x 1 | 0.73 | 1.34 x 1.29 x 0.73 |
-| `models/env/town/keg.glb` | KayKit Dungeon Remastered | keg on a stand, for the inn | 59 | 807 | 1.8 x 2.05 x 2 | 0.73 | 1.31 x 1.49 x 1.45 |
-| `models/env/town/crate_big.glb` | KayKit Medieval Hexagon | closed crate | 24 | 132 | 0.21 x 0.21 x 0.21 | 3.81 | 0.8 x 0.8 x 0.8 |
-| `models/env/town/crate_small.glb` | KayKit Medieval Hexagon | small closed crate | 24 | 132 | 0.14 x 0.14 x 0.14 | 3.57 | 0.5 x 0.5 x 0.5 |
 | `models/env/town/crate_open.glb` | KayKit Medieval Hexagon | open crate | 29 | 260 | 0.33 x 0.21 x 0.2 | 3.81 | 1.26 x 0.8 x 0.76 |
-| `models/env/town/crates_stacked.glb` | KayKit Dungeon Remastered | pile of crates | 101 | 1331 | 2.09 x 2.14 x 2.25 | 0.73 | 1.52 x 1.56 x 1.64 |
-| `models/env/town/sack.glb` | KayKit Medieval Hexagon | grain sack | 20 | 92 | 0.11 x 0.06 x 0.16 | 5 | 0.55 x 0.3 x 0.8 |
-| `models/env/town/bucket_water.glb` | KayKit Medieval Hexagon | bucket of water | 24 | 128 | 0.14 x 0.11 x 0.14 | 3.18 | 0.45 x 0.35 x 0.45 |
 | `models/env/town/weapon_rack.glb` | KayKit Medieval Hexagon | weapon rack | 20 | 42 | 0.2 x 0.24 x 0.13 | 5.83 | 1.17 x 1.4 x 0.76 |
-| `models/env/town/bench.glb` | KayKit Halloween Bits | wooden bench | 27 | 172 | 2 x 0.5 x 0.75 | 0.73 | 1.45 x 0.36 x 0.55 |
-| `models/env/town/table.glb` | KayKit Dungeon Remastered | square wooden table | 33 | 256 | 2 x 1 x 2 | 0.73 | 1.45 x 0.73 x 1.45 |
-| `models/env/town/stool.glb` | KayKit Dungeon Remastered | stool | 28 | 172 | 0.75 x 0.5 x 0.75 | 0.73 | 0.55 x 0.36 x 0.55 |
 | `models/env/wilderness/tree_a.glb` | KayKit Medieval Hexagon | round-crowned tree, very low poly | 20 | 50 | 0.57 x 1.2 x 0.55 | 5.83 | 3.33 x 7 x 3.21 |
 | `models/env/wilderness/tree_b.glb` | KayKit Medieval Hexagon | conifer, very low poly | 24 | 220 | 0.68 x 1.21 x 0.72 | 5.79 | 3.93 x 7 x 4.17 |
 | `models/env/wilderness/tree_c.glb` | poly.pizza (Quaternius) | broadleaf tree with branches | 45 | 2412 | 4.27 x 5.59 x 2.64 | 1.25 | 5.35 x 7 x 3.31 |
@@ -109,8 +85,6 @@ KayKit Medieval Hexagon pieces are strategy-map miniatures. Their factors are ch
 | `models/env/wilderness/trees_group_b.glb` | KayKit Medieval Hexagon | clump of conifers on one base | 53 | 1100 | 1.86 x 1.17 x 1.83 | 5.98 | 11.1 x 7 x 10.9 |
 | `models/env/wilderness/tree_dead_large.glb` | KayKit Halloween Bits | large dead tree | 23 | 256 | 2.3 x 5.07 x 1.38 | 1.18 | 2.72 x 6 x 1.63 |
 | `models/env/wilderness/tree_dead_medium.glb` | KayKit Halloween Bits | dead tree | 22 | 216 | 1.81 x 4.19 x 0.47 | 1.19 | 2.16 x 5 x 0.56 |
-| `models/env/wilderness/tree_pine_autumn.glb` | KayKit Halloween Bits | pine with orange foliage | 33 | 318 | 4.76 x 7.48 x 4.15 | 1.07 | 5.09 x 8 x 4.44 |
-| `models/env/wilderness/tree_pine_yellow.glb` | KayKit Halloween Bits | pine with yellow foliage | 33 | 318 | 3.33 x 5.87 x 3.12 | 1.11 | 3.69 x 6.5 x 3.45 |
 | `models/env/wilderness/tree_stump.glb` | KayKit Medieval Hexagon | cut tree stump | 18 | 16 | 0.17 x 0.33 x 0.16 | 1.82 | 0.31 x 0.6 x 0.29 |
 | `models/env/wilderness/tree_stump_moss.glb` | poly.pizza (Quaternius) | mossy stump with roots | 15 | 232 | 1.36 x 0.62 x 1.03 | 0.97 | 1.32 x 0.6 x 1 |
 | `models/env/wilderness/logs.glb` | KayKit Medieval Hexagon | stack of cut logs | 28 | 220 | 0.69 x 0.21 x 0.33 | 4 | 2.76 x 0.84 x 1.32 |
@@ -123,31 +97,18 @@ KayKit Medieval Hexagon pieces are strategy-map miniatures. Their factors are ch
 | `models/env/wilderness/bush.glb` | poly.pizza (Quaternius) | leafy bush (alpha-textured leaves) | 128 | 360 | 2.07 x 1.19 x 2.07 | 0.84 | 1.74 x 1 x 1.74 |
 | `models/env/wilderness/tall_grass.glb` | poly.pizza (Quaternius) | tall grass tuft (alpha-textured) | 86 | 326 | 0.9 x 1.87 x 0.99 | 0.37 | 0.34 x 0.7 x 0.37 |
 | `models/env/wilderness/mushroom.glb` | poly.pizza (Quaternius) | single mushroom | 10 | 138 | 0.71 x 0.7 x 0.69 | 0.43 | 0.3 x 0.3 x 0.3 |
-| `models/env/wilderness/pumpkin.glb` | KayKit Halloween Bits | pumpkin | 25 | 306 | 1 x 0.7 x 1 | 0.73 | 0.73 x 0.51 x 0.73 |
 | `models/env/wilderness/water_plant.glb` | KayKit Medieval Hexagon | reeds | 20 | 66 | 0.2 x 0.13 x 0.22 | 4 | 0.8 x 0.52 x 0.88 |
 | `models/env/wilderness/water_lily.glb` | KayKit Medieval Hexagon | lily pad | 19 | 68 | 0.15 x 0.02 x 0.14 | 4 | 0.6 x 0.08 x 0.56 |
-| `models/env/wilderness/campfire.glb` | poly.pizza (Quaternius) | campfire: ring of logs, no flame mesh | 30 | 602 | 0.41 x 0.11 x 0.36 | 3 | 1.23 x 0.33 x 1.08 |
-| `models/env/wilderness/bridge_a.glb` | KayKit Medieval Hexagon | stone bridge segment; miniature | 42 | 604 | 1.33 x 1.25 x 1.92 | 3 | 3.99 x 3.75 x 5.76 |
 | `models/env/wilderness/bridge_small.glb` | poly.pizza (Quaternius) | arched wooden footbridge with railings | 71 | 2880 | 6.94 x 2.62 x 2.64 | 1 | 6.94 x 2.62 x 2.64 |
 | `models/env/dungeon/wall.glb` | KayKit Dungeon Remastered | stone wall, 4 x 4 x 1 units | 52 | 494 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
-| `models/env/dungeon/wall_half.glb` | KayKit Dungeon Remastered | half-width wall | 36 | 272 | 2 x 4 x 1 | 0.73 | 1.45 x 2.91 x 0.73 |
-| `models/env/dungeon/wall_corner.glb` | KayKit Dungeon Remastered | wall corner | 48 | 443 | 2.5 x 4 x 2.5 | 0.73 | 1.82 x 2.91 x 1.82 |
-| `models/env/dungeon/wall_tsplit.glb` | KayKit Dungeon Remastered | T junction | 59 | 596 | 4 x 4 x 2.5 | 0.73 | 2.91 x 2.91 x 1.82 |
-| `models/env/dungeon/wall_endcap.glb` | KayKit Dungeon Remastered | wall end piece | 33 | 222 | 1.07 x 4 x 1 | 0.73 | 0.78 x 2.91 x 0.73 |
-| `models/env/dungeon/wall_pillar.glb` | KayKit Dungeon Remastered | wall with engaged pillar | 54 | 540 | 4 x 4 x 1.5 | 0.73 | 2.91 x 2.91 x 1.09 |
 | `models/env/dungeon/wall_broken.glb` | KayKit Dungeon Remastered | wall with broken top | 68 | 784 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
 | `models/env/dungeon/wall_cracked.glb` | KayKit Dungeon Remastered | cracked wall | 135 | 2010 | 4 x 4 x 1.26 | 0.73 | 2.91 x 2.91 x 0.92 |
 | `models/env/dungeon/wall_window_closed.glb` | KayKit Dungeon Remastered | wall with shuttered window | 60 | 664 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
 | `models/env/dungeon/wall_doorway.glb` | KayKit Dungeon Remastered | wall with wooden door; door is the separate node `wall_doorway_door`, 2.75 units tall | 98 | 1068 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
-| `models/env/dungeon/wall_arched.glb` | KayKit Dungeon Remastered | wall with open archway | 68 | 724 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
 | `models/env/dungeon/wall_gated.glb` | KayKit Dungeon Remastered | wall with iron-barred opening | 45 | 449 | 4 x 4 x 1 | 0.73 | 2.91 x 2.91 x 0.73 |
 | `models/env/dungeon/arch_stone.glb` | KayKit Halloween Bits | free-standing stone arch | 44 | 436 | 4.22 x 4.41 x 0.77 | 0.73 | 3.07 x 3.21 x 0.56 |
-| `models/env/dungeon/arch_gate_iron.glb` | KayKit Halloween Bits | stone arch with iron gate | 74 | 868 | 4.22 x 4.41 x 0.77 | 0.73 | 3.07 x 3.21 x 0.56 |
 | `models/env/dungeon/fence_iron_bars.glb` | KayKit Halloween Bits | iron bar fence section | 42 | 380 | 4 x 2.2 x 0.5 | 0.73 | 2.91 x 1.6 x 0.36 |
-| `models/env/dungeon/fence_iron_gate.glb` | KayKit Halloween Bits | iron bar gate | 58 | 620 | 4 x 3 x 0.5 | 0.73 | 2.91 x 2.18 x 0.36 |
 | `models/env/dungeon/floor_tile_large.glb` | KayKit Dungeon Remastered | stone floor, 4 x 4 units | 27 | 188 | 4 x 0.15 x 4 | 0.73 | 2.91 x 0.11 x 2.91 |
-| `models/env/dungeon/floor_tile_small.glb` | KayKit Dungeon Remastered | stone floor, 2 x 2 units | 20 | 66 | 2 x 0.15 x 2 | 0.73 | 1.45 x 0.11 x 1.45 |
-| `models/env/dungeon/floor_tile_small_broken_a.glb` | KayKit Dungeon Remastered | broken floor tile | 22 | 94 | 2 x 0.15 x 2 | 0.73 | 1.45 x 0.11 x 1.45 |
 | `models/env/dungeon/floor_tile_big_grate.glb` | KayKit Dungeon Remastered | floor tile with drain grate | 35 | 292 | 4 x 1.05 x 4 | 0.73 | 2.91 x 0.76 x 2.91 |
 | `models/env/dungeon/floor_dirt_large.glb` | KayKit Dungeon Remastered | dirt floor, 4 x 4 units | 24 | 104 | 4 x 0.21 x 4 | 0.73 | 2.91 x 0.15 x 2.91 |
 | `models/env/dungeon/floor_wood_large.glb` | KayKit Dungeon Remastered | plank floor, 4 x 4 units | 35 | 272 | 4 x 0.15 x 4 | 0.73 | 2.91 x 0.11 x 2.91 |
@@ -156,85 +117,50 @@ KayKit Medieval Hexagon pieces are strategy-map miniatures. Their factors are ch
 | `models/env/dungeon/pillar_decorated.glb` | KayKit Dungeon Remastered | pillar with banner and torch | 61 | 761 | 2.23 x 4 x 1.71 | 0.73 | 1.62 x 2.91 x 1.24 |
 | `models/env/dungeon/pillar_grave.glb` | KayKit Halloween Bits | slim stone pillar | 22 | 94 | 1 x 4.4 x 1 | 0.73 | 0.73 x 3.2 x 0.73 |
 | `models/env/dungeon/column.glb` | KayKit Dungeon Remastered | short round column | 20 | 44 | 0.7 x 1.4 x 0.7 | 0.73 | 0.51 x 1.02 x 0.51 |
-| `models/env/dungeon/stairs.glb` | KayKit Dungeon Remastered | stone stairs up one storey | 42 | 358 | 5 x 5.1 x 4 | 0.73 | 3.63 x 3.71 x 2.91 |
-| `models/env/dungeon/stairs_wide.glb` | KayKit Dungeon Remastered | wide stone stairs | 42 | 358 | 7 x 5.1 x 4 | 0.73 | 5.09 x 3.71 x 2.91 |
 | `models/env/dungeon/stairs_walled.glb` | KayKit Dungeon Remastered | stairs with side walls | 70 | 790 | 5 x 4 x 4 | 0.73 | 3.63 x 2.91 x 2.91 |
 | `models/env/dungeon/rubble_large.glb` | KayKit Dungeon Remastered | large rubble pile | 59 | 788 | 8.13 x 3.5 x 3.18 | 0.73 | 5.91 x 2.54 x 2.31 |
 | `models/env/dungeon/rubble_half.glb` | KayKit Dungeon Remastered | rubble pile | 38 | 390 | 4 x 3.5 x 3 | 0.73 | 2.91 x 2.54 x 2.18 |
 | `models/env/dungeon/barrier.glb` | KayKit Dungeon Remastered | low stone barrier | 23 | 90 | 4 x 1.1 x 0.5 | 0.73 | 2.91 x 0.8 x 0.36 |
-| `models/env/dungeon/torch.glb` | KayKit Dungeon Remastered | unlit hand torch | 29 | 216 | 0.55 x 1.04 x 0.55 | 0.73 | 0.4 x 0.76 x 0.4 |
 | `models/env/dungeon/torch_lit.glb` | KayKit Dungeon Remastered | lit hand torch with flame mesh | 31 | 270 | 0.55 x 1.13 x 0.55 | 0.73 | 0.4 x 0.82 x 0.4 |
 | `models/env/dungeon/torch_mounted.glb` | KayKit Dungeon Remastered | lit torch on wall bracket | 32 | 278 | 0.55 x 1.06 x 0.62 | 0.73 | 0.4 x 0.77 x 0.45 |
-| `models/env/dungeon/candle_lit.glb` | KayKit Dungeon Remastered | lit candle | 22 | 120 | 0.33 x 1.05 x 0.33 | 0.3 | 0.1 x 0.32 x 0.1 |
 | `models/env/dungeon/candle_triple.glb` | KayKit Dungeon Remastered | three candles | 28 | 198 | 0.5 x 0.87 x 0.39 | 0.4 | 0.2 x 0.35 x 0.16 |
 | `models/env/dungeon/banner_red.glb` | KayKit Dungeon Remastered | red wall banner | 24 | 97 | 1.5 x 3.2 x 0.31 | 0.73 | 1.09 x 2.33 x 0.23 |
 | `models/env/dungeon/banner_shield_blue.glb` | KayKit Dungeon Remastered | blue banner with shield | 54 | 639 | 2.23 x 3.2 x 0.37 | 0.73 | 1.62 x 2.33 x 0.27 |
-| `models/env/dungeon/bed_floor.glb` | KayKit Dungeon Remastered | bedroll on the floor | 25 | 232 | 1.5 x 0.56 x 3 | 0.73 | 1.09 x 0.41 x 2.18 |
 | `models/env/dungeon/altar_table.glb` | KayKit Dungeon Remastered | long table with cloth and dishes, usable as altar | 121 | 2035 | 2.06 x 1.89 x 4 | 0.73 | 1.5 x 1.37 x 2.91 |
 | `models/env/dungeon/altar_shrine_candles.glb` | KayKit Halloween Bits | small stone shrine with candles, usable as altar | 35 | 360 | 1.1 x 1.79 x 1.1 | 0.73 | 0.8 x 1.3 x 0.8 |
 | `models/env/dungeon/coffin.glb` | KayKit Halloween Bits | wooden coffin | 34 | 316 | 2 x 1.32 x 3 | 0.73 | 1.45 x 0.96 x 2.18 |
-| `models/env/dungeon/crypt.glb` | KayKit Halloween Bits | crypt building, 6 x 8 x 8 units | 73 | 952 | 6 x 8 x 8 | 0.73 | 4.36 x 5.82 x 5.82 |
 | `models/props/chest.glb` | KayKit Dungeon Remastered | wooden treasure chest, lid is a separate node | 80 | 728 | 1.7 x 1.3 x 1.45 | 0.73 | 1.24 x 0.95 x 1.05 |
 | `models/props/chest_gold.glb` | KayKit Dungeon Remastered | chest filled with gold | 137 | 1568 | 1.7 x 1.3 x 1.45 | 0.73 | 1.24 x 0.95 x 1.05 |
-| `models/props/trunk.glb` | KayKit Dungeon Remastered | small trunk | 26 | 148 | 0.95 x 0.73 x 0.88 | 0.73 | 0.69 x 0.53 x 0.64 |
-| `models/props/box_small.glb` | KayKit Dungeon Remastered | decorated wooden box | 71 | 928 | 1.49 x 1.48 x 1.49 | 0.4 | 0.6 x 0.59 x 0.6 |
 | `models/props/shrine.glb` | KayKit Halloween Bits | roadside stone shrine | 22 | 94 | 1.1 x 2.4 x 1.1 | 0.73 | 0.8 x 1.74 x 0.8 |
 | `models/props/plaque_candles.glb` | KayKit Halloween Bits | stone plaque with candles | 38 | 418 | 2 x 1.13 x 2 | 0.73 | 1.45 x 0.82 x 1.45 |
 | `models/props/statue_stag.glb` | poly.pizza (Quaternius) | stag statue on plinth | 123 | 4042 | 2.31 x 4.63 x 1.27 | 0.65 | 1.5 x 3 x 0.82 |
 | `models/props/statue_horse.glb` | poly.pizza (Quaternius) | rearing horse statue on plinth | 117 | 1849 | 1.74 x 5.85 x 3.38 | 0.6 | 1.04 x 3.5 x 2.02 |
-| `models/props/potion_green.glb` | KayKit Dungeon Remastered | slim green bottle with label | 26 | 144 | 0.37 x 0.89 x 0.37 | 0.35 | 0.13 x 0.31 x 0.13 |
-| `models/props/potion_brown.glb` | KayKit Dungeon Remastered | round brown bottle | 26 | 144 | 0.55 x 0.89 x 0.55 | 0.35 | 0.19 x 0.31 x 0.19 |
-| `models/props/potion_flask_green.glb` | KayKit Dungeon Remastered | wide green flask | 26 | 144 | 0.74 x 0.91 x 0.74 | 0.35 | 0.26 x 0.32 x 0.26 |
-| `models/props/coin.glb` | KayKit Dungeon Remastered | single gold coin | 21 | 80 | 0.36 x 0.13 x 0.36 | 0.3 | 0.11 x 0.04 x 0.11 |
-| `models/props/coins_small.glb` | KayKit Dungeon Remastered | small stack of coins | 38 | 416 | 0.96 x 0.48 x 0.9 | 0.4 | 0.38 x 0.19 x 0.36 |
-| `models/props/coins_large.glb` | KayKit Dungeon Remastered | large pile of coins | 99 | 1776 | 1.44 x 1.16 x 1.66 | 0.5 | 0.72 x 0.58 x 0.83 |
-| `models/props/key.glb` | KayKit Dungeon Remastered | key | 24 | 160 | 0.9 x 0.4 x 0.14 | 0.3 | 0.27 x 0.12 x 0.04 |
-| `models/props/sword.glb` | KayKit Adventurers | one-handed sword | 28 | 300 | 0.5 x 1.78 x 0.13 | 0.73 | 0.36 x 1.29 x 0.09 |
-| `models/props/sword_2handed.glb` | KayKit Adventurers | two-handed sword | 35 | 412 | 0.84 x 2.37 x 0.25 | 0.73 | 0.61 x 1.72 x 0.18 |
-| `models/props/axe.glb` | KayKit Adventurers | one-handed axe | 28 | 274 | 0.71 x 1.24 x 0.18 | 0.73 | 0.52 x 0.9 x 0.13 |
-| `models/props/dagger.glb` | KayKit Adventurers | dagger | 25 | 172 | 0.26 x 1.21 x 0.15 | 0.5 | 0.13 x 0.6 x 0.07 |
-| `models/props/staff.glb` | KayKit Adventurers | wizard staff | 35 | 440 | 0.58 x 2.15 x 0.29 | 0.73 | 0.42 x 1.56 x 0.21 |
-| `models/props/wand.glb` | KayKit Adventurers | wand | 23 | 150 | 0.16 x 0.97 x 0.16 | 0.5 | 0.08 x 0.48 x 0.08 |
-| `models/props/shield_round.glb` | KayKit Adventurers | round shield | 27 | 284 | 0.88 x 0.88 x 0.33 | 0.73 | 0.64 x 0.64 x 0.24 |
-| `models/props/shield_badge.glb` | KayKit Adventurers | heater shield | 26 | 262 | 0.88 x 1.02 x 0.25 | 0.73 | 0.64 x 0.74 x 0.18 |
-| `models/props/shield_square.glb` | KayKit Adventurers | tower shield | 26 | 262 | 0.88 x 1.19 x 0.3 | 0.73 | 0.64 x 0.87 x 0.22 |
 | `models/props/sword_shield_wall.glb` | KayKit Dungeon Remastered | wall decoration: crossed swords behind a shield | 47 | 542 | 2.23 x 1.67 x 0.34 | 0.73 | 1.62 x 1.21 x 0.25 |
 | `models/props/sword_shield_wall_gold.glb` | KayKit Dungeon Remastered | same, gold | 47 | 542 | 2.23 x 1.67 x 0.34 | 0.73 | 1.62 x 1.21 x 0.25 |
 | `models/props/spellbook_open.glb` | KayKit Adventurers | open spellbook | 32 | 292 | 0.83 x 0.57 x 0.22 | 0.73 | 0.6 x 0.41 x 0.16 |
-| `models/props/spellbook_closed.glb` | KayKit Adventurers | closed spellbook | 31 | 292 | 0.29 x 0.57 x 0.43 | 0.73 | 0.21 x 0.41 x 0.31 |
-| `models/props/mug_full.glb` | KayKit Adventurers | full mug | 31 | 426 | 0.53 x 0.55 x 0.4 | 0.3 | 0.16 x 0.17 x 0.12 |
-| `models/props/plate_food.glb` | KayKit Dungeon Remastered | plate of food | 40 | 547 | 1.02 x 0.79 x 0.97 | 0.4 | 0.41 x 0.32 x 0.39 |
 | `models/props/tombstone.glb` | KayKit Halloween Bits | wide gravestone | 28 | 271 | 1.4 x 1.6 x 0.4 | 0.73 | 1.02 x 1.16 x 0.29 |
 | `models/props/gravemarker_a.glb` | KayKit Halloween Bits | rounded grave marker | 20 | 56 | 0.81 x 1.2 x 0.28 | 0.73 | 0.59 x 0.87 x 0.2 |
 | `models/props/gravemarker_b.glb` | KayKit Halloween Bits | cross grave marker | 26 | 136 | 0.8 x 1.18 x 0.41 | 0.73 | 0.58 x 0.86 x 0.3 |
 | `models/props/grave_a.glb` | KayKit Halloween Bits | grave mound with headstone | 31 | 323 | 2 x 2.13 x 1 | 0.73 | 1.45 x 1.55 x 0.73 |
-| `models/props/grave_b.glb` | KayKit Halloween Bits | grave slab with headstone | 30 | 190 | 2 x 2.2 x 1 | 0.73 | 1.45 x 1.6 x 0.73 |
 | `models/props/skull.glb` | KayKit Halloween Bits | skull | 28 | 344 | 0.92 x 0.9 x 0.91 | 0.3 | 0.28 x 0.27 x 0.27 |
 | `models/props/bone.glb` | KayKit Halloween Bits | bone | 24 | 204 | 0.71 x 0.28 x 0.2 | 0.4 | 0.28 x 0.11 x 0.08 |
 | `models/props/ribcage.glb` | KayKit Halloween Bits | ribcage | 67 | 1240 | 0.85 x 0.86 x 0.75 | 0.6 | 0.51 x 0.52 x 0.45 |
 | `models/props/crystal_big.glb` | poly.pizza (Quaternius) | large crystal cluster | 33 | 590 | 1.48 x 1.65 x 1.48 | 0.91 | 1.35 x 1.5 x 1.35 |
 | `models/props/crystal_cluster.glb` | poly.pizza (Quaternius) | small mineral cluster | 88 | 896 | 0.59 x 0.44 x 0.56 | 1.14 | 0.67 x 0.5 x 0.64 |
 | `models/props/anvil.glb` | poly.pizza (Kenney) | anvil on a workbench block | 20 | 258 | 0.31 x 0.27 x 0.27 | 2.22 | 0.69 x 0.6 x 0.6 |
-| `models/props/bookshelf.glb` | KayKit Furniture Bits | low two-shelf bookcase with books | 42 | 482 | 2 x 0.82 x 0.5 | 1 | 2 x 0.82 x 0.5 |
-| `models/props/bookshelf_small.glb` | KayKit Furniture Bits | small bookcase with books | 39 | 532 | 1 x 1.01 x 0.57 | 1 | 1 x 1.01 x 0.57 |
 | `models/props/shelves.glb` | KayKit Dungeon Remastered | tall empty shelving unit | 26 | 152 | 2 x 1.95 x 0.5 | 1 | 2 x 1.95 x 0.5 |
-| `models/props/shelf_large.glb` | KayKit Dungeon Remastered | wall shelf | 21 | 76 | 2 x 0.45 x 0.5 | 0.73 | 1.45 x 0.33 x 0.36 |
 | `models/props/cabinet.glb` | KayKit Furniture Bits | cabinet with decoration | 64 | 1018 | 2.04 x 1.83 x 1 | 1 | 2.04 x 1.83 x 1 |
-| `models/props/book_set.glb` | KayKit Furniture Bits | row of books | 28 | 196 | 0.78 x 0.5 x 0.36 | 0.6 | 0.47 x 0.3 x 0.22 |
 
 ### Seen on screen
 
 - The dressing sets its own scale per use (a target height in metres), so the Scale column above is a
-  starting point, not what is drawn. The town buildings stand outside the town wall as a backdrop at
-  6 to 11 m; the inn front (`tavern.glb`) stands inside at 6.2 m.
-- Bounding boxes are not centred on the origin (`fence_stone.glb` sits 1 unit off in x,
-  `lantern_post.glb` reaches from -0.22 to 1.35 in z). Models are placed by bounding box.
+  starting point, not what is drawn. The town's houses, its inn front, its stalls and its wall come from the
+  village pack (last section).
+- Bounding boxes are not centred on the origin. Models are placed by bounding box.
 - `arch_stone.glb`: the legs stand 3.0 units apart up to 2 units of height, the capitals narrow the
   opening to 2.78 units, the curve starts at 2.75 and the opening is 3.5 units high in the middle.
 - `floor_tile_large.glb` is irregular flagstones, not square tiles, and takes a tint well.
   `floor_dirt_large.glb` is a thin dirt slab with loose stones; from above it reads as scattered pebbles.
-- `tavern.glb` carries a large barrel over the door, which makes it readable as an inn from across an area.
-- `market_stand.glb` is a dark timber frame with a small awning, darker than the pack preview suggests.
 - `hill.glb` scaled to 6 m is a flat-topped mesa about 20 m wide; it works as a mountain backdrop.
 - `crystal_cluster.glb` carries shape keys (morph targets). They are dropped on load, because the scenery is drawn instanced.
 - `bush.glb` is the only file with a blended material; it is drawn cut out (`alphaTest`) and double-sided.
@@ -270,7 +196,7 @@ the height is in metres after scaling. Wide models are kept low so that they sta
 
 | Search marker | Location type | File | Height |
 |---|---|---|---|
-| trail marker | wilderness | `models/env/town/signpost.glb` | 1.1 |
+| tree stump | wilderness | `models/env/wilderness/tree_stump.glb` | 0.6 |
 | pile of rubble | dungeon | `models/env/dungeon/rubble_half.glb` | 0.5 |
 | open crate | town | `models/env/town/crate_open.glb` | 0.7 |
 
@@ -295,7 +221,7 @@ as before.
 
 | Event | Area special | Landmark |
 |---|---|---|
-| bridge_runes | mysterious_runes | `models/env/wilderness/bridge_a.glb` |
+| bridge_runes | mysterious_runes | `models/village/SM_PROP_bridge_stone_01.gltf` |
 | cellar_cache | hidden_treasure | `models/props/chest.glb` |
 | dwarven_forge | magical_forge | `models/env/town/blacksmith_forge.glb` |
 | priests_passage | hidden_passage | `models/env/dungeon/wall_gated.glb` |
@@ -311,10 +237,9 @@ as before.
 
 | Landmark | Where | File | Height |
 |---|---|---|---|
-| travel signpost (`landmark: 'travel'`) | the starting area of each of the 8 locations, every location type | `models/env/town/signpost.glb` | 2.6 |
+| travel signpost (`landmark: 'travel'`) | the starting area of each of the 8 locations, every location type | `models/village/SM_PROP_signpost_01.gltf` to `_04` (one per area, chosen by the area's seed) | 2.7 to 3.2 (the pack's size times 0.9) |
 
-It is the same file as the trail marker of the wilderness search spot, which stands 1.1 m high. The player
-opens the map at it. The road of Lady Vex's ambush is dressed with the default wilderness theme
+The player opens the map at it. The road of Lady Vex's ambush is dressed with the default wilderness theme
 (`ROAD_SPEC`) and needs no model of its own; its dirt road and the crown of the ending are plain geometry.
 
 ### Bosses in a fight
@@ -349,7 +274,7 @@ Creatures
 - Lady Vex Unbound (`blue_demon.glb`) has no visual link to Lady Vex (`witch.glb`).
 - Khal Toruun has no mount and no nomad clothing; the model is an armoured old king.
 - Missing clips: `tree_spirit.glb` has no death; `snake.glb` has no hurt and no death; `robot.glb` has no hurt.
-- `knight.glb`, `goblin.glb`, `witch.glb` and `skeleton_warrior.glb` carry no weapon mesh. Attach `props/sword.glb` or `props/staff.glb` to a hand bone if a weapon should show.
+- `knight.glb`, `goblin.glb`, `witch.glb` and `skeleton_warrior.glb` carry no weapon mesh. No weapon model is in the repository any more; one would have to be added and attached to a hand bone.
 - `dragon.glb`, `ghost.glb` and `ghost_skull.glb` are modelled hovering above the origin (0.3 to 1.6 units). Place them by bounding box, not by origin.
 
 Style
@@ -357,10 +282,9 @@ Style
 - Tint multiplies the existing colours. On the brightly coloured Ultimate Monsters a dark tint gives a muddy result; replacing `material.color` or adding emissive works better there.
 
 Environment
-- Town buildings come from a hex strategy kit: miniatures without interiors, doors too small to measure. Their scale factors target overall building height, not a 2 m door. Only `blacksmith_forge.glb` and `market_stand.glb` are modelled at walk-up scale.
-- Wilderness is thin: one bush, one grass tuft, one mushroom, four rocks of 18 to 40 triangles. The campfire has no flame mesh.
+- The three town buildings left from the hex strategy kit (`church.glb`, `blacksmith.glb`, `blacksmith_forge.glb`) are miniatures without interiors, doors too small to measure. Their scale factors target overall building height, not a 2 m door. Only `blacksmith_forge.glb` is modelled at walk-up scale.
+- Wilderness is thin: one bush, one grass tuft, one mushroom, four rocks of 18 to 40 triangles.
 - No dedicated altar or forge prop. `altar_table.glb` and `altar_shrine_candles.glb` stand in for the altar; the anvil is a small workbench anvil; the forge exists only inside the two blacksmith buildings.
-- The signpost is a plain 84-triangle post with blank boards.
 - `bush.glb` and `tall_grass.glb` use alpha-textured leaves; set `alphaTest` and `side: DoubleSide`.
 
 Sources not used
@@ -398,3 +322,86 @@ signposts, flags, a well, a rowboat, a gallows; one tree, grass, leaves and pott
 - **Made with:** `tools/village_pack/fvp_export.py` (Blender 4.5, from the pack's `.blend`), pictures with
   `fvp_thumbs.py` and `contact_sheet.py`. Collision meshes and the lower levels of detail are left out.
 
+### How the game uses it
+
+`client/src/world/dressing.ts` builds the eight locations from the pack; `node execution/dressing_report.mjs
+--locations` prints every pack model per location and role, `node execution/dressing_report.mjs WORD` the models
+of the areas whose name contains the word.
+
+**Two scales** (`client/src/world/village.ts`). The pack is modelled larger than life: a house door is 2.9 m high
+in the file and a street lamp 3.7 m.
+
+| Constant | Value | Applies to | Why |
+|---|---|---|---|
+| `VILLAGE_BUILDING_SCALE` | 0.75 | every `SM_BLD_` model, exactly, on all three axes | a door of 2.2 m, seen from an eye height of 1.7 m; the eaves stay in view |
+| `VILLAGE_PROP_SCALE` | 0.9 | every other pack model, each axis within 0.8 to 1.25 times it (the dressing uses 0.82 to 1.22) | a barrel of 0.75 m, hip height; the range lets a run of fence pieces fill its stretch of the edge and gives props of one model different sizes |
+
+A pack prop or landmark stands with its pivot on the floor (`y` 0). Things laid on or beside another one (goods
+on a stall, pots over a fire, laundry over a fence) have the role `detail` and no solid box.
+
+**Per location**
+
+| Location | Edge of the floor | Backdrop | Landmarks | Props and details |
+|---|---|---|---|---|
+| Rivermeet Town | low stone walls (`wall_stone_small_01` to `_04`), plank fences (`fence_v01_*`) and rail fences in single areas, `fence_door_gate` as filler | the 14 houses (`BLD_body_*`), at most five kinds per area, the same kind never side by side; `ENV_TREE_village` | well (`PROP_well`, town_center), stall with goods (`market_v0n_01`, shop), a house as the inn front (`BLD_body_v02_*`, `v03_*`), stone bridge (`bridge_stone_01`, mysterious_runes), signpost | street lamp, barrels, crates, boxes, sacks, baskets, benches, flags, potted plants, carts, hay, market stalls and shelves with goods, clotheslines, rowboat at the docks |
+| Whispering Woods | (old trees) | (old trees) | signpost | fire pit with wood pile, tree trunks, a cart, hay, fence pieces, spikes |
+| Abandoned Watchtower | (old dungeon walls) with lanterns `lantern_01` to `_04` on them | none | signpost | braziers, lanterns, barrels, crates, boxes, tables, chairs, benches, hay, troughs, a horse station, spikes |
+| Emberforge Mountains | palisade (`wall_wood_post_04`, filler `_02`) and a watchtower (`watchtower_wood_01`) around the mining camp | (old rocks) | signpost | camp fire with poles and pot, braziers, lanterns, carts, barrels, crates, boxes |
+| Sunken Temple of Dariel | (old dungeon walls) with lanterns | none | signpost | braziers, treasure chests, rowboat on the coast, benches, a table |
+| Windswept Plains | rail fences (`fence_v02_*`, `fence_v03_*`, filler `fence_v01_05`) | (old hills) | signpost | camp fire with poles and pot, tent stalls (`market_v0n_01`) with goods in the nomad camp, flags, hay, spikes, coffins on the battlefield, a cart |
+| The Crystalline Caves | (old cave walls) with lanterns | none | camp fire (rest), signpost | braziers, lanterns, crates, sacks |
+| The Convergence | (old dungeon walls) with lanterns | none | signpost | braziers, spikes, coffins, a guillotine, tables, benches |
+
+**What burns** (`BURNING` in `client/src/world/atmosphere.ts`): `PROP_campfire`, `PROP_firepit`, the braziers
+`_01`, `_03`, `_04`, `_05`, the lanterns `_01` to `_04` and the street lamps `v01_01`, `v01_03`, `v01_04`, `v02_01`
+to `_04`. The strongest `MAX_FLAMES` (4) of an area get a flickering light. A town area asks for one street lamp,
+not two: every light is paid for by the whole scene, and a second lamp cost the town square a frame slot in the
+software renderer of the smoke test.
+
+**Not used:** four models whose file does not have the size the catalogue gives: `SM_PROP_bridge_wood_04`,
+`SM_PROP_railing_v02_02`, `SM_PROP_streetlamp_v01_02` and `SM_PROP_wall_wood` (the palisade piece with the
+walkway, whose lowest point is under its pivot). The palisade is therefore built from the posts
+`SM_PROP_wall_wood_post_04`, which stand on their pivot.
+
+**Abandoned Watchtower:** its seven areas are roofed, as every dungeon area is, with a ceiling of 3.5 to 6 m.
+The pack's palisade, gate frames and wooden watchtowers are 5 to 13 m tall and do not fit under it at the one
+prop scale. They stand at the Abandoned Mining Camp of the Emberforge Mountains, which is open to the sky. The
+Watchtower gets the pack's props and lights: braziers, lanterns on the walls, barrels, crates, tables, hay and
+troughs in the stable.
+
+**The Crystalline Caves** get more than the signpost: lanterns on the cave walls, braziers and a few crates and
+sacks in every area, and the camp fire as the rest landmark.
+
+**Drawn as:** the loader (`client/src/world/modelLoader.ts`) reads a `.gltf` without its materials and images
+and gives each of the pack's materials one shared Lambert material; an image is asked for once per page load
+(`window.__aiv.textures` lists them). The six cut-out materials are drawn with `alphaTest` 0.5, double-sided,
+writing depth. The scenery of the CC0 packs is drawn with Lambert materials as well (every standard material
+without metal), so both kinds answer the light alike; creatures keep the materials of their files.
+
+### Old models the pack replaced
+
+Deleted, because the pack has the thing:
+`env/town/house_a`, `house_b`, `tavern`, `market`, `market_stand`, `well`, `fence_wood`, `fence_wood_gate`,
+`fence_stone`, `signpost`, `lantern_post`, `lantern_hanging`, `cart`, `barrel`, `barrel_large`, `barrel_stack`,
+`keg`, `crate_big`, `crate_small`, `crates_stacked`, `sack`, `bucket_water`, `bench`, `table`, `stool`,
+`wheelbarrow`; `env/wilderness/campfire`, `bridge_a`.
+
+Deleted, because nothing in `client/src` used them: `env/wilderness/tree_pine_autumn`, `tree_pine_yellow`,
+`pumpkin`; `env/dungeon/wall_half`, `wall_corner`, `wall_tsplit`, `wall_endcap`, `wall_pillar`, `wall_arched`,
+`arch_gate_iron`, `fence_iron_gate`, `floor_tile_small`, `floor_tile_small_broken_a`, `stairs`, `stairs_wide`,
+`torch`, `candle_lit`, `bed_floor`, `crypt`; `props/trunk`, `box_small`, `potion_green`, `potion_brown`,
+`potion_flask_green`, `coin`, `coins_small`, `coins_large`, `key`, `sword`, `sword_2handed`, `axe`, `dagger`,
+`staff`, `wand`, `shield_round`, `shield_badge`, `shield_square`, `spellbook_closed`, `mug_full`, `plate_food`,
+`grave_b`, `bookshelf`, `bookshelf_small`, `shelf_large`, `book_set`; `npcs/adventurer_male`, `adventurer_female`.
+
+Old town models that stay, with what the pack lacks:
+
+| File | Used for | The pack has no |
+|---|---|---|
+| `models/env/town/church.glb` | the church behind the wall of the town square | church or tower with a spire |
+| `models/env/town/blacksmith.glb` | the smithy behind the wall of the market | smithy; its houses have no chimney with a forge |
+| `models/env/town/blacksmith_forge.glb` | the landmark of `magical_forge` | forge or anvil |
+| `models/env/town/tent.glb` | the tents of the nomad camp and the camps of the wilderness | tent (its market stalls have cloth roofs, no walls) |
+| `models/env/town/weapon_rack.glb` | the guard rooms of the watchtower and the fortress | weapon or rack |
+| `models/env/town/lantern_standing.glb` | the ring of the boss arenas | lantern that stands on the floor; its four hang from a hook and are fixed to the walls |
+| `models/env/town/crate_open.glb` | the search marker of a town area | open crate |

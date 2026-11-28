@@ -111,6 +111,7 @@ const errors = [];
 // checks where they lead (`redirectStep`).
 const RETIRED = /^\/(classic|character|game|battle|shop|inventory|saves)([/?#].*)?$/;
 let redirectStep = false;
+let textureRequests = 0; // requests for images of the village pack, over the whole run
 // What one step lets through of what it causes on purpose (server-silent: its aborted request).
 let letThrough = () => false;
 /** Reports what goes wrong on a page. A line for which `tolerate` answers true is let through. */
@@ -121,6 +122,18 @@ function watch(p, tolerate = () => false) {
   p.on('response', (r) => r.status() >= 400 && report(`${r.status()} ${r.url()}`));
   p.on('requestfailed', (r) => report(`request failed: ${r.url()}`));
   p.on('request', (r) => !redirectStep && RETIRED.test(new URL(r.url()).pathname) && errors.push(`a request to ${r.url()}`));
+  // village-textures: an image of the village pack is asked for once per page load, however many models use it.
+  let asked = new Set();
+  p.on('framenavigated', (frame) => {
+    if (frame === p.mainFrame()) asked = new Set();
+  });
+  p.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (!path.startsWith('/models/village/textures/')) return;
+    textureRequests += 1;
+    if (asked.has(path)) errors.push(`village-textures: ${path} was requested twice in one page load`);
+    asked.add(path);
+  });
 }
 // `page` is the page the helpers drive: the one of the walk-through, or, inside `inParallel`, the page of the
 // worker that runs the code (`scope` holds it, with the id of that worker's session file).
@@ -189,6 +202,39 @@ async function worldShot(name, missing = []) {
   }
   if (!(seen.triangles > 0 && seen.triangles <= MAX_TRIANGLES)) errors.push(`${name}: ${seen.triangles} triangles in the frame, the limit is ${MAX_TRIANGLES}`);
   return { file, triangles: seen.triangles, variety };
+}
+
+// The kinds of things in the village pack, by the model's name after "village/SM_"; the first pattern that matches.
+const VILLAGE_KINDS = [
+  ['house', /^BLD_body_v\d\d_\d\d$/], ['house_part', /^BLD_/], ['stall', /^PROP_market_v\d\d_\d\d$/],
+  ['goods', /^PROP_(crate|sack|barrel|basket|box)_\d\d$/], ['goods', /^PROP_food_/], ['goods', /^PROP_market_shelf_/],
+  ['cart', /^PROP_cart_\d\d$/], ['bench', /^PROP_bench_/], ['lamp', /^PROP_streetlamp_/], ['lantern', /^PROP_lantern_/],
+  ['fire', /^PROP_(brazier_\d\d|campfire|firepit)$/], ['cooking', /^PROP_(cookingpot_.*|campfire_poles)$/],
+  ['sign', /^PROP_(sign_\d\d|signpost_\d\d|hangingboard)$/], ['flag', /^PROP_flag_/], ['fence', /^PROP_fence_/],
+  ['stone_wall', /^PROP_wall_stone_small_/], ['well', /^PROP_well$/], ['plant', /^PROP_PLANT_pot_/], ['laundry', /^PROP_clothesline_/],
+  ['palisade', /^PROP_wall_wood/], ['watchtower', /^PROP_watchtower_wood_/], ['bridge', /^PROP_bridge_/], ['hay', /^PROP_hay_/],
+  ['boat', /^PROP_rowboat$/], ['grim', /^PROP_(gallows|coffin|guillotine|spikes_.*)$/],
+];
+function villageKind(model) {
+  if (!model.startsWith('village/SM_')) return null;
+  const rest = model.slice('village/SM_'.length);
+  return (VILLAGE_KINDS.find(([, pattern]) => pattern.test(rest)) ?? ['other'])[0];
+}
+
+/**
+ * A step of the village pack: the area is on screen (screenshot `name`, no model failed) and its dressing
+ * holds at least `needs[kinds]` placements of the kinds named ("fire|lantern": of either). Answers the placements.
+ */
+async function villageStep(name, area, needs) {
+  const seen = await page.evaluate(() => ({ area: `${window.__aiv.state.location.name}/${window.__aiv.state.area.id}`, placements: window.__aiv.dressing.placements }));
+  if (seen.area !== area) errors.push(`${name}: the world shows ${seen.area}, not ${area}`);
+  await worldShot(name);
+  for (const [kinds, least] of Object.entries(needs)) {
+    const count = seen.placements.filter((p) => kinds.split('|').includes(villageKind(p.model))).length;
+    if (count < least) errors.push(`${name}: ${count} placements of kind ${kinds} in ${seen.area}, expected at least ${least}`);
+  }
+  if (!seen.placements.some((p) => p.model.startsWith('village/'))) errors.push(`${name}: nothing of the village pack in ${seen.area}`);
+  return seen.placements;
 }
 
 /** Opens / and waits for the title panel to offer Continue. */
@@ -1455,6 +1501,17 @@ try {
   if (start.area.id !== 'town_square') errors.push(`after the load and Continue the character is in ${start.area.id}, not in town_square`);
   await worldShot('loc-rivermeet-town');
 
+  // 5·. The town square built from the village pack, and the same again after leaving through a gate and coming back.
+  // (Through the last gate: the first one is walked through below, into an area whose models are not loaded yet.)
+  {
+    const first = await villageStep('village-start-1', 'Rivermeet Town/town_square', { house: 4, well: 1, lamp: 1, sign: 1 });
+    const away = await page.evaluate(() => window.__aiv.layout.gates[window.__aiv.layout.gates.length - 1].exitId);
+    await throughGate(away, 'village-revisit');
+    await throughGate('town_square', 'village-revisit');
+    const again = await villageStep('village-revisit', 'Rivermeet Town/town_square', { house: 4, well: 1 });
+    if (!same(again, first)) errors.push('village-revisit: the town square is not dressed as it was before the player left it');
+  }
+
   // 5a. The signpost of the town square: the prompt, the map of the realm, a locked act.
   await openMap('signpost');
   const map = await page.evaluate(() => ({
@@ -1682,6 +1739,13 @@ try {
   // 10. The landmarks of the town: the market stall and the inn front.
   await moveAndEnter('market');
   await landmarkShot('shop', 'area-shop');
+  await villageStep('village-market', 'Rivermeet Town/market', { stall: 3, goods: 8, house: 4 });
+  {
+    const textures = await page.evaluate(() => window.__aiv.textures);
+    if (textures.length < 5 || textures.length > 36 || new Set(textures).size !== textures.length || textures.some((t) => !t.startsWith('/models/village/textures/'))) {
+      errors.push(`village-textures: after the market the page holds ${textures.length} textures: ${JSON.stringify(textures).slice(0, 300)}`);
+    }
+  }
   await moveAndEnter('tavern');
   await landmarkShot('rest', 'area-rest');
 
@@ -1719,6 +1783,7 @@ try {
   const woods = await enterWorld();
   if (woods.location.name !== 'Whispering Woods' || woods.area.id !== 'entrance') errors.push(`travelled to the Whispering Woods but the world shows ${woods.location.name}/${woods.area.id}`);
   await worldShot('loc-whispering-woods');
+  await villageStep('village-start-2', 'Whispering Woods/entrance', { sign: 1 });
 
   // 13. What an area holds: a monster, an event object and the search spot, met and come back from.
   const encounters = ['content-monster', 'feel-noticed', 'prompt-monster', 'battle-start', 'battle-turn', 'sound-fight', 'battle-victory', 'battle-after', 'content-monster-gone',
@@ -2260,17 +2325,31 @@ try {
   // 15. The rest of Act 1.
   if (serve) defeatEveryBoss();
   await travelAndEnter('Abandoned Watchtower', 'loc-abandoned-watchtower');
+  await villageStep('village-start-3', 'Abandoned Watchtower/approach', { sign: 1, 'fire|lantern': 1 });
+  await moveAndEnter('ground_floor');
+  await villageStep('village-dungeon-light', 'Abandoned Watchtower/ground_floor', { fire: 1 });
 
   // 16. Acts 2 and 3, which a new character reaches only with every boss defeated.
   const later = [
-    ['Emberforge Mountains', 'loc-emberforge-mountains'],
-    ['Sunken Temple of Dariel', 'loc-sunken-temple'],
-    ['Windswept Plains', 'loc-windswept-plains'],
-    ['The Crystalline Caves', 'loc-crystalline-caves'],
-    ['The Convergence', 'loc-convergence'],
+    ['Emberforge Mountains', 'loc-emberforge-mountains', 'village-start-4', 'mountain_pass', { sign: 1, cart: 1 }],
+    ['Sunken Temple of Dariel', 'loc-sunken-temple', 'village-start-5', 'coastal_approach', { sign: 1, boat: 1 }],
+    ['Windswept Plains', 'loc-windswept-plains', 'village-start-6', 'plains_edge', { sign: 1, fence: 1 }],
+    ['The Crystalline Caves', 'loc-crystalline-caves', 'village-start-7', 'cave_mouth', { sign: 1 }],
+    ['The Convergence', 'loc-convergence', 'village-start-8', 'outer_walls', { sign: 1, grim: 1 }],
   ];
-  if (serve) for (const [locationName, name] of later) await travelAndEnter(locationName, name);
-  else console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.map(([, name]) => name).join(', ')}`);
+  if (serve) {
+    for (const [locationName, name, step, areaId, needs] of later) {
+      await travelAndEnter(locationName, name);
+      await villageStep(step, `${locationName}/${areaId}`, needs);
+      if (step === 'village-start-4') {
+        // The camp of the miners: a palisade around it, a watchtower above it, a fire in it.
+        await moveAndEnter('mining_camp');
+        await villageStep('village-camp', 'Emberforge Mountains/mining_camp', { palisade: 4, watchtower: 1, fire: 1 });
+      }
+    }
+  } else {
+    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp`);
+  }
 
   // 16b. Inventory, character sheet and rest, in the tavern of Rivermeet. With --serve the character is
   // wounded, level 4 with its points unspent, and carries a second weapon and an armour it may use.
@@ -2798,18 +2877,26 @@ try {
     console.log('skipped without --serve (the session cannot be edited): the tour of the 51 areas and the boss round');
   }
 
+  // 16·. village-textures: the images of the pack were asked for (each once per page load: `watch` reports a second
+  // request), and the page holds each once.
+  {
+    const textures = await page.evaluate(() => window.__aiv.textures);
+    if (textureRequests < 5) errors.push(`village-textures: ${textureRequests} requests for images of the village pack in the whole run`);
+    if (new Set(textures).size !== textures.length || textures.length > 36) errors.push(`village-textures: the page holds ${textures.length} textures, ${new Set(textures).size} distinct`);
+  }
+
   // 17. A model that does not load: a fresh page in the town square, with the request for the well refused.
   // That one failed request and its console message are let through; a box stands in for the well.
   await journey(page, 'Rivermeet Town');
   await page.close();
   mainPage = await context.newPage();
   const let_through = [];
-  watch(page, (line) => line.includes('/models/env/town/well.glb') && let_through.push(line) <= 2);
-  await page.route('**/models/env/town/well.glb', (route) => route.abort());
+  watch(page, (line) => line.includes('/models/village/SM_PROP_well.gltf') && let_through.push(line) <= 2);
+  await page.route('**/models/village/SM_PROP_well.gltf', (route) => route.abort());
   await openTitle();
   const square = await enterWorld();
   if (square.area.id !== 'town_square') errors.push(`the fallback step is in ${square.area.id}, not in town_square`);
-  await landmarkShot('special', 'model-fallback', ['env/town/well']);
+  await landmarkShot('special', 'model-fallback', ['village/SM_PROP_well']);
   if (!let_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the well was not refused');
 } catch (e) {
   errors.push(String(e));

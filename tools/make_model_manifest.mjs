@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Writes client/src/world/models.json: one entry per .glb under client/public/models.
-//   key    the file's path under client/public/models without ".glb" ("env/town/well")
+// Writes client/src/world/models.json: one entry per .glb and per .gltf (with its .bin beside it) under
+// client/public/models.
+//   key    the file's path under client/public/models without the extension ("env/town/tent", "village/SM_PROP_well")
 //   size   bounding size [x, y, z] in file units with the node transforms applied; for a file with
 //          a skin, the skinned rest pose (the measure tools/validate_models.mjs prints)
 //   triangles   triangle count over the file's meshes
 // The dressing (client/src/world/dressing.ts) and its tests compute footprints from this file.
-// Reads the .glb files itself; needs no package.
+// Reads the files itself; needs no package.
 // usage: node tools/make_model_manifest.mjs [--check] [--models DIR] [--out FILE]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,7 @@ const args = process.argv.slice(2);
 const arg = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 if (args.includes('--help') || args.includes('-h')) {
   console.log(`usage: node tools/make_model_manifest.mjs [--check] [--models DIR] [--out FILE]
-Measures every .glb under DIR (default client/public/models) and writes FILE
+Measures every .glb and .gltf under DIR (default client/public/models) and writes FILE
 (default client/src/world/models.json): { "<key>": { "size": [x, y, z], "triangles": n } }.
 --check   write nothing; exit 1 when FILE differs from what would be written`);
   process.exit(0);
@@ -24,8 +25,14 @@ Measures every .glb under DIR (default client/public/models) and writes FILE
 const modelsDir = path.resolve(arg('--models', path.join(root, 'client/public/models')));
 const outFile = path.resolve(arg('--out', path.join(root, 'client/src/world/models.json')));
 
-/** The JSON and binary chunks of a .glb file. */
+/** The JSON and the binary buffer of a model: the chunks of a .glb file, or a .gltf file and the .bin it names. */
 export function readGlb(file) {
+  if (file.endsWith('.gltf')) {
+    const json = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const buffers = json.buffers || [];
+    if (buffers.length !== 1 || !buffers[0].uri || buffers[0].uri.startsWith('data:')) throw new Error('a .gltf file needs exactly one external buffer');
+    return { json, bin: fs.readFileSync(path.join(path.dirname(file), decodeURIComponent(buffers[0].uri))) };
+  }
   const data = fs.readFileSync(file);
   if (data.readUInt32LE(0) !== 0x46546c67) throw new Error('not a .glb file');
   let json = null;
@@ -105,7 +112,7 @@ function worldMatrices(json) {
   return world;
 }
 
-/** Bounding box and triangle count of one .glb file. */
+/** Bounding box and triangle count of one model file. */
 export function measure(file) {
   const glb = readGlb(file);
   const { json } = glb;
@@ -188,14 +195,14 @@ function glbFiles(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return glbFiles(full);
-    return entry.name.endsWith('.glb') ? [full] : [];
+    return /\.(glb|gltf)$/.test(entry.name) ? [full] : [];
   });
 }
 
 function main() {
   const manifest = {};
   for (const file of glbFiles(modelsDir)) {
-    const key = path.relative(modelsDir, file).split(path.sep).join('/').replace(/\.glb$/, '');
+    const key = path.relative(modelsDir, file).split(path.sep).join('/').replace(/\.(glb|gltf)$/, '');
     try {
       const { min, max, triangles } = measure(file);
       // A size of 0 (a flat plane) would make scale meaningless; no file has one today.

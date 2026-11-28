@@ -36,11 +36,12 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('the model manifest', () => {
   // The files themselves, by name only: nothing is loaded.
-  const keys = Object.keys(import.meta.glob('../../public/models/**/*.glb')).map((path) => path.replace(/^.*\/public\/models\//, '').replace(/\.glb$/, ''));
+  const keys = Object.keys(import.meta.glob(['../../public/models/**/*.glb', '../../public/models/**/*.gltf'])).map((path) => path.replace(/^.*\/public\/models\//, '').replace(/\.(glb|gltf)$/, ''));
 
-  it('has one entry per .glb file, with a size and a triangle count', () => {
+  it('has one entry per .glb and .gltf file, with a size and a triangle count', () => {
     expect(Object.keys(MANIFEST).sort()).toEqual([...keys].sort());
-    expect(keys.length).toBe(176);
+    expect(keys.filter((key) => key.startsWith('village/')).length).toBe(426);
+    expect(keys.length).toBe(527);
     for (const [key, entry] of Object.entries(MANIFEST)) {
       expect(entry.size.length, key).toBe(3);
       for (const v of entry.size) expect(v, key).toBeGreaterThan(0);
@@ -52,10 +53,10 @@ describe('the model manifest', () => {
     const reference: [string, number[], number][] = [
       ['env/dungeon/wall', [4, 4, 1], 494],
       ['env/dungeon/floor_tile_large', [4, 0.15, 4], 188],
-      ['env/town/market_stand', [0.95, 1.05, 1.19], 1548],
-      ['env/town/tavern', [1.17, 1.4, 1.33], 2992],
+      ['village/SM_PROP_well', [2.5, 4.24, 4.48], 590], // a .gltf with its .bin: [width, height, depth], the catalogue's [width, depth, height]
+      ['village/SM_BLD_body_v01_01', [8.21, 14.28, 7.11], 1708],
       ['env/wilderness/tree_a', [0.57, 1.2, 0.55], 50],
-      ['env/wilderness/campfire', [0.41, 0.11, 0.36], 602],
+      ['village/SM_PROP_campfire', [1.02, 0.33, 1.05], 668],
       ['props/chest', [1.7, 1.3, 1.45], 728],
       ['creatures/goblin', [1.55, 2.98, 1.62], 2462], // a skinned model: the rest pose
     ];
@@ -74,7 +75,7 @@ describe('dressArea', () => {
       for (const p of d.dressing.placements) {
         const ok =
           MANIFEST[p.model] !== undefined &&
-          ['ground', 'boundary', 'gate', 'prop', 'landmark'].includes(p.role) &&
+          ['ground', 'boundary', 'gate', 'prop', 'landmark', 'detail'].includes(p.role) &&
           (p.landmark !== null) === (p.role === 'landmark') &&
           (p.gate !== null) === (p.role === 'gate') &&
           [p.x, p.y, p.z, p.rotation, ...p.scale].every(Number.isFinite) &&
@@ -135,6 +136,10 @@ describe('dressArea', () => {
           must(p.solid === null, 'no solid');
           const gate = d.layout.gates.find((g) => g.exitId === p.gate);
           must(gate !== undefined && Math.hypot(p.x - gate.x, p.z - gate.z) <= 4 + EPS, 'within 4 m of its gate');
+        } else if (p.role === 'detail') {
+          must(p.solid === null, 'no solid');
+          must(d.dressing.placements.some((on) => (on.role === 'prop' || on.role === 'landmark' || on.role === 'boundary')
+            && Math.abs(p.x - on.x) <= footprintOf(on).halfX + 0.5 && Math.abs(p.z - on.z) <= footprintOf(on).halfZ + 0.5), 'sits on a prop, a landmark or the boundary');
         } else {
           must(p.y === 0, 'stands on the floor');
           must(Math.abs(p.x) + f.halfX <= halfX + EPS && Math.abs(p.z) + f.halfZ <= halfZ + EPS, 'footprint inside the floor');
@@ -161,7 +166,8 @@ describe('dressArea', () => {
       for (const gate of d.layout.gates) expect(d.dressing.placements.some((p) => p.role === 'gate' && p.gate === gate.exitId), name(d)).toBe(true);
       expect(standing(d).length, name(d)).toBeGreaterThanOrEqual(6);
       expect(new Set(standing(d).map((p) => p.model)).size, name(d)).toBeGreaterThanOrEqual(3);
-      const prefix = `env/${d.layout.type}/`;
+      // A town is built from the village pack; the wilderness and the dungeons keep their own edge or backdrop.
+      const prefix = d.layout.type === 'town' ? 'village/SM_BLD_body_' : `env/${d.layout.type}/`;
       expect(d.dressing.placements.some((p) => p.role === 'boundary' && p.model.startsWith(prefix)), name(d)).toBe(true);
     }
   });
@@ -212,16 +218,16 @@ describe('dressArea', () => {
       for (const p of d.dressing.placements) if (p.landmark) expect(p.role).toBe('landmark');
       const shop = of(d, 'shop');
       expect(shop.length > 0, name(d)).toBe(d.spec.shop);
-      if (d.spec.shop) expect(shop.some((p) => p.model === 'env/town/market_stand' && scaledSize(p).H >= 2), name(d)).toBe(true);
+      if (d.spec.shop) expect(shop.some((p) => /^village\/SM_PROP_market_v\d\d_\d\d$/.test(p.model) && scaledSize(p).H >= 2), name(d)).toBe(true);
 
       const rest = of(d, 'rest');
       expect(rest.length > 0, name(d)).toBe(d.spec.rest);
       for (const p of rest) {
         if (d.layout.type === 'town') {
-          expect(p.model, name(d)).toBe('env/town/tavern');
+          expect(p.model, name(d)).toMatch(/^village\/SM_BLD_body_v\d\d_\d\d$/);
           expect(scaledSize(p).H, name(d)).toBeGreaterThanOrEqual(4);
         } else {
-          expect(p.model, name(d)).toBe('env/wilderness/campfire');
+          expect(p.model, name(d)).toBe('village/SM_PROP_campfire');
           expect(Math.min(footprintOf(p).halfX, footprintOf(p).halfZ) * 2, name(d)).toBeGreaterThanOrEqual(0.8);
         }
       }
@@ -243,9 +249,9 @@ describe('dressArea', () => {
 
   it('has the table of special landmarks, and the campaign uses all of it', () => {
     expect(SPECIAL_LANDMARKS).toEqual({
-      town_center: 'env/town/well',
+      town_center: 'village/SM_PROP_well',
       water_access: 'env/dungeon/floor_wood_large',
-      mysterious_runes: 'env/wilderness/bridge_a',
+      mysterious_runes: 'village/SM_PROP_bridge_stone_01',
       hidden_treasure: 'props/chest',
       magical_forge: 'env/town/blacksmith_forge',
       hidden_passage: 'env/dungeon/wall_gated',
@@ -259,9 +265,9 @@ describe('dressArea', () => {
     });
     const by = (id: string): Dressed => CAMPAIGN.find((d) => d.spec.id === id) as Dressed;
     expect(of(by('market'), 'shop').length).toBe(1);
-    expect(of(by('tavern'), 'rest')[0].model).toBe('env/town/tavern');
-    expect(of(by('inn_rooms'), 'rest')[0].model).toBe('env/town/tavern');
-    expect(of(by('meditation_grove'), 'rest')[0].model).toBe('env/wilderness/campfire');
+    expect(of(by('tavern'), 'rest')[0].model).toMatch(/^village\/SM_BLD_body_/);
+    expect(of(by('inn_rooms'), 'rest')[0].model).toMatch(/^village\/SM_BLD_body_/);
+    expect(of(by('meditation_grove'), 'rest')[0].model).toBe('village/SM_PROP_campfire');
     expect(CAMPAIGN.filter((d) => d.spec.shop).length).toBe(1);
     expect(CAMPAIGN.filter((d) => d.spec.rest).length).toBe(3);
     expect(CAMPAIGN.filter((d) => of(d, 'boss').length >= 5).length).toBe(CAMPAIGN.filter((d) => d.spec.boss).length);
@@ -274,7 +280,7 @@ describe('dressArea', () => {
       const triangles = d.dressing.placements.reduce((sum, p) => sum + MANIFEST[p.model].triangles, 0);
       most = Math.max(most, triangles);
       expect(triangles, name(d)).toBeLessThanOrEqual(110000);
-      expect(new Set(d.dressing.placements.map((p) => p.model)).size, name(d)).toBeLessThanOrEqual(36);
+      expect(new Set(d.dressing.placements.map((p) => p.model)).size, name(d)).toBeLessThanOrEqual(38); // the rule is 40
     }
     expect(most).toBeGreaterThan(10000);
   });
