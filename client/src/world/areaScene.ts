@@ -15,7 +15,9 @@ const DARK = '#0b0a10';
 const FALLBACK = '#6a6672'; // a model that failed to load is a box of this colour, or of its tint
 const SIGN_OVERHANG = 0.5; // m the sign reaches past the opening on each side
 const BACKING = 1.2; // m, thickness of the plain wall behind a dungeon's wall models
-const MAX_FLAMES = 6;
+// Four lights, the strongest fires of the area. With six the dungeon reference scene sits on the edge of a frame slot in the
+// smoke test's software renderer (50.1 or 66.7 ms from run to run, also on the baseline commit); with four it stays at 50.1 ms.
+const MAX_FLAMES = 4;
 const ROAD_WIDTH = 3.6; // m, the dirt road of an ambush
 const ROAD_COLOUR = '#7a6344';
 // Every light is paid for by each pixel of the area. In the smoke test's software renderer one glow light costs
