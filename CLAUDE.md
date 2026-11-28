@@ -211,15 +211,23 @@ tools/                           balance simulator, campaign playthrough, model 
 - **`client/src/world/playable.test.ts`** measures what the browser tour relies on, for the 51 areas: a creature
   per monster race and boss with a model of 0.5 to 6 m (Ghorrum stands taller), a gateway of at least 2.5 m per
   exit, and a flood fill over `isFree` from the spawn that reaches every gate, gate spawn and slot.
-- **The smoke test**, with `--serve`: the tour (`tour`: every boss defeated, a location entered by editing the
-  session, every other area the first time through the gate from a visited neighbour with `throughGate`, a
-  screenshot `tour-<n>-<area_id>` each) and the boss round (`bossRound`: each of the nine bosses with a level 20
-  character of 9999 hit points and every other boss defeated, the eight area bosses from the introduction, Lady
-  Vex on the road from Rivermeet to the Windswept Plains; screenshots `boss-<slug>-fight` after the first turn
-  and `boss-<slug>-victory`; after the first turn the boss is set to 1 hit point and the d20 to 20; a victory that
-  completes the campaign is followed through the ending). It writes `<out>/tour.json` (`areas`, `bosses`) and
-  fails unless that has 51 distinct areas and 9 victories. With `--url` it prints that both are skipped.
-  `walkTo` takes a point `{x, z, name}` as well as a slot.
+- **The smoke test**, with `--serve`: the tour (`tourLocation`, once per location: every boss defeated, the
+  location entered by editing the session, every other area the first time through the gate from a visited
+  neighbour with `throughGate`, a screenshot `tour-<n>-<area_id>` each) and the boss round (`bossFight`, once
+  per boss: a level 20 character of 9999 hit points and every other boss defeated, the eight area bosses from the
+  introduction, Lady Vex on the road from Rivermeet to the Windswept Plains; screenshots `boss-<slug>-fight` after
+  the first turn and `boss-<slug>-victory`; after the first turn the boss is set to 1 hit point and the d20 to 20;
+  a victory that completes the campaign is followed through the ending). It writes `<out>/tour.json` (`areas`,
+  `bosses`) and fails unless that has 51 distinct areas and 9 victories. With `--url` it prints that both are
+  skipped. `walkTo` takes a point `{x, z, name}` as well as a slot.
+- **The tour runs on four browsers at once** (`inParallel`), after the walk-through, so that nothing else renders
+  while the frame times are measured: one after the other the 17 jobs take eight minutes, and the factory stops
+  the smoke test after 900 s. Each worker is a browser with a session of its own (a character made with
+  `POST /api/new-game`) and the view of `WORKER_VIEW`: the layout of the walk-through at 0.625 of its pixels
+  (screenshots of 800 x 450), because the software renderers share the processor. Inside a job `page` is the worker's page and `editSession` edits the worker's
+  session file (`scope`, an `AsyncLocalStorage`); the worker sessions are removed afterwards. The screenshot
+  numbers of the tour follow the order the workers finish in, `tour.json` the order of the campaign. The run
+  prints how long the tour took.
 
 ### How to play, and what a shared link shows
 

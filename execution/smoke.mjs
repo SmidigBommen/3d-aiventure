@@ -40,6 +40,7 @@
 // which screenshots it skipped.
 // Needs playwright-core (pnpm install) and a Chromium in ~/.cache/ms-playwright.
 import { chromium } from 'playwright-core';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -98,11 +99,12 @@ if (serve) {
 const cache = join(homedir(), '.cache', 'ms-playwright');
 const dir = readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().pop();
 const sub = readdirSync(join(cache, dir)).find((d) => d.startsWith('chrome'));
-const browser = await chromium.launch({
+const launch = () => chromium.launch({
   executablePath: join(cache, dir, sub, 'chrome'),
   // Software WebGL, so the test also runs on a machine without a GPU.
   args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
+const browser = await launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
 const errors = [];
 // The paths of the server-rendered interface that was removed. Nothing asks for one, except the step that
@@ -120,8 +122,18 @@ function watch(p, tolerate = () => false) {
   p.on('requestfailed', (r) => report(`request failed: ${r.url()}`));
   p.on('request', (r) => !redirectStep && RETIRED.test(new URL(r.url()).pathname) && errors.push(`a request to ${r.url()}`));
 }
-let page = await context.newPage();
-watch(page);
+// `page` is the page the helpers drive: the one of the walk-through, or, inside `inParallel`, the page of the
+// worker that runs the code (`scope` holds it, with the id of that worker's session file).
+const scope = new AsyncLocalStorage();
+let mainPage = await context.newPage();
+watch(mainPage);
+const page = new Proxy({}, {
+  get: (_, key) => {
+    const target = scope.getStore()?.page ?? mainPage;
+    const value = target[key];
+    return typeof value === 'function' ? value.bind(target) : value;
+  },
+});
 
 let shots = 0;
 async function shot(name) {
@@ -230,10 +242,11 @@ async function landmarkShot(kind, name, missing = []) {
   await worldShot(name, missing);
 }
 
-/** Changes the one session file of the data folder this test owns. */
+/** Changes the one session file of the data folder this test owns; inside `inParallel`, the file of the worker's session. */
 function editSession(change) {
   const folder = join(dataDir, 'sessions');
-  const files = readdirSync(folder).filter((f) => f.endsWith('.json'));
+  const own = scope.getStore()?.session;
+  const files = own ? [`${own}.json`] : readdirSync(folder).filter((f) => f.endsWith('.json'));
   if (files.length !== 1) throw new Error(`expected one session file in ${folder}, found ${files.length}`);
   const session = JSON.parse(readFileSync(join(folder, files[0]), 'utf8'));
   change(session);
@@ -1095,13 +1108,60 @@ async function throughGate(exitId, name) {
 }
 
 /**
- * Visits every area of the campaign with every boss defeated. A location is reached by editing the session;
+ * Runs the jobs on `count` workers at once. Each worker is a browser of its own with a session of its own (a
+ * character made with POST /api/new-game), so the jobs edit and reload without getting in each other's way;
+ * inside a job `page` and `editSession` are the worker's. The sessions are removed afterwards.
+ */
+// The page of the walk-through at 0.625 of its pixels: the same layout, a screenshot of 800 x 450.
+const WORKER_VIEW = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 0.625 };
+async function inParallel(jobs, count) {
+  const folder = join(dataDir, 'sessions');
+  const workers = [];
+  try {
+    for (let i = 0; i < count; i++) {
+      const own = await launch();
+      workers.push({ browser: own });
+      const worker = workers[i];
+      // Fewer pixels than the walk-through draws: four software renderers at once share the processor.
+      worker.page = await (await own.newContext(WORKER_VIEW)).newPage();
+      watch(worker.page);
+      await worker.page.goto(url, { waitUntil: 'load', timeout: 30000 });
+      const before = new Set(readdirSync(folder));
+      const made = await worker.page.evaluate(async () => {
+        const r = await fetch('/api/new-game', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ race: 'Human', class_name: 'Fighter', name: 'Smoke', weapon: 'Longsword', armor: 'Chain Mail' }),
+        });
+        await r.text();
+        return r.status;
+      });
+      const file = readdirSync(folder).find((f) => f.endsWith('.json') && !before.has(f));
+      if (made !== 200 || !file) throw new Error(`a worker's POST /api/new-game answered ${made}`);
+      worker.session = file.slice(0, -'.json'.length);
+    }
+    const queue = [...jobs];
+    const done = await Promise.allSettled(workers.map((worker) => scope.run({ page: worker.page, session: worker.session }, async () => {
+      for (let job = queue.shift(); job; job = queue.shift()) await job();
+    })));
+    const failed = done.find((result) => result.status === 'rejected');
+    if (failed) throw failed.reason;
+  } finally {
+    for (const worker of workers) {
+      await worker.browser.close().catch(() => {});
+      if (worker.session) unlinkSync(join(folder, `${worker.session}.json`));
+    }
+  }
+}
+
+/**
+ * Visits every area of a location with every boss defeated. The location is reached by editing the session;
  * every other area is entered the first time through the gate from a neighbour already visited. What an area
  * rolled is left alone. Answers one entry per area for tour.json.
  */
-async function tour() {
+async function tourLocation(index) {
+  const { act, location } = everyLocation[index];
   const visited = [];
-  for (const [index, { act, location }] of everyLocation.entries()) {
+  {
     const ids = location.areas.map((area) => area.id);
     const links = new Map(location.areas.map((area) => [area.id, area.connections.filter((id) => ids.includes(id))]));
     const seen = new Set();
@@ -1162,15 +1222,14 @@ async function tour() {
 }
 
 /**
- * Fights each of the nine bosses to the victory with a level 20 character of 9999 hit points and every other
- * boss defeated: the area bosses from the introduction where they stand, Lady Vex on the road to Act 2.
- * Answers one entry per boss for tour.json.
+ * Fights a boss to the victory with a level 20 character of 9999 hit points and every other boss defeated: an
+ * area boss from the introduction where it stands, Lady Vex on the road to Act 2. Answers its entry for tour.json.
  */
-async function bossRound() {
+async function bossFight(id) {
   const fought = [];
   const places = new Map();
   for (const { act, location } of everyLocation) for (const area of location.areas) if (area.boss) places.set(area.boss, { act, location: location.name, area: area.id });
-  for (const id of Object.keys(bosses)) {
+  {
     const name = `boss-${bossSlug(id)}`;
     const place = places.get(id);
     editSession((session) => {
@@ -1240,7 +1299,7 @@ async function bossRound() {
     const listed = place ? after.journal.acts.flatMap((act) => act.bosses).find((boss) => boss.name === bosses[id].name) : null;
     if (after.state.pending !== null || (listed && !listed.defeated)) errors.push(`${name}: after the victory: pending ${JSON.stringify(after.state.pending)}, journal ${JSON.stringify(listed)}`);
   }
-  return fought;
+  return fought[0];
 }
 
 /**
@@ -2717,8 +2776,19 @@ try {
   // 16d. The whole campaign on foot: all 51 areas through their gates, then each of the nine bosses to the
   // victory. What was seen is written to tour.json.
   if (serve) {
-    const areas = await tour();
-    const fought = await bossRound();
+    // Four browsers at once, each with its own session: one after the other this takes eight minutes.
+    const began = Date.now();
+    const toured = everyLocation.map(() => []);
+    const fights = new Map();
+    const jobs = [
+      ...everyLocation.map((_, index) => index).sort((a, b) => everyLocation[b].location.areas.length - everyLocation[a].location.areas.length)
+        .map((index) => async () => { toured[index] = await tourLocation(index); }),
+      ...Object.keys(bosses).map((id) => async () => { fights.set(id, await bossFight(id)); }),
+    ];
+    await inParallel(jobs, 4);
+    const areas = toured.flat();
+    const fought = Object.keys(bosses).map((id) => fights.get(id)).filter(Boolean);
+    console.log(`tour: ${areas.length} areas and ${fought.length} bosses in ${Math.round((Date.now() - began) / 1000)} s`);
     writeFileSync(join(out, 'tour.json'), `${JSON.stringify({ areas, bosses: fought }, null, 1)}\n`);
     const distinct = new Set(areas.map((entry) => `${entry.location}/${entry.area}`));
     if (areas.length !== 51 || distinct.size !== 51) errors.push(`tour: ${areas.length} areas visited, ${distinct.size} distinct, expected 51`);
@@ -2732,7 +2802,7 @@ try {
   // That one failed request and its console message are let through; a box stands in for the well.
   await journey(page, 'Rivermeet Town');
   await page.close();
-  page = await context.newPage();
+  mainPage = await context.newPage();
   const let_through = [];
   watch(page, (line) => line.includes('/models/env/town/well.glb') && let_through.push(line) <= 2);
   await page.route('**/models/env/town/well.glb', (route) => route.abort());
