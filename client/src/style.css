@@ -409,6 +409,9 @@ h2 { font-size: 1.6rem; margin-bottom: 1rem; }
 .setting input[type='range'] { width: 100%; accent-color: var(--gold); }
 .setting input[type='checkbox'] { width: 1.2rem; height: 1.2rem; justify-self: start; accent-color: var(--gold); }
 .setting output { text-align: right; color: var(--gold); }
+.help-line { display: grid; grid-template-columns: 11rem 1fr; gap: 0.2rem 1rem; align-items: baseline; padding: 0.22rem 0; font-size: 0.9rem; line-height: 1.4; }
+.help-line kbd { font-family: var(--heading); color: var(--gold); font-size: 0.82rem; }
+#btn-how-to-play { margin-top: 0.6rem; }
 #settings-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 1.4rem; font-size: 0.88rem; }
 .settings-key { display: flex; gap: 0.7rem; align-items: baseline; }
 .settings-key kbd { min-width: 7.5rem; font-family: inherit; color: var(--gold); }

@@ -108,7 +108,7 @@ describe('the tables', () => {
   });
 
   it('gives every action a cue or lists it as silent', () => {
-    expect(Object.keys(ACTION_SOUNDS)).toHaveLength(57);
+    expect(Object.keys(ACTION_SOUNDS)).toHaveLength(59);
     for (const cue of Object.values(ACTION_SOUNDS)) if (cue !== null) expect(SOUND_CUES).toContain(cue);
     for (const kind of ['monster', 'event', 'boss', 'search', 'rest', 'shop', 'travel'] as InteractionKind[]) expect(ACTION_SOUNDS).toHaveProperty(`interact_${kind}`);
     expect(Object.entries(ACTION_SOUNDS).filter(([, cue]) => cue === null).map(([key]) => key)).toEqual(['walk', 'look', 'arrival', 'battle_action', 'mute']);

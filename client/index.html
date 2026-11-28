@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AIVentures 3D: The Shattered Crown</title>
+  <meta name="description" content="A first-person fantasy role-playing game in the browser: explore 51 areas, fight turn-based battles and restore the Shattered Crown.">
+  <meta property="og:title" content="AIVentures 3D: The Shattered Crown">
+  <meta property="og:description" content="A first-person fantasy role-playing game in the browser: explore 51 areas, fight turn-based battles and restore the Shattered Crown.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aiventure3d.smidigbommen.no/">
+  <meta property="og:image" content="https://aiventure3d.smidigbommen.no/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,13 +65,14 @@
 
   <div id="ui">
     <div id="title-screen" class="panel">
-      <h1>AIVentures</h1>
+      <h1>AIVentures 3D</h1>
       <p class="tagline">The Shattered Crown</p>
       <p id="title-message" hidden></p>
       <button class="btn" id="btn-new-game" type="button" hidden>New game</button>
       <button class="btn" id="btn-continue" type="button" hidden>Continue</button>
       <button class="btn" id="btn-load-game" type="button" hidden>Load game</button>
       <button class="btn" id="btn-retry" type="button" hidden>Try again</button>
+      <button class="btn btn-quiet" id="btn-how-to-play" type="button">How to play</button>
     </div>
 
     <div id="creation-panel" class="panel sheet-like" hidden>
@@ -110,6 +120,12 @@
       <h3>Keys</h3>
       <div id="settings-keys"></div>
       <div class="panel-foot"><span>Esc: close</span><button class="btn btn-small btn-quiet" id="settings-close" type="button">Close</button></div>
+    </div>
+
+    <div id="help-panel" class="panel sheet-like" hidden>
+      <h2>How to play</h2>
+      <div id="help-sections"></div>
+      <div class="panel-foot"><span>Esc: close</span><button class="btn btn-small btn-quiet" id="help-close" type="button">Close</button></div>
     </div>
 
     <div id="event-panel" class="panel" hidden>
@@ -230,6 +246,7 @@
         <button id="menu-save" type="button">Save game</button>
         <button id="menu-load" type="button">Load game</button>
         <button id="menu-settings" type="button">Settings</button>
+        <button id="menu-help" type="button">How to play</button>
         <button id="menu-quit" type="button">Quit to title</button>
       </nav>
       <button class="btn" id="menu-back" type="button">Back to the world</button>

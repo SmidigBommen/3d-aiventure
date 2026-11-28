@@ -56,6 +56,8 @@ uv run pytest -q                 # server tests (test/)
 pnpm test                        # client tests (client/src/**/*.test.ts)
 node execution/smoke.mjs --serve --out /tmp/smoke    # browser walk-through, after pnpm build
 node execution/frames.mjs        # frame times of the reference scenes against the baseline, after pnpm build
+uv run python tools/playthrough.py --classes Fighter --seeds 1,2,3   # a scripted player plays the campaign to the ending
+node execution/preview.mjs       # writes client/public/preview.png (the picture of a shared link), after pnpm build
 pnpm serve                       # the server on :8000, serving client/dist at /
 pnpm dev                         # Vite dev server for the client, passing API calls on to :8000
 ```
@@ -67,9 +69,9 @@ volume), otherwise under `web/sessions` and `web/saves`.
 
 ```
 client/index.html, client/src/   the 3D client (TypeScript, Three.js, Vite); world/ the areas, battle/ the fight;
-                                 creation.ts, saves.ts, settings.ts (pure) and startPanel.ts for what comes before the world;
+                                 creation.ts, saves.ts, settings.ts, help.ts (pure) and startPanel.ts for what comes before the world;
                                  sound/ the cues and volumes (pure) and the synthesizer
-client/public/                   files served as they are (models, favicon)
+client/public/                   files served as they are (models, favicon, preview.png)
 web/app.py                       FastAPI app: the API, the redirects of the retired addresses, and client/dist mounted at /
 web/api/                         JSON API routers, thin: they call the modules below
 web/fight.py, web/world.py       the fight and the world as functions of a session
@@ -86,7 +88,8 @@ holdout/                         not in the repository; the factory puts hidden 
 execution/smoke.mjs              browser smoke test
 execution/smoke_server.py        the server as the smoke test starts it: d20 rolls can be set from a file
 execution/frames.mjs             frame times of the reference scenes; frame_baseline.json is what commit 4fbc1f5 takes
-tools/                           balance simulator, model manifest
+execution/preview.mjs            makes client/public/preview.png: the town square of Rivermeet at 1200 x 630
+tools/                           balance simulator, campaign playthrough, model manifest
 ```
 
 ## The 3D world so far
@@ -143,7 +146,8 @@ tools/                           balance simulator, model manifest
   `{view, tab, haggle}` while the shop panel is open), `resting`, what "Travel, journal, compass and
   the ending" below adds (`travel`, `journal`, `arrival`, `compass`, `road`, `ending`, `travelling`), what "Character creation,
   title screen, saves and settings" below adds (`creation`, `opening`, `saves`, `settings`, `settingsOpen`), what
-  "Sound and feel" below adds (`sound`, `monster`, `vignette`, `loadingCard`), and the
+  "Sound and feel" below adds (`sound`, `monster`, `vignette`, `loadingCard`), `help` (true while the
+  "How to play" panel is on screen), and the
   actions `lookAt(x, z)` and `interact()` (what the E key runs: it also opens the event panel and the
   boss introduction). A fight, an event and an introduction have no actions here: the smoke test
   presses the real keys.
@@ -187,6 +191,57 @@ tools/                           balance simulator, model manifest
   the area and opens its panel; when the follow-up request fails, the title screen shows "The server did not
   answer." with `#btn-retry` ("Try again"), which runs the `refresh` a page load runs. The client holds no
   address of another page and never navigates away from `/`.
+
+### The campaign from end to end
+
+- **`tools/playthrough.py`** is a scripted player that plays from `POST /api/new-game` to `GET /api/ending`
+  through the JSON API alone (`Player`, `play(client, class_name, seed, budget)`). It goes for the open boss of
+  the lowest level, levels in the most dangerous area of that boss's location until it has the boss's level (one
+  more per loss against it), and walks home to Rivermeet to rest, hand in and take quests and buy potions when it
+  is below half its hit points or out of potions. It seeds `random` once, after the new game, so a class and a
+  seed give the same game. It reports per run `finished`, `stuck` (a request the views said was possible was
+  refused, or no action was left), `server_errors`, `requests`, `level`, `deaths`, `fights`, `rounds` and the level
+  at each boss; `--json` prints `{"runs": [...]}`. Exit status 1 for a stuck run or a 5xx. Sessions and saves go
+  to a temporary folder. Measured on all 12 classes and seeds 1 to 10: every run finishes, with at most 1,209
+  requests of the 30,000 it may send. `POST /api/enter`, `move` and `search` answer the state itself, the other
+  routes carry it under `state`; the player reads both.
+- **`test/test_playthrough.py`** plays Fighter, Wizard and Paladin on seeds 1 to 5 with that player: at least 3 of
+  5 finish per class, no 5xx, nobody stuck, and a finished run has the ending, all nine bosses and a journal that
+  says `campaign_complete`. Run the tool again after a change to a rule, a route or the data.
+- **`client/src/world/playable.test.ts`** measures what the browser tour relies on, for the 51 areas: a creature
+  per monster race and boss with a model of 0.5 to 6 m (Ghorrum stands taller), a gateway of at least 2.5 m per
+  exit, and a flood fill over `isFree` from the spawn that reaches every gate, gate spawn and slot.
+- **The smoke test**, with `--serve`: the tour (`tourLocation`, once per location: every boss defeated, the
+  location entered by editing the session, every other area the first time through the gate from a visited
+  neighbour with `throughGate`, a screenshot `tour-<n>-<area_id>` each) and the boss round (`bossFight`, once
+  per boss: a level 20 character of 9999 hit points and every other boss defeated, the eight area bosses from the
+  introduction, Lady Vex on the road from Rivermeet to the Windswept Plains; screenshots `boss-<slug>-fight` after
+  the first turn and `boss-<slug>-victory`; after the first turn the boss is set to 1 hit point and the d20 to 20;
+  a victory that completes the campaign is followed through the ending). It writes `<out>/tour.json` (`areas`,
+  `bosses`) and fails unless that has 51 distinct areas and 9 victories. With `--url` it prints that both are
+  skipped. `walkTo` takes a point `{x, z, name}` as well as a slot.
+- **The tour runs on four browsers at once** (`inParallel`), after the walk-through, so that nothing else renders
+  while the frame times are measured: one after the other the 17 jobs take eight minutes, and the factory stops
+  the smoke test after 900 s. Each worker is a browser with a session of its own (a character made with
+  `POST /api/new-game`) and the view of `WORKER_VIEW`: the layout of the walk-through at 0.625 of its pixels
+  (screenshots of 800 x 450), because the software renderers share the processor. Inside a job `page` is the worker's page and `editSession` edits the worker's
+  session file (`scope`, an `AsyncLocalStorage`); the worker sessions are removed afterwards. The screenshot
+  numbers of the tour follow the order the workers finish in, `tour.json` the order of the campaign. The run
+  prints how long the tour took.
+
+### How to play, and what a shared link shows
+
+- **`client/src/help.ts`** (pure): `HELP_SECTIONS`, three sections (`goal`, `controls`, `hud`). The controls are
+  `KEY_LIST` of `settings.ts` plus the N key, so a new key goes into `KEY_LIST` only.
+- **Panel**: `#help-panel` with `#help-close`, filled once by `bindHelpPanel` in `startPanel.ts`. `#btn-how-to-play`
+  on the title screen (never hidden by `showTitle`) and `#menu-help` in the menu open it (`openHelp` in `main.ts`);
+  Esc or Close bring back the title screen or the menu, which stays open underneath as for the settings
+  (`helpOpen` is `'title'`, `'menu'` or null). While it is open no key but Esc and N does anything. It sends and
+  stores nothing; `screen` does not change. `ACTION_SOUNDS` has `help_open` and `help_close`.
+- **Page**: `client/index.html` has the description and the Open Graph and Twitter `meta` elements; `og:image` is
+  `client/public/preview.png` (1200 x 630, at most 600,000 bytes), which `node execution/preview.mjs` makes again
+  from the town square of Rivermeet. The heading of the title screen is "AIVentures 3D".
+- The smoke test checks `help-title` and `help-menu` in both modes.
 
 ### Sound and feel
 
