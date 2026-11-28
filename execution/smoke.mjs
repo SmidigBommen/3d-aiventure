@@ -47,7 +47,7 @@ import { createServer } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCENES, journey, readBaseline, referenceScene, verdict, walkToArea } from './frames.mjs';
+import { SCENES, journey, readBaseline, referenceScene, verdicts, walkToArea } from './frames.mjs';
 // The pure modules of the client say which cues a turn has; the page is compared with them.
 import { resultSounds, turnSounds } from '../client/src/sound/cues.ts';
 import { buildTimeline } from '../client/src/battle/timeline.ts';
@@ -2232,15 +2232,14 @@ try {
     const baseline = readBaseline();
     if (!baseline) errors.push('frame time: execution/frame_baseline.json is missing or unreadable');
     const steps = { town: 'step_stone', wilderness: 'step_grass', dungeon: 'step_dungeon' };
+    const framesSeen = {};
     for (const scene of Object.keys(SCENES)) {
       const measured = await referenceScene(page, url, scene, serve ? (monster) => plant(monster, null) : null);
       if (!measured) {
         console.log(`frame time ${scene}: skipped without --serve (no monster can be planted)`);
         continue;
       }
-      const judged = verdict(scene, measured.p95, baseline);
-      console.log(judged.line);
-      if (!judged.ok) errors.push(judged.line);
+      framesSeen[scene] = measured.p95;
       if (scene === 'fight') {
         await ambienceIs({ bed: 'wilderness', tense: true }, 'frame time fight');
         await shot('frames-fight');
@@ -2254,6 +2253,11 @@ try {
         await stepIs(steps[scene], `sound-steps (${scene})`);
         await worldShot(`frames-${scene}`);
       }
+    }
+    // A scene over the stored limit is judged again against the baseline commit measured now (frames.mjs).
+    for (const judged of verdicts(framesSeen, baseline)) {
+      console.log(judged.line);
+      if (!judged.ok) errors.push(judged.line);
     }
   }
 

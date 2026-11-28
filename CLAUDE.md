@@ -296,7 +296,9 @@ tools/                           balance simulator, campaign playthrough, model 
   `noticed`, or null when the area shows no monster), `vignette` and `loadingCard`.
 - **Frame time**: `execution/frames.mjs` measures the 95th percentile of the frame time over 5 s in four
   reference scenes (`town`, `wilderness`, `dungeon`, `fight`) and compares with `execution/frame_baseline.json`,
-  recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. `node execution/frames.mjs`
+  recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. A scene over that limit is judged
+  again against the baseline commit built and measured at that moment (`baselineNow`), because the stored numbers
+  are from an idle machine and a busy one is a display frame slower with the same code. `node execution/frames.mjs`
   prints the verdicts for this checkout, `--repo DIR --write` records a baseline from another one. In headless
   Chromium with software WebGL a frame takes a multiple of 16.7 ms, so the baseline is 50 ms and one more slot
   (66.7 ms) fails.

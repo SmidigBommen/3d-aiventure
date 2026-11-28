@@ -153,6 +153,47 @@ export function verdict(scene, p95, baseline) {
   return { ok, line: `frame time ${scene}: p95 ${p95.toFixed(1)} ms, ${against}: ${ok ? 'ok' : 'TOO SLOW'}` };
 }
 
+/**
+ * The baseline commit measured now, on this machine under its present load: a detached checkout of the
+ * commit is built in a temporary folder and its scenes are measured by this file. The stored baseline was
+ * measured on an idle machine, and software rendering moves in steps of one display frame (50.0 to 66.7 ms),
+ * so a busy machine fails the stored limit with the baseline's own code. A scene that fails the stored
+ * baseline is therefore judged again against this one, with the same factor.
+ */
+export function baselineNow(commit, scenes, runs = 3) {
+  const here = join(dirname(fileURLToPath(import.meta.url)), '..');
+  const dir = mkdtempSync(join(tmpdir(), 'aiv-baseline-'));
+  const quiet = { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8' };
+  execFileSync('git', ['-C', here, 'worktree', 'add', '--detach', '--force', dir, commit], quiet);
+  try {
+    execFileSync('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], { ...quiet, cwd: dir });
+    execFileSync('pnpm', ['build'], { ...quiet, cwd: dir });
+    const out = execFileSync('node', [fileURLToPath(import.meta.url), '--repo', dir, '--scenes', scenes.join(','), '--runs', String(runs), '--measure-only'], { ...quiet, cwd: here });
+    const p95 = {};
+    for (const [, scene, ms] of out.matchAll(/^(\w+): p95 ([\d.]+) ms/gm)) p95[scene] = Number(ms);
+    return { commit: `${commit}, measured now`, p95_ms: p95 };
+  } finally {
+    execFileSync('git', ['-C', here, 'worktree', 'remove', '--force', dir], quiet);
+  }
+}
+
+/**
+ * The verdicts of measured scenes ({scene: p95}): against the stored baseline, and for the scenes that fail
+ * it, against the baseline commit measured now. Answers [{scene, ok, line}].
+ */
+export function verdicts(measured, baseline, measureNow = baselineNow) {
+  const first = Object.entries(measured).map(([scene, p95]) => ({ scene, ...verdict(scene, p95, baseline) }));
+  const failing = first.filter((v) => !v.ok).map((v) => v.scene);
+  if (!failing.length || !baseline?.commit) return first;
+  let live;
+  try {
+    live = measureNow(baseline.commit, failing);
+  } catch (e) {
+    return first.map((v) => (v.ok ? v : { ...v, line: `${v.line} (the baseline could not be measured now: ${String(e.message).split('\n')[0]})` }));
+  }
+  return first.map((v) => (v.ok ? v : { scene: v.scene, ...verdict(v.scene, measured[v.scene], live) }));
+}
+
 // --- as a command: measure a checkout, and write the baseline ------------------------------------------
 
 async function main() {
@@ -164,7 +205,9 @@ async function main() {
       + '  --scenes A,B only these of town, wilderness, dungeon, fight (default: all four)\n'
       + '  --repo DIR   the checkout to measure (default: this one); it must be built (pnpm build)\n'
       + '  --runs N     measure every scene N times and keep the median (default 3)\n'
-      + '  --write      write execution/frame_baseline.json from what was measured');
+      + '  --write      write execution/frame_baseline.json from what was measured\n'
+      + '  --measure-only  print the measurements without a verdict\n'
+      + 'A scene over the stored limit is judged again against the baseline commit measured now, under the same load.');
     return;
   }
   const here = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,8 +267,14 @@ async function main() {
       writeFileSync(BASELINE_FILE, `${JSON.stringify({ commit: arg('--commit') ?? commit, p95_ms: measured }, null, 2)}\n`);
       console.log(`wrote ${BASELINE_FILE}`);
     } else {
-      const baseline = readBaseline();
-      for (const scene of Object.keys(measured)) console.log(verdict(scene, measured[scene], baseline).line);
+      let failed = false;
+      if (!args.includes('--measure-only')) {
+        for (const judged of verdicts(measured, readBaseline())) {
+          console.log(judged.line);
+          failed ||= !judged.ok;
+        }
+      }
+      if (failed) process.exitCode = 1;
     }
   } finally {
     await browser?.close();
