@@ -18,9 +18,10 @@ const BACKING = 1.2; // m, thickness of the plain wall behind a dungeon's wall m
 const MAX_FLAMES = 6;
 const ROAD_WIDTH = 3.6; // m, the dirt road of an ambush
 const ROAD_COLOUR = '#7a6344';
-// Every light is paid for by each pixel of the area: with two, the town square of Rivermeet lost a frame slot
-// in the smoke test's software renderer (66.7 ms against 50.1 ms; execution/frames.mjs). One keeps the budget.
-const MAX_GLOW_LIGHTS = Math.min(MAX_GLOWS, 1);
+// Every light is paid for by each pixel of the area. In the smoke test's software renderer one glow light costs
+// the town square of Rivermeet a frame slot against the baseline commit (66.7 ms against 50.1 ms, measured in
+// turns on the same machine with execution/frames.mjs), so a glow shines through its material only.
+const MAX_GLOW_LIGHTS = Math.min(MAX_GLOWS, 0);
 const GLOW_STRENGTH = 7; // a glow's light at the top of its pulse
 const GLOW_EMISSIVE = 0.55; // how strongly a glowing model shines in its colour, at the top of its pulse
 // How each kind of drift moves: metres per second it sinks (negative: rises), metres per second it is blown sideways, metres it sways.
