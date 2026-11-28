@@ -219,6 +219,21 @@ const SPECIALS: Record<string, Item> = {
   magical_research: { model: SPECIAL_LANDMARKS.magical_research, height: 2, solid: 1, wall: true },
 };
 
+/**
+ * Whether paving covers the whole floor, so that nothing of the floor under it shows: the ground placements are
+ * together as large as the floor. (Scatter and the slabs of a path come to a small part of it.)
+ */
+export function isPaved(dressing: Dressing): boolean {
+  const { halfX, halfZ } = dressing.layout.floor;
+  let area = 0;
+  for (const p of dressing.placements) {
+    if (p.role !== 'ground') continue;
+    const f = footprint(p.model, p.scale, p.rotation);
+    area += f.halfX * f.halfZ * 4;
+  }
+  return area >= halfX * halfZ * 4 * 0.999;
+}
+
 // --- themes: what a location is dressed with -----------------------------------------------------------
 
 /**

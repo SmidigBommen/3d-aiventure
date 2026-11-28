@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { SIGN_HEIGHT, footprint, type Dressing, type Placement } from './dressing';
+import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from './dressing';
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
@@ -36,8 +36,9 @@ export interface AreaScene {
   dispose: () => void;
 }
 
-function material(color: THREE.ColorRepresentation, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.95, flatShading: true, ...extra });
+function material(color: THREE.ColorRepresentation, extra: THREE.MeshLambertMaterialParameters = {}): THREE.MeshLambertMaterial {
+  // Matt, as the models are (modelLoader.ts): the floor plane lies under every pixel of the ground.
+  return new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
 }
 
 function boxMesh(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
@@ -214,9 +215,12 @@ export function buildAreaScene(
   }
 
   // --- plain geometry: the floor under the models, and what backs the boundary ---
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, halfZ * 2), material(ground));
-  floor.rotation.x = -Math.PI / 2;
-  add(floor);
+  // Under paving the plane is never seen, and a renderer without a graphics card would shade every pixel of the ground twice.
+  if (!isPaved(dressing)) {
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, halfZ * 2), material(ground));
+    floor.rotation.x = -Math.PI / 2;
+    add(floor);
+  }
   if (road) {
     // The only scene with a road of its own: dirt from one edge of the world to the other, over the ground cover.
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 240), material(new THREE.Color(ROAD_COLOUR).lerp(ground, 0.25)));

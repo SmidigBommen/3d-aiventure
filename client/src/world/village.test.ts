@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import catalogue from '../../public/models/village/catalogue.json';
 import { BURNING, GLOW_MODELS, MAX_FLAMES } from './atmosphere';
 import { EVENT_OBJECTS, SEARCH_MARKERS } from './contents';
-import { ROAD_SPEC, SPECIAL_LANDMARKS, dressArea, type DressSpec, type Dressing, type Placement } from './dressing';
+import { ROAD_SPEC, SPECIAL_LANDMARKS, dressArea, isPaved, type DressSpec, type Dressing, type Placement } from './dressing';
 import { MANIFEST, campaignDressSpecs, footprintOf, rectDistance, scaledSize } from './dressingkit';
 import { buildLayout } from './layout';
 import { VILLAGE_BUILDING_SCALE as B, VILLAGE_PROP_SCALE as P, isVillage, modelUrl, onceCache, textureUrl } from './village';
@@ -328,5 +328,34 @@ describe('fires', () => {
         expect(BURNING[p.model]?.strength, `${name} ${p.model}`).toBeGreaterThan(0);
       }
     }
+  });
+});
+
+describe('paving', () => {
+  it('counts as covering the floor exactly where every point of the floor lies under a ground placement', () => {
+    let paved = 0;
+    for (const { d, name } of DRESSED) {
+      const { halfX, halfZ } = d.layout.floor;
+      const ground = d.placements.filter((p) => p.role === 'ground').map((p) => footprintOf(p));
+      let bare = 0;
+      for (let x = -halfX + 0.25; x < halfX; x += 0.5) {
+        for (let z = -halfZ + 0.25; z < halfZ; z += 0.5) {
+          if (!ground.some((r) => Math.abs(x - r.x) <= r.halfX + 1e-6 && Math.abs(z - r.z) <= r.halfZ + 1e-6)) bare += 1;
+        }
+      }
+      if (isPaved(d)) {
+        expect(bare, `${name}: points of the floor without paving`).toBe(0);
+        paved += 1;
+      } else {
+        expect(bare, `${name}: not paved, yet nothing of the floor is bare`).toBeGreaterThan(0);
+      }
+    }
+    // The town and the built dungeons are paved; the woods are not.
+    for (const { d, spec, name } of DRESSED) {
+      if (spec.location === 'Rivermeet Town') expect(isPaved(d), name).toBe(true);
+      if (spec.location === 'Whispering Woods') expect(isPaved(d), name).toBe(false);
+    }
+    expect(paved).toBeGreaterThanOrEqual(6);
+    expect(isPaved(dressArea(buildLayout(ROAD_SPEC), ROAD_SPEC))).toBe(false);
   });
 });
