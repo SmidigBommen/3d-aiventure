@@ -289,7 +289,7 @@ export type SearchMarkerKind = 'town' | 'wilderness' | 'dungeon';
 
 /** The marker of the search spot per location type: low, and nothing to walk into. */
 export const SEARCH_MARKERS: Record<SearchMarkerKind, ObjectLook> = {
-  wilderness: thing('env/town/signpost', 1.1),
+  wilderness: thing('env/wilderness/tree_stump', 0.6),
   dungeon: thing('env/dungeon/rubble_half', 0.5),
   town: thing('env/town/crate_open', 0.7),
 };

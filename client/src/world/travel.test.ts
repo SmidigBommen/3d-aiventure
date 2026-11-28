@@ -58,7 +58,7 @@ describe('the signpost', () => {
       if (posts.length === 0 || !slots.travel) continue;
       found.push(name);
       const post = posts[0];
-      expect(post.model, name).toBe('env/town/signpost');
+      expect(post.model, name).toMatch(/^village\/SM_PROP_signpost_\d\d$/);
       expect(post.role, name).toBe('landmark');
       const point = slots.travel;
       expect(isFree(point, layout), name).toBe(true);

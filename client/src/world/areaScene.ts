@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { SIGN_HEIGHT, footprint, type Dressing, type Placement } from './dressing';
-import { GLOW_COLOURS, GLOW_MODELS, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
+import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from './dressing';
+import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
 
@@ -15,9 +15,6 @@ const DARK = '#0b0a10';
 const FALLBACK = '#6a6672'; // a model that failed to load is a box of this colour, or of its tint
 const SIGN_OVERHANG = 0.5; // m the sign reaches past the opening on each side
 const BACKING = 1.2; // m, thickness of the plain wall behind a dungeon's wall models
-// Four lights, the strongest fires of the area. With six the dungeon reference scene sits on the edge of a frame slot in the
-// smoke test's software renderer (50.1 or 66.7 ms from run to run, also on the baseline commit); with four it stays at 50.1 ms.
-const MAX_FLAMES = 4;
 const ROAD_WIDTH = 3.6; // m, the dirt road of an ambush
 const ROAD_COLOUR = '#7a6344';
 // Every light is paid for by each pixel of the area. In the smoke test's software renderer one glow light costs
@@ -32,16 +29,6 @@ const DRIFT_MOTION: Record<Drift, [number, number, number]> = {
 };
 const DRIFT_SIZE: Record<Drift, number> = { dust: 0.05, ash: 0.07, leaves: 0.11, embers: 0.07, motes: 0.08 };
 
-// Models that burn: each gets a flickering light, the first MAX_FLAMES of an area at least.
-// `flame` adds a flame for a model that has none of its own.
-const BURNING: Record<string, { colour: number; strength: number; flame?: boolean }> = {
-  'env/wilderness/campfire': { colour: 0xff9a3c, strength: 40, flame: true },
-  'env/dungeon/torch_mounted': { colour: 0xff9a3c, strength: 14 },
-  'env/dungeon/torch_lit': { colour: 0xff9a3c, strength: 14 },
-  'env/town/lantern_standing': { colour: 0xffc070, strength: 10 },
-  'env/town/lantern_post': { colour: 0xffc070, strength: 18 },
-};
-
 export interface AreaScene {
   scene: THREE.Scene;
   /** Called every frame with the player's position. */
@@ -49,8 +36,9 @@ export interface AreaScene {
   dispose: () => void;
 }
 
-function material(color: THREE.ColorRepresentation, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({ color, roughness: 0.95, flatShading: true, ...extra });
+function material(color: THREE.ColorRepresentation, extra: THREE.MeshLambertMaterialParameters = {}): THREE.MeshLambertMaterial {
+  // Matt, as the models are (modelLoader.ts): the floor plane lies under every pixel of the ground.
+  return new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra });
 }
 
 function boxMesh(w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number): THREE.Mesh {
@@ -227,9 +215,12 @@ export function buildAreaScene(
   }
 
   // --- plain geometry: the floor under the models, and what backs the boundary ---
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, halfZ * 2), material(ground));
-  floor.rotation.x = -Math.PI / 2;
-  add(floor);
+  // Under paving the plane is never seen, and a renderer without a graphics card would shade every pixel of the ground twice.
+  if (!isPaved(dressing)) {
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, halfZ * 2), material(ground));
+    floor.rotation.x = -Math.PI / 2;
+    add(floor);
+  }
   if (road) {
     // The only scene with a road of its own: dirt from one edge of the world to the other, over the ground cover.
     const strip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 240), material(new THREE.Color(ROAD_COLOUR).lerp(ground, 0.25)));

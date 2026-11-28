@@ -60,6 +60,8 @@ node execution/smoke.mjs --serve --out /tmp/smoke    # browser walk-through, aft
 node execution/frames.mjs        # frame times of the reference scenes against the baseline, after pnpm build
 uv run python tools/playthrough.py --classes Fighter --seeds 1,2,3   # a scripted player plays the campaign to the ending
 node execution/preview.mjs       # writes client/public/preview.png (the picture of a shared link), after pnpm build
+node execution/dressing_report.mjs [WORD | --locations]   # what the dressing puts into the areas
+node execution/frame_probe.mjs [--scenes town,dungeon] [--runs 2]   # how near a reference scene is to the next frame slot, after pnpm build
 pnpm serve                       # the server on :8000, serving client/dist at /
 pnpm dev                         # Vite dev server for the client, passing API calls on to :8000
 ```
@@ -91,6 +93,8 @@ execution/smoke.mjs              browser smoke test
 execution/smoke_server.py        the server as the smoke test starts it: d20 rolls can be set from a file
 execution/frames.mjs             frame times of the reference scenes; frame_baseline.json is what commit 4fbc1f5 takes
 execution/preview.mjs            makes client/public/preview.png: the town square of Rivermeet at 1200 x 630
+execution/dressing_report.mjs    what the dressing puts into each area: placements, models, triangles
+execution/frame_probe.mjs        per reference scene: the share of frames per slot of 16.7 ms, mean, median, 95th percentile, what the scene holds
 tools/                           balance simulator, campaign playthrough, model manifest
 ```
 
@@ -110,35 +114,64 @@ tools/                           balance simulator, campaign playthrough, model 
 - `area` in both answers carries what the client dresses the area by: `has_shop`, `can_rest`,
   `is_boss_area` (the campaign places a boss there, defeated or not; `world.is_boss_area`),
   `special` (the campaign's string, or null) and `is_start` (travel arrives here: `world.starting_area`).
-- `client/src/world/models.json` is the model manifest: per `.glb` under `client/public/models/`
-  its bounding size and triangle count. `node tools/make_model_manifest.mjs` writes it (`--check`
-  compares); run it after adding or changing a model. Never edit it by hand.
+- `client/src/world/models.json` is the model manifest: per `.glb` and per `.gltf` (the village
+  pack, key `village/<NAME>`) under `client/public/models/` its bounding size and triangle count.
+  `node tools/make_model_manifest.mjs` writes it (`--check` compares); run it after adding or
+  changing a model. Never edit it by hand.
+- `client/src/world/village.ts` (pure) is what the code knows of the Fantastic Village Pack:
+  `VILLAGE_PREFIX`, `isVillage`, `isVillageBuilding`, the two scales (`VILLAGE_BUILDING_SCALE` 0.75
+  for every `SM_BLD_` model, exactly; `VILLAGE_PROP_SCALE` 0.9 for the others, each axis within 0.8
+  to 1.25 times it), `modelUrl(key)` (`.gltf` for the pack, `.glb` otherwise), `textureUrl(key, uri)`
+  and `onceCache(load)`: a value per key, asked for once, also when the first asker is still waiting.
 - `client/src/world/dressing.ts` (pure) decides what an area looks like. `dressArea(layout, spec)`
   returns the placements (model, role, position, rotation, scale, tint, solid box), the mood and
   the layout to walk in: the floor, gates and spawn of `buildLayout`, with the placements' solid
   boxes as the only obstacles. The props `buildLayout` places are not used any more. A `Theme`
   per location (default per type) lists the models: paving or scatter for the ground, the run
-  along the edge, the backdrop outside, the gateway, props, the boss arena. Landmarks: market
-  stall (shop), inn front or campfire (rest), arena (boss area), and `SPECIAL_LANDMARKS` by the
+  along the edge, the backdrop outside, the gateway, props, the boss arena, and `must`: what every
+  area of the location holds. `AREAS` adds per area (`"location/id"`) what its story needs (the
+  palisade and watchtower of the mining camp, the stalls of the market). The town is built from the
+  village pack, the other locations get its props and lights; an item names a family of models
+  (`variants`) and the area's seed picks from it, a house never beside one of its own kind. Pieces
+  of the pack along the edge keep their size: a run is filled with whole pieces and an `Edge.filler`.
+  The role `detail` is for what lies on or beside another placement (goods on a stall, a pot over a
+  fire, laundry over a fence): no solid box, no place of its own. Landmarks: market
+  stall (shop), a house as inn front or a campfire (rest), arena (boss area), and `SPECIAL_LANDMARKS` by the
   area's `special`. `moodFor(location, type)` gives sky, fog, main light and ground tint per
   location. Rules it keeps, all measured in `dressing.test.ts` with the helpers of
   `dressingkit.ts`: footprints of props and landmarks do not overlap each other, the trigger
   zones or the spawn squares; solids stay 1 m off the straight lines from the spawns to the
-  gates; at most 150,000 triangles and 40 models per area.
+  gates; at most 150,000 triangles and 40 models per area. `village.test.ts` measures what the pack
+  adds: the scales, `y` 0 for props and landmarks, the kinds each area must hold, the variation and
+  the fires. `node execution/dressing_report.mjs [WORD | --locations]` prints what the areas hold.
 - The gateway is `env/dungeon/arch_stone`, scaled so that its legs stand `gate.width` apart
   (3 file units between them), turned a quarter for east and west gates.
 - `client/src/world/modelLoader.ts` loads a model once per page load and keeps it; a model that
-  fails is recorded and drawn as a box. `client/src/world/areaScene.ts` draws a dressing: one
+  fails is recorded and drawn as a box. A model of the pack is a `.gltf` read without its materials
+  and images: each of the pack's materials becomes one shared Lambert material, and an image is
+  loaded once per page load through one `onceCache` keyed by `textureUrl`, shared by `loadModel` and
+  `loadFigures` (`textureKeys()`; an image that fails is recorded in `modelErrors()`). `alphaMode`
+  `MASK` is drawn cut out: `alphaTest`, depth written, double-sided. The scenery of the other packs
+  is drawn matt too (`matt` in `toModel`: a Lambert material in place of every standard one without
+  metal), which took the median frame of the reference scenes from three slots (50 ms) to two in the
+  software renderer.
+  `client/src/world/areaScene.ts` draws a dressing: one
   instanced mesh per model part and tint, light, fog and sky from the mood, the sign above each
   gateway. It holds no table of which model goes where; what it knows about single models is
-  which ones burn (they get a light). Plain geometry is limited to the floor plane, the backing
+  which ones burn: `BURNING` in `atmosphere.ts`, of which the `MAX_FLAMES` (4) strongest of an area
+  get a flickering light. Plain geometry is limited to the floor plane, the backing
   behind dungeon walls, the passage behind a dungeon gate, the road out of an outdoor gate and
-  the signs.
+  the signs; it is matt too (`material`: Lambert). The floor plane is left out where the paving
+  covers the floor (`isPaved(dressing)` in `dressing.ts`: the ground placements are as large as the
+  floor; measured in `village.test.ts`): it was never seen there, and the software renderer shaded
+  every pixel of the ground twice. With both, the reference scenes take two frame slots (33 ms)
+  where they sat between two and three; `node execution/frame_probe.mjs` shows the slots.
 - `client/src/ui.ts` fills the HTML panels, `client/src/main.ts` holds the screens (title, world
   and the panels over it), the input and the frame loop. Entering an area is asynchronous: `#loading` is shown
   and nobody walks until the models are in and the scene is built.
 - `window.__aiv`: `ready`, `frames`, `screen`, `state`, `player`, `layout` (the dressing's
-  layout, with `slots`), `menuOpen`, `loading`, `modelErrors`, `dressing`, `triangles` (drawn in
+  layout, with `slots`), `menuOpen`, `loading`, `modelErrors`, `textures` (the addresses of the pack's images the page
+  holds, each once), `dressing`, `triangles` (drawn in
   the last frame), `contents`, `interaction`, `prompt`, `battle` (null, or `{view, playing, locked,
   result}` during a fight, when `screen` is `'battle'` and `player` is the battle stance), `event`
   (null, or `{view, result}` while the event panel is open and `screen` is `'event'`), `intro` (null,
@@ -160,6 +193,13 @@ tools/                           balance simulator, campaign playthrough, model 
   `#btn-retry` asks again), with `--serve` `stale-event` (a `pending_event` the data does not have: Continue
   leads into the world) and `defeat-start-over` (`#battle-restart` opens creation and sends nothing; Esc and
   Continue lead back to the defeat), and after the first boss `act1-boss-defeated` (the journal lists it).
+- The smoke test checks the village pack with `villageStep(name, area, needs)` (the area on screen, no model
+  failed, at least so many placements per kind of `VILLAGE_KINDS`): `village-start-1` to `-3`, `village-market`,
+  `village-dungeon-light` (the ground floor of the watchtower: a fire) and `village-revisit` (out through a gate
+  and back: the same placements) in both modes, `village-start-4` to `-8` and `village-camp` (the mining camp:
+  palisade, watchtower, fire) with `--serve`. `village-textures`: `watch` reports an image of the pack asked for
+  twice in one page load, and `__aiv.textures` has no address twice. `model-fallback` refuses
+  `SM_PROP_well.gltf` and expects the box.
 - The smoke test makes its character in the creation panel (clicks and typed keys), reads the opening, changes the settings and reloads, saves into an
   empty slot, walks through a gate (with `--serve` it also edits its gold), backs away from overwriting, loads
   the save, deletes it and quits to the title screen; with `--url` and ten saves on the server the save steps
@@ -364,7 +404,7 @@ tools/                           balance simulator, campaign playthrough, model 
 - **The ambush** is always fought on the road: `travel.travel` starts it with the battle place
   `"road"` (a value of `BATTLE_PLACES`); the character is already at the destination in the session.
 - **Signpost**: `DressSpec.travel` (from `area.is_start`) places one `landmark: 'travel'`
-  (`env/town/signpost`, 2.6 m) after the other landmarks. `slots.travel` is where one stands at
+  (`village/SM_PROP_signpost_01` to `_04`) after the other landmarks. `slots.travel` is where one stands at
   it (`landmarkPoint`, chosen after `slots.landmark` and `slots.rest`, 1.5 m off every other slot).
   `interactionAt` offers `{kind: 'travel', prompt: 'E: travel'}` within 3 m, last in a tie.
   Measured in `travel.test.ts`.

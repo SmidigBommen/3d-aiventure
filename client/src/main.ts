@@ -49,7 +49,7 @@ import { ROAD_SPEC, dressArea, dressSpecOf, type Dressing, type Placement } from
 import { choiceForKey, type EventResult, type EventView } from './world/event';
 import { bindBossIntro, bindEventPanel, renderEvent, renderEventResult, showBossIntro, showEventPanel } from './world/eventPanel';
 import { EYE_HEIGHT, buildLayout, hash, spawnPoint, type AreaLayout, type Gate } from './world/layout';
-import { loadFigures, loadModels, modelErrors, type Figure } from './world/modelLoader';
+import { loadFigures, loadModels, modelErrors, textureKeys, type Figure } from './world/modelLoader';
 import { panelForKey, type InventoryView, type PanelKind, type SheetView } from './world/sheet';
 import { bindSheetPanels, renderInventory, renderSheet, showSheetPanel, type PanelMessage } from './world/sheetPanel';
 import { haggleFeedback, killAnnouncement, readyCount, tabForKey, type ShopTab, type ShopView } from './world/shop';
@@ -132,6 +132,7 @@ declare global {
       readonly menuOpen: boolean;
       readonly loading: boolean;
       readonly modelErrors: string[];
+      readonly textures: string[]; // the addresses of the village pack's images asked for so far, each once
       readonly dressing: Dressing | null;
       readonly triangles: number;
       readonly contents: AreaContents | null;
@@ -393,6 +394,7 @@ window.__aiv = {
   get menuOpen() { return menuOpen; },
   get loading() { return loading; },
   get modelErrors() { return modelErrors(); },
+  get textures() { return textureKeys(); },
   get dressing() { return shown() ? dressing : null; },
   get triangles() { return triangles; },
   get contents() { return shown() ? contentsOf(state) : null; },
