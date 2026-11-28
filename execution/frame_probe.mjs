@@ -16,7 +16,8 @@ const args = process.argv.slice(2);
 const arg = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 if (args.includes('--help') || args.includes('-h')) {
   console.log('usage: node execution/frame_probe.mjs [--scenes town,wilderness,dungeon,fight] [--runs N]\n'
-    + 'Per run of a scene: mean, median and 95th percentile of the frame time in ms, triangles drawn, placements, distinct models, fires.');
+    + 'Per run of a scene: the share of frames per slot of 16.7 ms, mean, median and 95th percentile of the frame time in ms,\n'
+    + 'triangles drawn, placements, distinct models, pack textures, the pixel scale (client/src/resolution.ts).');
   process.exit(0);
 }
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,11 +67,28 @@ try {
         const placements = window.__aiv.dressing?.placements ?? [];
         return {
           triangles: window.__aiv.triangles, placements: placements.length, models: new Set(placements.map((p) => p.model)).size,
-          pack: placements.filter((p) => p.model.startsWith('village/')).length, textures: (window.__aiv.textures ?? []).length, errors: window.__aiv.modelErrors.length,
+          pack: placements.filter((p) => p.model.startsWith('village/')).length, textures: (window.__aiv.textures ?? []).length, scale: window.__aiv.resolution ?? 1, errors: window.__aiv.modelErrors.length,
         };
       });
+      // How the frames fall into the slots of 16.7 ms, over 5 more seconds: the share at 4 slots or more is what fails the gate at 5 %.
+      const slots = await page.evaluate((seconds) => new Promise((done) => {
+        const counts = {};
+        let last = performance.now();
+        const start = last;
+        const tick = (now) => {
+          const slot = Math.max(1, Math.round((now - last) / (1000 / 60)));
+          counts[slot] = (counts[slot] ?? 0) + 1;
+          last = now;
+          if (now - start < seconds * 1000) requestAnimationFrame(tick);
+          else done(counts);
+        };
+        requestAnimationFrame(tick);
+      }), FRAME_SECONDS);
+      const total = Object.values(slots).reduce((a, b) => a + b, 0);
+      const shares = Object.entries(slots).map(([slot, n]) => `${slot}: ${((100 * n) / total).toFixed(0)} %`).join(', ');
+      console.log(`${scene}: frames by slots of 16.7 ms: ${shares}`);
       console.log(`${scene}: mean ${((FRAME_SECONDS * 1000) / seen.frames).toFixed(1)} ms, median ${seen.median.toFixed(1)}, p95 ${seen.p95.toFixed(1)}; `
-        + `${holds.triangles} triangles drawn, ${holds.placements} placements (${holds.pack} of the pack), ${holds.models} models, ${holds.textures} pack textures, ${holds.errors} model errors`);
+        + `${holds.triangles} triangles drawn, ${holds.placements} placements (${holds.pack} of the pack), ${holds.models} models, ${holds.textures} pack textures, pixel scale ${holds.scale}, ${holds.errors} model errors`);
     }
   }
 } finally {

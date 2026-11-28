@@ -74,6 +74,7 @@ volume), otherwise under `web/sessions` and `web/saves`.
 ```
 client/index.html, client/src/   the 3D client (TypeScript, Three.js, Vite); world/ the areas, battle/ the fight;
                                  creation.ts, saves.ts, settings.ts, help.ts (pure) and startPanel.ts for what comes before the world;
+                                 resolution.ts (pure): how many pixels are drawn, by the frame time;
                                  sound/ the cues and volumes (pure) and the synthesizer
 client/public/                   files served as they are (models, favicon, preview.png)
 web/app.py                       FastAPI app: the API, the redirects of the retired addresses, and client/dist mounted at /
@@ -94,7 +95,7 @@ execution/smoke_server.py        the server as the smoke test starts it: d20 rol
 execution/frames.mjs             frame times of the reference scenes; frame_baseline.json is what commit 4fbc1f5 takes
 execution/preview.mjs            makes client/public/preview.png: the town square of Rivermeet at 1200 x 630
 execution/dressing_report.mjs    what the dressing puts into each area: placements, models, triangles
-execution/frame_probe.mjs        mean, median and 95th percentile of the frame time per reference scene, and what the scene holds
+execution/frame_probe.mjs        per reference scene: mean, median, 95th percentile, the share of frames per slot of 16.7 ms, what the scene holds
 tools/                           balance simulator, campaign playthrough, model manifest
 ```
 
@@ -331,7 +332,16 @@ tools/                           balance simulator, campaign playthrough, model 
   the map's last answer or from one `GET /api/travel` per page load (`cardFor`). A gate inside a location shows
   the plain text.
 - **`window.__aiv`**: `sound` (`unlocked`, `settings`, `cues`, `count`, `ambience`), `monster` (`x`, `z`, `yaw`,
-  `noticed`, or null when the area shows no monster), `vignette` and `loadingCard`.
+  `noticed`, or null when the area shows no monster), `vignette`, `resolution` and `loadingCard`.
+- **Pixels by frame time**: `client/src/resolution.ts` (pure): `resolutionStep(r, dt)` judges the frames a second
+  at a time (`WINDOW_SECONDS`; not the `SETTLE_SECONDS` after an area was built, not a frame over
+  `STALL_SECONDS`). A mean frame above `SLOW_MS` (28 ms) takes the pixel ratio to `LOW_SCALE` (0.7: half the
+  pixels, stretched over the same canvas); `FAST_WINDOWS` fast windows in a row try the full ratio again, and a
+  fall back within `RETRY_SECONDS` keeps the low one for the page load. `main.ts` feeds it every frame and sets
+  the renderer's pixel ratio (`pixelRatio`, `resize`); `__aiv.resolution` is the scale. It is decided by the frame
+  time alone: the software renderer of the smoke test is such a slow machine and draws at 0.7, a laptop with a
+  graphics card stays at 1. Every point light is paid for by each pixel, so this is what keeps the reference
+  scenes two frame slots under the limit; `node execution/frame_probe.mjs` shows the slots.
 - **Frame time**: `execution/frames.mjs` measures the 95th percentile of the frame time over 5 s in four
   reference scenes (`town`, `wilderness`, `dungeon`, `fight`) and compares with `execution/frame_baseline.json`,
   recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. `node execution/frames.mjs`

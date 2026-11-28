@@ -2306,6 +2306,9 @@ try {
       const judged = verdict(scene, measured.p95, baseline);
       console.log(judged.line);
       if (!judged.ok) errors.push(judged.line);
+      // resolution: the pixel scale is one of the two of client/src/resolution.ts, and the canvas has that share of the pixels.
+      const drawn = await page.evaluate(() => ({ scale: window.__aiv.resolution, width: document.getElementById('view').width, wide: window.innerWidth * Math.min(window.devicePixelRatio, 2) }));
+      if (![1, 0.7].includes(drawn.scale) || Math.abs(drawn.width - drawn.wide * drawn.scale) > 1) errors.push(`resolution ${scene}: ${JSON.stringify(drawn)}`);
       if (scene === 'fight') {
         await ambienceIs({ bed: 'wilderness', tense: true }, 'frame time fight');
         await shot('frames-fight');

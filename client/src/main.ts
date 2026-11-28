@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { resolutionStep, settleResolution, startResolution } from './resolution';
 import {
   fetchBattle, fetchCharacter, fetchCreation, fetchEnding, fetchEvent, fetchJournal, fetchPreview, fetchSaves, fetchShop, fetchState, fetchTravel,
   postBattle, postBattleContinue, postBattleRevive, postEngage, postEnter, postEventChoose, postEventContinue, postImprove, postInventory, postMove,
@@ -166,6 +167,7 @@ declare global {
       readonly sound: { unlocked: boolean; settings: SoundSettings; cues: string[]; count: number; ambience: Ambience | null };
       readonly monster: { x: number; z: number; yaw: number; noticed: boolean } | null;
       readonly vignette: number;
+      readonly resolution: number;
       readonly loadingCard: { title: string; text: string } | null;
       lookAt: (x: number, z: number) => void;
       interact: () => void;
@@ -175,7 +177,10 @@ declare global {
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+// The pixel ratio follows the frame time (resolution.ts): a machine too slow for every pixel draws about half of them.
+const pixelRatio = (): number => Math.min(window.devicePixelRatio, 2) * resolution.scale;
+let resolution = startResolution();
+renderer.setPixelRatio(pixelRatio());
 
 const title = buildTitleScene();
 // The settings live in this browser only.
@@ -427,6 +432,7 @@ window.__aiv = {
     return roams ? { x: roams.w.x, z: roams.w.z, yaw: roams.w.yaw, noticed: roams.w.noticed } : null;
   },
   get vignette() { return edge; },
+  get resolution() { return resolution.scale; },
   get loadingCard() { return loading ? card : null; },
   lookAt(x, z) {
     if (!inWorld() || loading || heldStill()) return;
@@ -2280,6 +2286,7 @@ document.getElementById('btn-retry')?.addEventListener('click', () => {
 // --- frame loop --------------------------------------------------------------------------------
 
 function resize(): void {
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   for (const camera of [title.camera, eye, ...(epilogue ? [epilogue.camera] : [])]) {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -2293,6 +2300,11 @@ const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = clock.getDelta();
   const time = clock.elapsedTime;
+  // The frames of a loading area say nothing; afterwards a second of them decides how many pixels are drawn.
+  const judged = loading ? settleResolution(resolution) : resolutionStep(resolution, dt);
+  const rescale = judged.scale !== resolution.scale;
+  resolution = judged;
+  if (rescale) resize();
   // The compass shows while the player walks or stands in an area; not in a fight, on the road or under a veil.
   compass = inWorld() && !road && !loading && layout && state
     ? compassMarks(layout, state.exits, contentsOf(state), { x: player.x, z: player.z, yaw: view.yaw })
