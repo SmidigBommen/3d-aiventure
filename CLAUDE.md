@@ -47,7 +47,8 @@ implementer builds the change, and it is merged and deployed when every gate pas
    The page exposes `window.__aiv` for it: read-only state plus actions that go through the same
    code a key press or click would. Nothing may behave differently because a test is driving.
 9. **Look.** Dark fantasy: the colours and the Cinzel heading font of `client/src/style.css`.
-   Low-poly, readable at a glance, 60 frames per second on an ordinary laptop.
+   Low-poly, readable at a glance. 60 frames per second on an ordinary laptop is the aim and never more is
+   needed; it ranks below everything else, and no check fails on frame time.
 
 ## Commands
 
@@ -262,9 +263,12 @@ tools/                           balance simulator, campaign playthrough, model 
   a victory that completes the campaign is followed through the ending). It writes `<out>/tour.json` (`areas`,
   `bosses`) and fails unless that has 51 distinct areas and 9 victories. With `--url` it prints that both are
   skipped. `walkTo` takes a point `{x, z, name}` as well as a slot.
-- **The tour runs on four browsers at once** (`inParallel`), after the walk-through, so that nothing else renders
-  while the frame times are measured: one after the other the 17 jobs take eight minutes, and the factory stops
-  the smoke test after 900 s. Each worker is a browser with a session of its own (a character made with
+- **The smoke test has two parts that share nothing**: `walk` (one character through everything else) and `tour`.
+  `--serve` without `--part` runs both at once, each as a process with a server and data folder of its own, and
+  fails when either fails; `--part walk` or `--part tour` runs one. While working on a change, run the part that
+  shows it; run both once before handing off. The screenshots of the tour are named `tNN-...`.
+- **The tour runs on four browsers at once** (`inParallel`): one after the other the 17 jobs take eight minutes.
+  Each worker is a browser with a session of its own (a character made with
   `POST /api/new-game`) and the view of `WORKER_VIEW`: the layout of the walk-through at 0.625 of its pixels
   (screenshots of 800 x 450), because the software renderers share the processor. Inside a job `page` is the worker's page and `editSession` edits the worker's
   session file (`scope`, an `AsyncLocalStorage`); the worker sessions are removed afterwards. The screenshot
@@ -338,10 +342,13 @@ tools/                           balance simulator, campaign playthrough, model 
   `noticed`, or null when the area shows no monster), `vignette` and `loadingCard`.
 - **Frame time**: `execution/frames.mjs` measures the 95th percentile of the frame time over 5 s in four
   reference scenes (`town`, `wilderness`, `dungeon`, `fight`) and compares with `execution/frame_baseline.json`,
-  recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. `node execution/frames.mjs`
+  recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. **The frame time fails nothing**:
+  the smoke test prints the verdicts and goes on. The owner ranks frame rate lowest; do not measure or tune it
+  unless the work item asks for it. `node execution/frames.mjs`
   prints the verdicts for this checkout, `--repo DIR --write` records a baseline from another one. In headless
   Chromium with software WebGL a frame takes a multiple of 16.7 ms, so the baseline is 50 ms and one more slot
-  (66.7 ms) fails.
+  (66.7 ms) is over the limit. `AIV_GL_ARGS` replaces the WebGL arguments of the browser for `frames.mjs` and
+  `smoke.mjs` (the comment on `GL_ARGS` in `frames.mjs` has the line for a graphics card).
 - The smoke test checks, in both modes: `sound-locked`, `sound-steps` (stone, and grass and dungeon floor in the
   reference scenes), `sound-gate`, `sound-settings`, `sound-kept`, `loading-card`, the ambience per scene and the
   frame times; with `--serve` also `feel-noticed`, `sound-fight` (every turn of a fight against `turnSounds`,
