@@ -25,14 +25,20 @@ export const BASELINE_FILE = join(dirname(fileURLToPath(import.meta.url)), 'fram
 const FOE = { id: 'frames-goblin', race: 'Goblin', class_name: 'Rogue', level: 1, name: 'Grak', weapon: 'Club' };
 const campaign = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'json', 'campaign.json'), 'utf8'));
 
-/** The headless Chromium of ~/.cache/ms-playwright with software WebGL, as the smoke test starts it. */
+/**
+ * How the browser draws WebGL: in software, or with what AIV_GL_ARGS names. On a machine with a graphics card,
+ * `AIV_GL_ARGS="--use-angle=vulkan --enable-features=Vulkan --ignore-gpu-blocklist --enable-gpu"` draws on it.
+ */
+export const GL_ARGS = (process.env.AIV_GL_ARGS ?? '--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist').split(/\s+/).filter(Boolean);
+
+/** The headless Chromium of ~/.cache/ms-playwright as the smoke test starts it. */
 export async function launchBrowser() {
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const dir = readdirSync(cache).filter((d) => /^chromium-\d+$/.test(d)).sort().pop();
   const sub = readdirSync(join(cache, dir)).find((d) => d.startsWith('chrome'));
   return chromium.launch({
     executablePath: join(cache, dir, sub, 'chrome'),
-    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+    args: GL_ARGS,
   });
 }
 
