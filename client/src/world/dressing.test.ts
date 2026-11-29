@@ -41,7 +41,7 @@ describe('the model manifest', () => {
   it('has one entry per .glb and .gltf file, with a size and a triangle count', () => {
     expect(Object.keys(MANIFEST).sort()).toEqual([...keys].sort());
     expect(keys.filter((key) => key.startsWith('village/')).length).toBe(426);
-    expect(keys.length).toBe(527);
+    expect(keys.length).toBe(548);
     for (const [key, entry] of Object.entries(MANIFEST)) {
       expect(entry.size.length, key).toBe(3);
       for (const v of entry.size) expect(v, key).toBeGreaterThan(0);
