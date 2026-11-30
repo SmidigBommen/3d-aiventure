@@ -9,31 +9,32 @@ const event = (over: Partial<TurnEvent>): TurnEvent => ({ actor: 'player', kind:
 const ENRAGE = event({ actor: 'monster', kind: 'enrage', name: 'Enraged', outcome: null, fx: 'rage', monster: 0 });
 
 describe('bossLook', () => {
-  const expected: [string, string, number, string, number][] = [
-    ['Shard Guardian', 'robot', 0.67, '#7fd0e0', 1],
-    ['Corrupted Captain', 'skeleton_warrior', 0.77, '#9fb0c8', 1],
-    ['Lady Vex', 'witch', 0.43, '#6a2a8a', 1],
-    ['Lady Vex (Final Battle)', 'blue_demon', 1.06, '#8a2be2', 1],
-    ['Flame Cultist Leader', 'dino', 0.73, '#c8452a', 1],
-    ['Corrupted High Priest', 'cleric', 0.6, '#5a5a6a', 1],
-    ['Ancient Wind Rider', 'king', 1.06, '#7fe0d0', 0.7],
-    ['Primordial Earth Elemental', 'giant', 1.29, '#6b5a45', 1],
-    ['Malachar the Void-touched', 'wizard', 0.65, '#2a1f4a', 1],
+  const expected: [string, string, number, number][] = [
+    ['Shard Guardian', 'bark_guardian', 0.8, 1],
+    ['Corrupted Captain', 'armoured_aldric', 0.8, 1],
+    ['Lady Vex', 'vex_vex', 0.8, 1],
+    ['Lady Vex (Final Battle)', 'vex_unbound', 0.8, 1],
+    ['Flame Cultist Leader', 'scale_ssarak', 0.8, 1],
+    ['Corrupted High Priest', 'deep_oren', 0.8, 1],
+    ['Ancient Wind Rider', 'rider_toruun', 0.8, 1],
+    ['Primordial Earth Elemental', 'golem_mountain', 1.5, 1],
+    ['Malachar the Void-touched', 'void_malachar', 0.8, 1],
   ];
   it('covers every boss of the game', () => {
     expect(expected.map((row) => row[0]).sort()).toEqual(Object.keys(bosses).sort());
   });
-  it.each(expected)('%s', (id, model, scale, tint, opacity) => {
-    expect(CREATURES[id]).toMatchObject({ model: `creatures/${model}`, scale, tint, opacity });
+  it.each(expected)('%s', (id, model, scale, opacity) => {
+    expect(CREATURES[id]).toEqual({ model: `creatures/${model}`, scale, tint: null, opacity, emissive: null });
     const calm = bossLook(id, false);
-    expect(calm).toMatchObject({ model: `creatures/${model}`, tint, opacity, pulse: 0, period: 0.6, emissive: CREATURES[id].emissive });
+    expect(calm).toMatchObject({ model: `creatures/${model}`, tint: null, opacity, pulse: 0, period: 0.6, emissive: null });
     expect(calm.scale).toBeCloseTo(scale * 1.25, 10);
+    // In its rage a boss grows and pulses; its colours and its glow stay those of its file.
     const enraged = bossLook(id, true);
-    expect(enraged).toMatchObject({ model: `creatures/${model}`, tint, opacity, emissive: '#ff3b2f', pulse: 0.05, period: 0.6 });
+    expect(enraged).toMatchObject({ model: `creatures/${model}`, tint: null, opacity, emissive: null, pulse: 0.05, period: 0.6 });
     expect(enraged.scale).toBeCloseTo(scale * 1.25 * 1.15, 10);
   });
   it('has the numbers of the rage', () => {
-    expect(ENRAGE_LOOK).toEqual({ scale: 1.15, emissive: '#ff3b2f', pulse: 0.05, period: 0.6 });
+    expect(ENRAGE_LOOK).toEqual({ scale: 1.15, pulse: 0.05, period: 0.6 });
   });
 });
 

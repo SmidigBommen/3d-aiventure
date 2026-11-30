@@ -41,7 +41,7 @@ describe('the model manifest', () => {
   it('has one entry per .glb and .gltf file, with a size and a triangle count', () => {
     expect(Object.keys(MANIFEST).sort()).toEqual([...keys].sort());
     expect(keys.filter((key) => key.startsWith('village/')).length).toBe(426);
-    expect(keys.length).toBe(548);
+    expect(keys.length).toBe(530);
     for (const [key, entry] of Object.entries(MANIFEST)) {
       expect(entry.size.length, key).toBe(3);
       for (const v of entry.size) expect(v, key).toBeGreaterThan(0);
@@ -58,7 +58,7 @@ describe('the model manifest', () => {
       ['env/wilderness/tree_a', [0.57, 1.2, 0.55], 50],
       ['village/SM_PROP_campfire', [1.02, 0.33, 1.05], 668],
       ['props/chest', [1.7, 1.3, 1.45], 728],
-      ['creatures/goblin', [1.55, 2.98, 1.62], 2462], // a skinned model: the rest pose
+      ['creatures/greenskin_goblin', [1.01, 1.3, 0.56], 2644], // a skinned model: the rest pose
     ];
     for (const [key, size, triangles] of reference) {
       size.forEach((v, i) => expect(Math.abs(MANIFEST[key].size[i] - v), key).toBeLessThanOrEqual(0.02));

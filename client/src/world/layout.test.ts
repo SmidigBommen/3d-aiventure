@@ -114,7 +114,9 @@ describe('buildLayout', () => {
     expect(layout.ceiling).toBeNull();
   });
 
-  it('keeps the guarantees for made-up areas of every type with 0 to 4 exits', () => {
+  // 4,000 layouts take 1.9 s alone and over 5 s while the other test files share the processor: the default
+  // limit of 5 s is too near.
+  it('keeps the guarantees for made-up areas of every type with 0 to 4 exits', { timeout: 60_000 }, () => {
     const rnd = mulberry32(7);
     const types = ['town', 'wilderness', 'dungeon', 'other'];
     for (let i = 0; i < 4000; i++) {

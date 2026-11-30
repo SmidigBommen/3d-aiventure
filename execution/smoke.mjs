@@ -30,7 +30,11 @@
 // In both modes it opens "How to play" from the title screen and from the menu (help-title, help-menu). With
 // --serve it then walks through the whole campaign: all 51 areas, each entered through a gate (tour-<n>-<area>),
 // and each of the nine bosses fought to the victory (boss-<slug>-fight, boss-<slug>-victory); DIR/tour.json
-// lists what it saw, and the run fails unless that is 51 areas and 9 victories.
+// lists what it saw, and the run fails unless that is 51 areas, 12 creatures and 9 victories.
+// The creature models made for the story, with --serve: every monster race standing in an area of its own
+// (creature-<slug>: its model, no model error, Idle playing), every boss as its fight opens (boss-<slug>-start), and
+// for the Stone Golem, the Blighted Dryad and Khal Toruun the blow (-attack: caught while Attack plays) and the fall
+// (-death: Death has ended and is held).
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
@@ -55,6 +59,7 @@ import { buildTimeline } from '../client/src/battle/timeline.ts';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const campaign = JSON.parse(readFileSync(join(repo, 'json/campaign.json'), 'utf8'));
 const bosses = JSON.parse(readFileSync(join(repo, 'json/bosses.json'), 'utf8'));
+const monsterData = JSON.parse(readFileSync(join(repo, 'json/monster_default_values.json'), 'utf8'));
 const MAX_TRIANGLES = 150000;
 const PARTS = ['walk', 'tour'];
 
@@ -1330,6 +1335,9 @@ async function bossFight(id) {
     if (met.monster.boss_id !== id || !met.monster.is_boss || met.monster.place !== (place ? 'boss' : 'road')) errors.push(`${name}: the fight is against ${met.monster.boss_id} at ${met.monster.place}`);
     if (!met.plate.includes(bosses[id].name)) errors.push(`${name}: the plate shows "${met.plate}"`);
     if (met.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(met.errors)}`);
+    // The boss as the fight opens: its own model, standing in Idle.
+    await creatureIs(id, 'Idle', false, `${name}-start`);
+    await shot(`${name}-start`);
 
     // The first turn as the dice fall; then one more blow ends it.
     await page.keyboard.press('KeyA');
@@ -1338,6 +1346,7 @@ async function bossFight(id) {
     const variety = await canvasVariety();
     if (variety < 0.05) errors.push(`${name}-fight: the 3D view is blank`);
     await shot(`${name}-fight`);
+    if (BLOW_AND_FALL.includes(id)) await blowShot(id, `${name}-attack`);
     if (await page.evaluate(() => window.__aiv.battle?.result === null)) {
       editSession((session) => {
         session.battle.monster.hp = 1;
@@ -1347,6 +1356,12 @@ async function bossFight(id) {
     await fightUntil('KeyA', 'victory', name);
     const result = await page.evaluate(() => ({ result: window.__aiv.battle.result, boss: window.__aiv.battle.view.rewards?.boss ?? null }));
     if (!result.boss) errors.push(`${name}: the victory has no boss rewards`);
+    // Every boss ends its fight fallen: Death played once and held.
+    if (BLOW_AND_FALL.includes(id)) await fallShot(id, `${name}-death`);
+    else {
+      await page.waitForFunction(() => window.__aiv.creature?.clip === 'Death' && window.__aiv.creature.ended, null, { timeout: 10000 }).catch(() => {});
+      await creatureIs(id, 'Death', true, `${name}-victory`);
+    }
     await page.waitForTimeout(300);
     fought.push({ id, result: result.result, screenshot: await shot(`${name}-victory`) });
 
@@ -1365,6 +1380,115 @@ async function bossFight(id) {
     if (after.state.pending !== null || (listed && !listed.defeated)) errors.push(`${name}: after the victory: pending ${JSON.stringify(after.state.pending)}, journal ${JSON.stringify(listed)}`);
   }
   return fought[0];
+}
+
+// --- the creature models made for the story (with --serve) -------------------------------------------
+
+// Who is shown by which file: the table of the work item that put the models in.
+const CREATURE_FILES = {
+  Goblin: 'greenskin_goblin', Orc: 'greenskin_orc', Troll: 'troll', 'Blighted Dryad': 'bark_dryad', 'Fire Salamander': 'scale_salamander',
+  'Sea Serpent': 'deep_serpent', 'Shadow Knight': 'armoured_knight', 'Shadow Wraith': 'spirit_wraith', 'Wind Specter': 'spirit_specter',
+  'Stone Golem': 'golem_stone', 'Crystal Golem': 'golem_crystal', 'Void Fiend': 'void_fiend', 'Shard Guardian': 'bark_guardian',
+  'Corrupted Captain': 'armoured_aldric', 'Lady Vex': 'vex_vex', 'Lady Vex (Final Battle)': 'vex_unbound', 'Flame Cultist Leader': 'scale_ssarak',
+  'Corrupted High Priest': 'deep_oren', 'Ancient Wind Rider': 'rider_toruun', 'Primordial Earth Elemental': 'golem_mountain',
+  'Malachar the Void-touched': 'void_malachar',
+};
+const everyRace = [...new Set(everyLocation.flatMap(({ location }) => location.areas.flatMap((area) => area.monster_types ?? [])))];
+/** Whose blow and fall are photographed as well. */
+const BLOW_AND_FALL = ['Stone Golem', 'Blighted Dryad', 'Ancient Wind Rider'];
+
+/** What the fight draws now, checked against the file `key` is shown by: no model failed, and the clip is `clip`. */
+async function creatureIs(key, clip, ended, name) {
+  const seen = await page.evaluate(() => ({ creature: window.__aiv.creature, errors: window.__aiv.modelErrors }));
+  const model = `creatures/${CREATURE_FILES[key]}`;
+  if (seen.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(seen.errors)}`);
+  if (seen.creature?.model !== model || seen.creature.clip !== clip || seen.creature.ended !== ended) {
+    errors.push(`${name}: the fight draws ${JSON.stringify(seen.creature)}, expected ${model} with ${clip}${ended ? ' ended' : ' playing'}`);
+  }
+}
+
+/**
+ * In a fight that takes a key: defends until the creature strikes and saves the screenshot while its Attack clip
+ * plays. The clip is over in 0.6 s, so the check is made in the page, in the frame that finds it.
+ */
+async function blowShot(key, name) {
+  const model = `creatures/${CREATURE_FILES[key]}`;
+  for (let turn = 0; turn < 30; turn++) {
+    await untilOpen();
+    if (await page.evaluate(() => window.__aiv.battle?.result !== null)) break;
+    await page.keyboard.press('KeyD');
+    const struck = await page.waitForFunction((file) => {
+      const creature = window.__aiv.creature;
+      return creature !== null && creature.model === file && creature.clip === 'Attack' && !creature.ended && window.__aiv.modelErrors.length === 0;
+    }, model, { timeout: 8000, polling: 'raf' }).then(() => true, () => false);
+    if (!struck) continue;
+    await shot(name);
+    await untilOpen();
+    return;
+  }
+  errors.push(`${name}: ${model} did not play its Attack clip in 30 turns`);
+}
+
+/** With the result of a won fight on screen: Death has been played once and stays on its last frame. */
+async function fallShot(key, name) {
+  await page.waitForFunction(() => window.__aiv.creature?.clip === 'Death' && window.__aiv.creature.ended, null, { timeout: 10000 })
+    .catch(() => errors.push(`${name}: the creature is not held at the end of Death`));
+  await creatureIs(key, 'Death', true, name);
+  const file = await shot(name);
+  await page.waitForTimeout(1500);
+  await creatureIs(key, 'Death', true, `${name} (1.5 s later)`);
+  return file;
+}
+
+/**
+ * A monster of `race` in the first area the campaign gives it: it stands there in its own model, playing Idle. For
+ * the races of BLOW_AND_FALL the fight follows, to the blow and the fall. Answers its entry for tour.json.
+ */
+async function creatureStand(race) {
+  const name = `creature-${bossSlug(race)}`;
+  const model = `creatures/${CREATURE_FILES[race]}`;
+  const home = everyLocation.flatMap(({ act, location }) => location.areas.map((area) => ({ act, location: location.name, area })))
+    .find((place) => (place.area.monster_types ?? []).includes(race));
+  const data = monsterData[race];
+  const monster = { id: `smoke-${bossSlug(race)}`, race, class_name: data.class_options[0], level: 5, name: data.names[0], weapon: data.weapons?.[0] ?? data.weapon_name };
+  editSession((session) => {
+    standIn(session, home.act, home.location, home.area.id);
+    session.defeated_bosses = Object.keys(bosses);
+    session.area_contents = { location: home.location, area_id: home.area.id, seq: 1, monster, event: null };
+  });
+  await openTitle();
+  await enterWorld();
+  await page.waitForFunction(() => window.__aiv.monster !== null, null, { timeout: 30000 });
+  // Near enough to be noticed: it stands, turns to the player and, its start over, plays Idle again.
+  await walkTo('monster', 5);
+  await page.waitForFunction(() => window.__aiv.monster?.noticed === true && window.__aiv.monster.clip === 'Idle', null, { timeout: 10000 })
+    .catch(() => errors.push(`${name}: the monster does not stand in Idle`));
+  await page.evaluate(() => window.__aiv.lookAt(window.__aiv.monster.x, window.__aiv.monster.z));
+  const seen = await page.evaluate(() => ({ monster: window.__aiv.monster, contents: window.__aiv.contents?.monster ?? null }));
+  if (seen.contents?.race !== race) errors.push(`${name}: the area holds ${JSON.stringify(seen.contents)}`);
+  if (seen.monster?.model !== model || seen.monster.clip !== 'Idle') errors.push(`${name}: the monster is drawn as ${JSON.stringify(seen.monster)}, expected ${model} playing Idle`);
+  const made = await worldShot(name);
+  const entry = { race, model, area: `${home.location}/${home.area.id}`, screenshot: made.file };
+  if (!BLOW_AND_FALL.includes(race)) return entry;
+
+  await walkTo('monster', 2.6);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && window.__aiv.creature !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+  await page.waitForTimeout(500);
+  await untilOpen();
+  await creatureIs(race, 'Idle', false, `${name}-fight`);
+  await blowShot(race, `${name}-attack`);
+  if (await page.evaluate(() => window.__aiv.battle?.result === null)) {
+    editSession((session) => {
+      session.battle.monster.hp = 1;
+    });
+    writeFileSync(join(dataDir, 'd20.txt'), '20');
+  }
+  await fightUntil('KeyA', 'victory', name);
+  entry.death = await fallShot(race, `${name}-death`);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(inWorld, null, { timeout: 30000 });
+  return entry;
 }
 
 /**
@@ -2795,7 +2919,8 @@ async function walk() {
       const distance = Math.hypot(seen.player.x - seen.slot.x, seen.player.z - seen.slot.z);
       if (!seen.road || seen.monster.place !== 'road' || seen.monster.boss_id !== 'Lady Vex' || seen.intro || seen.flee) errors.push(`${name}: road ${seen.road}, place ${seen.monster.place}, boss ${seen.monster.boss_id}, introduction ${seen.intro}, flee ${seen.flee}`);
       if (!seen.plate.includes(vex.name)) errors.push(`${name}: the plate shows "${seen.plate}"`);
-      if (!(distance >= 1.5 - 1e-6 && distance <= 2.5 + 1e-6)) errors.push(`${name}: the player stands ${distance.toFixed(2)} m from Lady Vex`);
+      // Her rapier reaches 1.9 m in the file, 2.29 m at her size in a rage; the player stands 0.4 m beyond that (stanceDistance).
+      if (!(distance > 2.29 && distance <= 2.7 + 1e-6)) errors.push(`${name}: the player stands ${distance.toFixed(2)} m from Lady Vex`);
     };
     await onRoad('ambush-fight');
     await shot('ambush-fight');
@@ -2901,16 +3026,20 @@ async function tour() {
   const began = Date.now();
   const toured = everyLocation.map(() => []);
   const fights = new Map();
+  const stood = new Map();
   const jobs = [
     ...everyLocation.map((_, index) => index).sort((a, b) => everyLocation[b].location.areas.length - everyLocation[a].location.areas.length)
       .map((index) => async () => { toured[index] = await tourLocation(index); }),
     ...Object.keys(bosses).map((id) => async () => { fights.set(id, await bossFight(id)); }),
+    ...everyRace.map((race) => async () => { stood.set(race, await creatureStand(race)); }),
   ];
   await inParallel(jobs, 4);
   const areas = toured.flat();
   const fought = Object.keys(bosses).map((id) => fights.get(id)).filter(Boolean);
-  console.log(`tour: ${areas.length} areas and ${fought.length} bosses in ${Math.round((Date.now() - began) / 1000)} s`);
-  writeFileSync(join(out, 'tour.json'), `${JSON.stringify({ areas, bosses: fought }, null, 1)}\n`);
+  const creatures = everyRace.map((race) => stood.get(race)).filter(Boolean);
+  console.log(`tour: ${areas.length} areas, ${creatures.length} creatures and ${fought.length} bosses in ${Math.round((Date.now() - began) / 1000)} s`);
+  writeFileSync(join(out, 'tour.json'), `${JSON.stringify({ areas, creatures, bosses: fought }, null, 1)}\n`);
+  if (creatures.length !== 12 || new Set(creatures.map((entry) => entry.model)).size !== 12) errors.push(`tour: ${creatures.length} monster races seen standing, expected 12, each in a model of its own`);
   const distinct = new Set(areas.map((entry) => `${entry.location}/${entry.area}`));
   if (areas.length !== 51 || distinct.size !== 51) errors.push(`tour: ${areas.length} areas visited, ${distinct.size} distinct, expected 51`);
   const won = fought.filter((entry) => entry.result === 'victory');

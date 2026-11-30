@@ -43,7 +43,7 @@ import { isFree } from './world/collision';
 import { compassMarks, type CompassMark } from './world/compass';
 import { buildContentScene, contentModels, underCeiling, type ContentScene } from './world/contentScene';
 import {
-  battleStance, contentSolids, creatureLook, eventPlace, fightSlot, interactionAt, type AreaContents, type BossContent, type Interaction,
+  battleStance, contentSolids, creatureLook, creatureReach, eventPlace, fightSlot, interactionAt, type AreaContents, type BossContent, type Interaction,
 } from './world/contents';
 import { ROAD_SPEC, dressArea, dressSpecOf, type Dressing, type Placement } from './world/dressing';
 import { choiceForKey, type EventResult, type EventView } from './world/event';
@@ -110,6 +110,8 @@ interface Fight {
 // While the inventory or the character sheet is on screen `panel` names it, `screen` stays 'world'
 // and there is no interaction or prompt; `inventory` and `sheet` are the views of the last answer.
 // `resting` is true from the E press at the rest landmark until the view has faded back in.
+// `monster` is where the area's monster walks, with its model and the clip it plays; `creature` is what a fight
+// draws: the model, the clip on it now, and `ended` once a clip played once is held on its last frame (Death).
 // While Elara's shop is open `panel` is 'shop' and `shop` holds the view, the tab and the last haggle.
 // The map and the journal are panels too ('travel', 'journal'); `travel` and `journal` are the views of the
 // last answer. `travelling` is true from the choice of a destination until the view has faded back in,
@@ -164,7 +166,8 @@ declare global {
       // area's monster wanders (`layout.slots.monster` stays its home). `vignette`: the opacity of the red edge
       // in the last frame. `loadingCard`: what #loading shows while it shows the card of a location.
       readonly sound: { unlocked: boolean; settings: SoundSettings; cues: string[]; count: number; ambience: Ambience | null };
-      readonly monster: { x: number; z: number; yaw: number; noticed: boolean } | null;
+      readonly monster: { x: number; z: number; yaw: number; noticed: boolean; model: string | null; clip: string | null } | null;
+      readonly creature: { model: string; clip: string | null; ended: boolean } | null;
       readonly vignette: number;
       readonly loadingCard: { title: string; text: string } | null;
       lookAt: (x: number, z: number) => void;
@@ -284,6 +287,7 @@ let stance = { x: 0, z: 0, yaw: 0 };
 let stancePitch = 0;
 let glide: { x: number; z: number; yaw: number; pitch: number; t: number } | null = null;
 let duel: BattleScene | null = null; // the monster being fought, drawn
+let duelModel: string | null = null; // its model
 let duelBoss = false; // it is the boss of the area: the battle scene draws it, the contents do not
 let duelOnEvent = false; // it stands where the event object stood: what is left of that is hidden meanwhile
 let duelRage: Rage | null = null; // how this boss looks in its rage
@@ -424,8 +428,10 @@ window.__aiv = {
   get sound() { return { unlocked: audio.unlocked, settings: soundSettings, cues: [...cueLog], count: cueCount, ambience }; },
   get monster() {
     const roams = shown() ? roaming() : null;
-    return roams ? { x: roams.w.x, z: roams.w.z, yaw: roams.w.yaw, noticed: roams.w.noticed } : null;
+    const drawn = things?.monster() ?? null;
+    return roams ? { x: roams.w.x, z: roams.w.z, yaw: roams.w.yaw, noticed: roams.w.noticed, model: drawn?.model ?? null, clip: drawn?.clip ?? null } : null;
   },
+  get creature() { return fight && duel && duelModel ? { model: duelModel, ...duel.pose() } : null; },
   get vignette() { return edge; },
   get loadingCard() { return loading ? card : null; },
   lookAt(x, z) {
@@ -828,6 +834,7 @@ function closeBattle(): void {
     area?.scene.remove(duel.group);
     duel.dispose();
     duel = null;
+    duelModel = null;
   }
   showBattlePanel(false);
 }
@@ -846,7 +853,16 @@ async function startBattle(battle: BattleView, next: WorldState, met: { key: str
   closeBattle();
   duelMet = met;
   gait = startGait();
-  stance = battleStance(player, slot, walkLayout ?? layout);
+  // A boss is drawn larger than its kind, and larger again in its rage; in a dungeon it stays under the ceiling.
+  const look = bossId !== null ? bossLook(bossId, false) : creatureLook(battle.monster.race);
+  const scale = bossId !== null ? underCeiling(layout, look.model, look.scale) : look.scale;
+  if (bossId !== null) {
+    const hot = bossLook(bossId, true);
+    duelRage = { factor: underCeiling(layout, hot.model, hot.scale) / scale, pulse: hot.pulse, period: hot.period };
+  }
+  // The player stands clear of the furthest the creature reaches, also at the height of its rage.
+  const largest = scale * (duelRage ? duelRage.factor * (1 + duelRage.pulse) : 1);
+  stance = battleStance(player, slot, walkLayout ?? layout, creatureReach(look.model, largest));
   stancePitch = 0;
   glide = { x: player.x, z: player.z, yaw: view.yaw, pitch: view.pitch, t: 0 };
   fight = { view: battle, playing: false, locked: true, result: null };
@@ -864,13 +880,6 @@ async function startBattle(battle: BattleView, next: WorldState, met: { key: str
   showHud(next, false);
   if (road) showRoadHud();
 
-  // A boss is drawn larger than its kind, and larger again in its rage; in a dungeon it stays under the ceiling.
-  const look = bossId !== null ? bossLook(bossId, false) : creatureLook(battle.monster.race);
-  const scale = bossId !== null ? underCeiling(layout, look.model, look.scale) : look.scale;
-  if (bossId !== null) {
-    const hot = bossLook(bossId, true);
-    duelRage = { factor: underCeiling(layout, hot.model, hot.scale) / scale, emissive: hot.emissive ?? '#ff3b2f', pulse: hot.pulse, period: hot.period };
-  }
   const [figures, fighters] = await Promise.all([
     loadFigures(contentModels(layout, drawn(contentsOf(next)), landmarkOf(dressing))),
     loadFigures([look.model]),
@@ -878,6 +887,7 @@ async function startBattle(battle: BattleView, next: WorldState, met: { key: str
   if (mine !== entry || !layout || !area || fight?.view !== battle) return;
   placeContents(contentsOf(next), figures);
   duel = buildBattleScene({ ...look, scale }, fighters.get(look.model) ?? null, slot, stance);
+  duelModel = look.model;
   // A rage that the turn about to be played brings on shows when that turn reaches it.
   const toPlay = battle.turn.seq !== playedTurn() && battle.turn.events.some((event) => event.kind === 'enrage');
   duel.setEnraged(battle.monster.enraged && !toPlay ? duelRage : null);

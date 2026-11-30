@@ -13,6 +13,8 @@ import type { Figure } from './modelLoader';
 // landmark of the area (drawn by areaScene.ts) glows instead. What stays of a resolved event stands
 // where it stood, without glow, light or name. Elara stands in her stall whatever the area holds, with a
 // gold "!" above her while a quest waits to be turned in. Rebuilt whenever the contents change.
+// A creature is drawn as its file has it: on its own origin (the ground point; the floating ones hold their height
+// in their clips), in its vertex colours and with its own glow. Nothing here tints or lights a creature.
 
 const GOLD = '#daa520'; // the gold of the headings
 const INK = '#e8dcc4';
@@ -33,6 +35,8 @@ export interface ContentScene {
   setQuestReady: (ready: boolean) => void;
   /** Where the monster of the area stands and looks this frame, and whether it has just noticed the player. */
   setMonster: (w: Wanderer, dt: number) => void;
+  /** The model of the area's monster and the clip it plays now; null without a monster, the clip null for a model without clips. */
+  monster: () => { model: string; clip: string | null } | null;
   dispose: () => void;
 }
 
@@ -246,7 +250,7 @@ export function buildContentScene(
   // The monster of the area. `alerted`: its notice has been played. `lunge`: seconds into the fallback motion, or -1.
   let walker: {
     holder: THREE.Group; root: THREE.Object3D; bang: THREE.Sprite; idle: THREE.AnimationAction | null; attack: THREE.AnimationAction | null;
-    alerted: boolean; lunge: number; turned: boolean;
+    alerted: boolean; lunge: number; turned: boolean; model: string;
   } | null = null;
   if (slots?.shop) {
     // Elara, behind the table of her stall, looking out of the side the player comes from.
@@ -308,7 +312,7 @@ export function buildContentScene(
         });
         mixers.push(mixer);
       }
-      walker = { holder, root: standing.root, bang, idle, attack, alerted: false, lunge: -1, turned: false };
+      walker = { holder, root: standing.root, bang, idle, attack, alerted: false, lunge: -1, turned: false, model: look.model };
     }
     if (contents.boss && slots.boss) {
       const look = creatureLook(contents.boss.id);
@@ -447,6 +451,11 @@ export function buildContentScene(
         walker.root.position.set(Math.sin(walker.root.rotation.y) * 0.4 * Math.sin(Math.PI * p), 0, Math.cos(walker.root.rotation.y) * 0.4 * Math.sin(Math.PI * p));
         if (p >= 1) walker.lunge = -1;
       }
+    },
+    monster() {
+      if (!walker) return null;
+      const playing = walker.attack?.isRunning() ? walker.attack : walker.idle;
+      return { model: walker.model, clip: playing?.getClip().name ?? null };
     },
     dispose() {
       for (const mixer of mixers) mixer.stopAllAction();
