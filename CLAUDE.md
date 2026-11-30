@@ -58,6 +58,7 @@ pnpm build                       # type-check and build the client into client/d
 uv run pytest -q                 # server tests (test/)
 pnpm test                        # client tests (client/src/**/*.test.ts)
 node execution/smoke.mjs --serve --out /tmp/smoke    # browser walk-through, after pnpm build
+tools/check_creatures.py client/public/models/creatures   # new creature files: clips, materials, no pose under the floor (3 s)
 node execution/frames.mjs        # frame times of the reference scenes against the baseline, after pnpm build
 uv run python tools/playthrough.py --classes Fighter --seeds 1,2,3   # a scripted player plays the campaign to the ending
 node execution/preview.mjs       # writes client/public/preview.png (the picture of a shared link), after pnpm build
