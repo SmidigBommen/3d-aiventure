@@ -43,7 +43,8 @@ implementer builds the change, and it is merged and deployed when every gate pas
    2026-11-28: the Fantastic Village Pack in `client/public/models/village/` (Fab Standard License,
    see `licenses/fantastic-village-pack.txt`). The second: the creature models in
    `client/public/models/creatures/` are made for this game by its owner and belong to the project;
-   they are not CC0 pack files, and every monster and boss has one of its own. No other licences.
+   they are not CC0 pack files, and every monster and boss has one of its own. The room models in
+   `client/public/models/rooms/` are the project's own work as well. No other licences.
 8. **The smoke test grows with the game.** `execution/smoke.mjs` walks through what exists in a
    real browser and saves a screenshot per step. Each work item extends it to cover what it adds.
    The page exposes `window.__aiv` for it: read-only state plus actions that go through the same
@@ -79,7 +80,7 @@ volume), otherwise under `web/sessions` and `web/saves`.
 client/index.html, client/src/   the 3D client (TypeScript, Three.js, Vite); world/ the areas, battle/ the fight;
                                  creation.ts, saves.ts, settings.ts, help.ts (pure) and startPanel.ts for what comes before the world;
                                  sound/ the cues and volumes (pure) and the synthesizer
-client/public/                   files served as they are (models, favicon, preview.png)
+client/public/                   files served as they are (models, favicon, preview.png); models/rooms/ the rooms and their data files
 web/app.py                       FastAPI app: the API, the redirects of the retired addresses, and client/dist mounted at /
 web/api/                         JSON API routers, thin: they call the modules below
 web/fight.py, web/world.py       the fight and the world as functions of a session
@@ -171,6 +172,29 @@ tools/                           balance simulator, campaign playthrough, model 
   and the plane outside (UVs in metres, so the two continue each other), draws the hills and the back rows as instanced
   meshes. The camera sees 1,200 m. No shadows, no tone mapping. The old backdrop of the dressing (houses at the wall,
   the tree line) is unchanged. Areas with a ceiling and `endingScene.ts` are as they were.
+- **Rooms.** An area listed in `ROOMS` of `client/src/world/room.ts` (pure) is a room: one model under
+  `client/public/models/rooms/` with a data file of the same name beside it (`size`, `doors`, `solids`, `lights`, `rest`,
+  `spawn`; game axes, the origin in the middle of the floor), which `room.ts` imports. The Flowing Tankard
+  (`Rivermeet Town/tavern`) and the Inn Rooms (`Rivermeet Town/inn_rooms`) are rooms. `roomOf(location, id)` gives the
+  room or null; `roomLayout(room, exits)` the layout: the floor is the inner rectangle (its edge is the four walls),
+  `ceiling` is the room's height, `solids` are the only obstacles, each door is the gate to the area it names (in the
+  order of the exits, `width` the door's, `spawn` `DOOR_SPAWN_DISTANCE` 1.5 m inside it), `spawn` and `spawnYaw` are the
+  fresh arrival (looking along the `inward` of the nearest door; `spawnPoint` reads `spawnYaw`), and the slots:
+  `rest` is the data file's, `event`, `monster` and `search` are each the free point with the most room around it,
+  `SLOT_CLEARANCE` 0.6 m from every solid, wall and other slot, the event object placed so that it closes no way; no
+  boss, landmark, shop or signpost. `dressRoom(room, spec)` wraps it as a `Dressing` with no placements and `room` set;
+  `roomLights(room)` are the point lights drawn (the flickering ones are flames: the `MAX_FLAMES` strongest).
+  `roomProblems(room, exits)` lists what is wrong with a data file (doors and exits not one to one, a door off its
+  wall, a solid outside the floor, a rest spot or spawn off the floor); with a problem `roomLayout` and `dressRoom`
+  give null. `room.test.ts` measures all of it on the data files and walks every room with `moveWithCollision`.
+  `enterArea` in `main.ts` loads the room's model with `loadModel`; when it fails (recorded in `modelErrors()`) or the
+  data has a problem, the area is the generated yard as before. `buildRoomScene` in `areaScene.ts` draws a room: the
+  model as the file has it, `ROOM_AMBIENT`, the point lights (`flicker()` on the flames), the destination's sign above
+  each door, the background `ROOM_BACKGROUND`; no sky, sun, fog, surround, drift or gateway. `__aiv.room` is null or
+  `{model, lights, ambient, fog}` as the scene holds them. **To add a room**: put `<name>.glb` and `<name>.json` into
+  `client/public/models/rooms/`, run `node tools/make_model_manifest.mjs`, add the area to `ROOMS`, and list the file
+  in `MODELS.md`; `room.test.ts` then measures it. The generated yard of a room area stays what `dressArea` gives, and
+  the tests of the dressing still measure it.
 - The gateway is `env/dungeon/arch_stone`, scaled so that its legs stand `gate.width` apart
   (3 file units between them), turned a quarter for east and west gates.
 - `client/src/world/modelLoader.ts` loads a model once per page load and keeps it; a model that
@@ -206,7 +230,7 @@ tools/                           balance simulator, campaign playthrough, model 
   `'inventory'`, `'sheet'` or `'shop'` while that panel is on screen; `screen` stays `'world'`, `prompt` and
   `interaction` are null), `sky` (the address of the sky picture that is the scene's background, or null), `surround`
   (what `surroundFor` gave for the area on screen, or null) and `backRows` (how many models of the back rows the scene
-  draws), `inventory` and `sheet` (the views of the last answer), `shop` (null, or
+  draws), `room` (null, or the room on screen: `{model, lights, ambient, fog}`), `inventory` and `sheet` (the views of the last answer), `shop` (null, or
   `{view, tab, haggle}` while the shop panel is open), `resting`, what "Travel, journal, compass and
   the ending" below adds (`travel`, `journal`, `arrival`, `compass`, `road`, `ending`, `travelling`), what "Character creation,
   title screen, saves and settings" below adds (`creation`, `opening`, `saves`, `settings`, `settingsOpen`), what
@@ -229,6 +253,12 @@ tools/                           balance simulator, campaign playthrough, model 
   palisade, watchtower, fire) with `--serve`. `village-textures`: `watch` reports an image of the pack asked for
   twice in one page load, and `__aiv.textures` has no address twice. `model-fallback` refuses
   `SM_PROP_well.gltf` and expects the box.
+- The smoke test checks the rooms in both modes: from the Town Square through the door into The Flowing Tankard
+  (`roomStep`: `room-tavern`, the view from 1.5 m inside the door; the model, a ceiling, no sky picture, no placements,
+  no fog, the lights and doors of the data file, the doors on the compass), a rest at the fire (`restInRoom`:
+  `room-tavern-rest`), through the far door into the Inn Rooms (`room-inn-rooms`, `room-inn-rooms-rest`) and back
+  (`room-back-to-tavern`, `room-back-to-square`: the sky again). `room-fallback` refuses `tavern.glb` and expects the
+  yard with its rest landmark and the key in `modelErrors`. `walkTo` keeps 0.5 m from the walls and solids of a room (1.6 m from the edge and 0.65 m from solids in a yard).
 - The smoke test checks the world around an area with `aroundStep(name, area, picture, ground)` (waits for the sky
   picture as the scene's background; the ground picture, each picture held once, at least 20 back-row models drawn on
   all four sides, none within 5 m of the boundary, the limits; a screenshot towards a corner): `around-town-square`
@@ -250,7 +280,7 @@ tools/                           balance simulator, campaign playthrough, model 
   both modes it walks up to the first boss and opens the inventory and the character sheet in the
   tavern (I, C, Esc, the menu entries). With `--serve` it then edits its session (wounded, level 4,
   a second weapon and armour) and drinks a potion, equips both, spends an ability point and rests at
-  the inn front, with the answer of `/api/rest` held back for the screenshot of the black view. In both
+  the fire of the tavern, with the answer of `/api/rest` held back for the screenshot of the black view. In both
   modes it then talks to Elara in the market and opens the three tabs of her shop; with `--serve` it
   haggles (d20 19 and 2), buys two potions, sells a dagger, accepts Goblin Menace, wins two planted
   goblin fights at the docks and turns the quest in. `walkTo(slot, range)` finds a way around what stands on

@@ -55,11 +55,12 @@ export interface ContentSlots {
 export interface AreaLayout {
   type: LocationType;
   floor: { halfX: number; halfZ: number }; // the floor is the rectangle |x| <= halfX, |z| <= halfZ
-  ceiling: number | null; // height in metres for a dungeon, null otherwise
+  ceiling: number | null; // height in metres for a dungeon and for a room (room.ts), null otherwise
   walls: Box[]; // solid walls inside the floor (may be empty)
   props: Prop[]; // solid props
   gates: Gate[]; // one per exit, in the order of AreaSpec.exits
   spawn: Vec2; // default spawn
+  spawnYaw?: number; // where one looks on the default spawn; missing: towards the first gate (a room sets it)
   slots: ContentSlots | null; // null from buildLayout; the dressing chooses them (dressArea(...).layout)
 }
 
@@ -364,6 +365,7 @@ export function spawnPoint(layout: AreaLayout, cameFrom: string | null): { x: nu
     return { x: back.spawn.x, z: back.spawn.z, yaw: yawAlong(n.x, n.z) };
   }
   const first = layout.gates[0];
+  if (layout.spawnYaw !== undefined) return { x: layout.spawn.x, z: layout.spawn.z, yaw: layout.spawnYaw };
   const yaw = first ? yawAlong(first.x - layout.spawn.x, first.z - layout.spawn.z) : 0;
   return { x: layout.spawn.x, z: layout.spawn.z, yaw };
 }

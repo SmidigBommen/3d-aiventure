@@ -39,6 +39,10 @@
 // and the back rows in the Town Square and the Forest Entrance (around-town-square, around-forest-entrance), neither
 // under a ceiling (around-dungeon), and the gradient when the picture does not load (sky-fallback). With --serve also
 // the Treacherous Pass and the Edge of the Plains (around-treacherous-pass, around-edge-of-the-plains).
+// The rooms, in both modes: from the Town Square through the door into The Flowing Tankard (room-tavern: the area is
+// the room of its data file, with its lights, a ceiling and no sky; the view from just inside the door), a rest at the
+// fire (room-tavern-rest), through the far door into the Inn Rooms (room-inn-rooms, room-inn-rooms-rest) and back out
+// to the square (room-back-to-tavern, room-back-to-square); the yard when the room's model does not load (room-fallback).
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
@@ -328,6 +332,61 @@ async function noAroundStep(name, area) {
   await worldShot(name);
 }
 
+const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms' };
+const roomData = (areaId) => JSON.parse(readFileSync(join(repo, 'client/public/models/rooms', `${ROOM_FILES[areaId]}.json`), 'utf8'));
+
+/**
+ * The area on screen is the room of the data file: its model loaded, a ceiling, no sky picture, nothing around it,
+ * no placements, no fog, the lights of the data file, a gate per door. `from`: the area one came from, whose door
+ * one stands 1.5 m inside of, looking along its `inward`. Saves the screenshot from there.
+ */
+async function roomStep(name, areaId, from) {
+  await page.waitForFunction(inWorld, null, { timeout: 60000 });
+  const data = roomData(areaId);
+  const seen = await page.evaluate(() => ({
+    area: window.__aiv.state.area.id, room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, floor: window.__aiv.layout.floor, sky: window.__aiv.sky,
+    surround: window.__aiv.surround, drawn: window.__aiv.backRows, placements: window.__aiv.dressing.placements.length, picture: window.__aiv.dressing.mood.picture,
+    gates: window.__aiv.layout.gates, solids: window.__aiv.layout.props.length, player: window.__aiv.player, slots: window.__aiv.layout.slots,
+    compass: window.__aiv.compass, exits: window.__aiv.state.exits, errors: window.__aiv.modelErrors,
+  }));
+  if (seen.area !== areaId) errors.push(`${name}: the world shows ${seen.area}, not ${areaId}`);
+  if (!seen.room || seen.room.model !== `rooms/${ROOM_FILES[areaId]}`) errors.push(`${name}: the area is no room: ${JSON.stringify(seen.room)}`);
+  else {
+    const drawn = seen.room.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
+    const wanted = data.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
+    if (!same(drawn, wanted)) errors.push(`${name}: the lights are ${JSON.stringify(drawn)}, the data file has ${JSON.stringify(wanted)}`);
+    if (seen.room.fog || !(seen.room.ambient > 0 && seen.room.ambient < 1)) errors.push(`${name}: fog ${seen.room.fog}, ambient light ${seen.room.ambient}`);
+  }
+  if (seen.ceiling !== data.size.y || seen.floor.halfX !== data.size.x / 2 || seen.floor.halfZ !== data.size.z / 2) errors.push(`${name}: the floor is ${JSON.stringify(seen.floor)} under ${seen.ceiling}`);
+  if (seen.sky !== null || seen.picture !== null || seen.surround !== null || seen.drawn !== 0) errors.push(`${name}: a room has a sky (${seen.sky ?? seen.picture}) or something around it (${seen.drawn} back rows)`);
+  if (seen.placements !== 0 || seen.solids !== data.solids.length) errors.push(`${name}: ${seen.placements} placements, ${seen.solids} solids; the data file has ${data.solids.length} solids`);
+  if (seen.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(seen.errors)}`);
+  const doors = data.doors.map((d) => [d.to, d.x, d.z, d.width]).sort();
+  if (!same(seen.gates.map((g) => [g.exitId, g.x, g.z, g.width]).sort(), doors)) errors.push(`${name}: the gates are ${JSON.stringify(seen.gates)}, the doors ${JSON.stringify(doors)}`);
+  const marks = (seen.compass ?? []).filter((m) => m.kind === 'gate').map((m) => m.label).sort();
+  if (!same(marks, seen.exits.map((e) => e.name).sort())) errors.push(`${name}: the compass shows the doors ${JSON.stringify(marks)}`);
+  if (!seen.slots || seen.slots.rest?.x !== data.rest.x || seen.slots.rest?.z !== data.rest.z) errors.push(`${name}: the rest slot is ${JSON.stringify(seen.slots?.rest)}, the data file says ${JSON.stringify(data.rest)}`);
+  const door = data.doors.find((d) => d.to === from);
+  const look = { x: -Math.sin(seen.player.yaw), z: -Math.cos(seen.player.yaw) };
+  const off = Math.hypot(seen.player.x - (door.x + door.inward.x * 1.5), seen.player.z - (door.z + door.inward.z * 1.5));
+  if (off > 0.01 || Math.hypot(look.x - door.inward.x, look.z - door.inward.z) > 0.01) errors.push(`${name}: after the door from ${from} the player stands at ${JSON.stringify(seen.player)}`);
+  await worldShot(name);
+}
+
+/** Walks to the rest spot of the room, reads the prompt, rests with E and reads the notice. */
+async function restInRoom(name) {
+  await walkTo('rest', 1);
+  await promptShot('E: rest', name);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__aiv.resting === true, null, { timeout: 5000 }).catch(() => errors.push(`${name}: E did not start a rest`));
+  await page.waitForFunction(() => window.__aiv.resting === false, null, { timeout: 15000 }).catch(() => errors.push(`${name}: the rest did not end`));
+  await page.waitForFunction(() => Number(getComputedStyle(document.getElementById('veil')).opacity) <= 0.05, null, { timeout: 15000 }).catch(() => {});
+  const rested = await page.evaluate(() => ({
+    c: window.__aiv.state.character, notice: document.getElementById('notice').hidden ? null : document.getElementById('notice').textContent,
+  }));
+  if (rested.c.current_hit_points !== rested.c.max_hit_points || rested.notice !== 'You rest. Hit points and power points are restored.') errors.push(`${name}: ${JSON.stringify(rested).slice(0, 300)}`);
+}
+
 /** Opens / and waits for the title panel to offer Continue. */
 async function openTitle() {
   await page.goto(url, { waitUntil: 'load', timeout: 30000 });
@@ -439,12 +498,15 @@ async function walkTo(kind, range) {
     const avoid = monster && k !== 'monster' ? monster : null;
     const { halfX, halfZ } = layout.floor;
     const step = 0.25;
+    // A yard has its wall models along the edge; the edge of a room is the wall itself.
+    const edge = window.__aiv.room ? 0.5 : 1.6;
+    const clear = window.__aiv.room ? 0.5 : 0.65; // between the furniture of a room the ways are narrower; the player is 0.4 m
     const nx = Math.round((halfX * 2) / step) + 1;
     const nz = Math.round((halfZ * 2) / step) + 1;
     const at = (i) => ({ x: -halfX + (i % nx) * step, z: -halfZ + Math.floor(i / nx) * step });
     const free = (p) =>
-      Math.abs(p.x) <= halfX - 1.6 && Math.abs(p.z) <= halfZ - 1.6
-      && boxes.every((b) => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.halfX, 0), Math.max(Math.abs(p.z - b.z) - b.halfZ, 0)) >= 0.65)
+      Math.abs(p.x) <= halfX - edge && Math.abs(p.z) <= halfZ - edge
+      && boxes.every((b) => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.halfX, 0), Math.max(Math.abs(p.z - b.z) - b.halfZ, 0)) >= clear)
       && (!avoid || Math.hypot(p.x - avoid.x, p.z - avoid.z) >= 1.8);
     const start = Math.round((player.z + halfZ) / step) * nx + Math.round((player.x + halfX) / step);
     const from = new Map([[start, -1]]);
@@ -1961,8 +2023,24 @@ async function walk() {
       errors.push(`village-textures: after the market the page holds ${textures.length} textures: ${JSON.stringify(textures).slice(0, 300)}`);
     }
   }
+  // 10b. The rooms: from the square through the door into The Flowing Tankard, a rest at the fire, through the far
+  // door into the Inn Rooms, a rest there, and back out to the square.
+  await moveAndEnter('town_square');
+  await throughGate('tavern', 'room-tavern');
+  await roomStep('room-tavern', 'tavern', 'town_square');
+  await restInRoom('room-tavern-rest');
+  await throughGate('inn_rooms', 'room-inn-rooms');
+  await roomStep('room-inn-rooms', 'inn_rooms', 'tavern');
+  await restInRoom('room-inn-rooms-rest');
+  await throughGate('tavern', 'room-back-to-tavern');
+  await roomStep('room-back-to-tavern', 'tavern', 'inn_rooms');
+  await throughGate('town_square', 'room-back-to-square');
+  {
+    const out = await page.evaluate(() => ({ area: window.__aiv.state.area.id, room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, sky: window.__aiv.sky }));
+    if (out.area !== 'town_square' || out.room !== null || out.ceiling !== null || out.sky !== '/world/sky/rivermeet.jpg') errors.push(`room-back-to-square: ${JSON.stringify(out)}`);
+    await worldShot('room-back-to-square');
+  }
   await moveAndEnter('tavern');
-  await landmarkShot('rest', 'area-rest');
 
   // 11. The loading indicator, with the model requests held back until the screenshot is taken.
   let release;
@@ -2687,7 +2765,7 @@ async function walk() {
     await shot('ability-spent');
     await closePanel('Escape', 'ability-spent');
 
-    // Rest at the inn front: the view goes black, the server restores, the view comes back.
+    // Rest at the fire of the tavern: the view goes black, the server restores, the view comes back.
     if (!(await page.evaluate(() => window.__aiv.layout.slots.rest !== null))) errors.push('rest-prompt: the tavern has no rest slot');
     await walkTo('rest', 2.5);
     await promptShot('E: rest', 'rest-prompt');
@@ -3094,6 +3172,23 @@ async function walk() {
   if (square.area.id !== 'town_square') errors.push(`the fallback step is in ${square.area.id}, not in town_square`);
   await landmarkShot('special', 'model-fallback', ['village/SM_PROP_well']);
   if (!let_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the well was not refused');
+
+  // 17b. A room whose model does not load: a fresh page in The Flowing Tankard with the request for it refused. The
+  // failure is recorded and the area is the generated yard, under the sky.
+  await walkToArea(page, 'tavern');
+  await page.close();
+  mainPage = await context.newPage();
+  const room_through = [];
+  watch(page, (line) => line.includes('/models/rooms/tavern.glb') && room_through.push(line) <= 2);
+  await page.route('**/models/rooms/tavern.glb', (route) => route.abort());
+  await openTitle();
+  const yard = await enterWorld();
+  if (yard.area.id !== 'tavern') errors.push(`the room fallback step is in ${yard.area.id}, not in the tavern`);
+  await landmarkShot('rest', 'room-fallback', ['rooms/tavern']);
+  const fallen = await page.evaluate(() => ({ room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, sky: window.__aiv.sky, placements: window.__aiv.dressing.placements.length, gates: window.__aiv.layout.gates.length }));
+  if (fallen.room !== null || fallen.ceiling !== null || fallen.sky === null || !(fallen.placements > 10) || fallen.gates !== 2) errors.push(`room-fallback: with the model refused the area is ${JSON.stringify(fallen)}`);
+  if (!room_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the room model was not refused');
+  await journey(page, 'Rivermeet Town');
 
   // 18. A sky picture that does not load: a fresh page in the town square with the request for it refused. The
   // failure is recorded as a failed model image is, the area keeps the gradient, and the rest of the world is there.

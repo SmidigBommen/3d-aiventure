@@ -8,6 +8,7 @@ import {
   type AreaLayout, type AreaSpec, type Box, type ContentSlots, type Gate, type LocationType, type Rect, type Side,
 } from './layout';
 import manifest from './models.json';
+import type { Room } from './room';
 import { VILLAGE_BUILDING_SCALE, VILLAGE_PROP_SCALE, VILLAGE_PREFIX, isVillage, isVillageBuilding } from './village';
 
 export interface DressSpec extends AreaSpec {
@@ -50,6 +51,7 @@ export interface Dressing {
   mood: Mood;
   placements: Placement[];
   layout: AreaLayout; // the layout to walk in: the input's floor, gates and spawn, with the placements' solids
+  room?: Room; // set by dressRoom (room.ts): the area is this room, one model, and has no placements
 }
 
 const MODELS = manifest as unknown as Record<string, { size: number[]; triangles: number }>;
