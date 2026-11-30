@@ -103,6 +103,8 @@
   "props/sword_shield_wall": {"size":[2.232,1.667,0.336],"triangles":542},
   "props/sword_shield_wall_gold": {"size":[2.232,1.667,0.336],"triangles":542},
   "props/tombstone": {"size":[1.4,1.6,0.4],"triangles":271},
+  "rooms/inn_rooms": {"size":[9.4,3.06,7.4],"triangles":2492},
+  "rooms/tavern": {"size":[12.4,3.56,9.4],"triangles":5484},
   "village/SM_BLD_balcony_v01_01": {"size":[3.162,6.561,5.207],"triangles":553},
   "village/SM_BLD_balcony_v02_01": {"size":[5.349,7.985,4.823],"triangles":619},
   "village/SM_BLD_base_v01_01": {"size":[6.469,1.095,6.429],"triangles":416},
