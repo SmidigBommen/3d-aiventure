@@ -11,8 +11,7 @@ import { interactionAt, contentSolids, type AreaContents } from './contents';
 import { campaignDressSpecs } from './dressingkit';
 import { PLAYER_RADIUS, boxDistance, spawnPoint, type AreaLayout } from './layout';
 import manifest from './models.json';
-import { DOOR_SPAWN_DISTANCE, ROOMS, SLOT_CLEARANCE, dressRoom, doorSide, roomLayout, roomLights, roomOf, roomProblems, type Room, type RoomData } from './room';
-import { surroundFor } from './surround';
+import { DOOR_SPAWN_DISTANCE, ROOMS, ROOM_AMBIENT, SLOT_CLEARANCE, dressRoom, doorSide, isOpen, roomAmbient, roomLayout, roomLights, roomOf, roomProblems, roomSky, type Room, type RoomData } from './room';
 
 const SPECS = campaignDressSpecs();
 const rooms = Object.keys(ROOMS).map((key) => {
@@ -21,7 +20,9 @@ const rooms = Object.keys(ROOMS).map((key) => {
   return { key, spec, room };
 });
 const each = rooms.map((r) => [r.key, r] as const);
-const layoutOf = (r: (typeof rooms)[number]): AreaLayout => roomLayout(r.room as Room, r.spec!.exits) as AreaLayout;
+/** The layout one walks in: with the signpost where travel arrives. */
+const layoutOf = (r: (typeof rooms)[number]): AreaLayout => dressRoom(r.room as Room, r.spec!)!.layout;
+const resting = each.filter(([, r]) => r.room!.data.rest);
 const far = (a: Vec2, b: Vec2): number => Math.hypot(a.x - b.x, a.z - b.z);
 const forward = (yaw: number): Vec2 => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
 
@@ -44,8 +45,11 @@ function walked(layout: AreaLayout, from: Vec2): Vec2[] {
 }
 
 describe('the rooms of the game', () => {
-  it('are The Flowing Tankard and the Inn Rooms, each an area of the campaign with a model of the manifest', () => {
-    expect(Object.keys(ROOMS).sort()).toEqual(['Rivermeet Town/inn_rooms', 'Rivermeet Town/tavern']);
+  it('are The Flowing Tankard, the Inn Rooms and the seven areas of the Abandoned Watchtower, each an area of the campaign with a model of the manifest', () => {
+    expect(Object.keys(ROOMS).sort()).toEqual([
+      ...['approach', 'basement', 'courtyard', 'ground_floor', 'stable', 'tower_top', 'upper_floor'].map((id) => `Abandoned Watchtower/${id}`),
+      'Rivermeet Town/inn_rooms', 'Rivermeet Town/tavern',
+    ]);
     for (const r of rooms) {
       expect(r.spec, r.key).toBeDefined();
       expect(r.room, r.key).not.toBeNull();
@@ -68,24 +72,26 @@ describe('the rooms of the game', () => {
     expect(roomProblems(r.room!, r.spec!.exits)).toEqual([]);
   });
 
-  it.each(each)('%s: the floor is the inner rectangle under a ceiling, the solids are what blocks, and nothing lies around it', (_, r) => {
+  it.each(each)('%s: the floor is the inner rectangle, under a ceiling unless the room is open; the solids are what blocks', (_, r) => {
     const { data } = r.room!;
     const dressed = dressRoom(r.room!, r.spec!)!;
     const layout = dressed.layout;
     expect(layout.floor).toEqual({ halfX: data.size.x / 2, halfZ: data.size.z / 2 });
-    expect(layout.ceiling).toBe(data.size.y);
+    expect(layout.ceiling).toBe(data.open ? null : data.size.y);
     expect(layout.walls).toEqual([]);
+    // The signpost of the area travel arrives in is the one placement a room can have, and blocks too.
+    expect(dressed.placements.map((p) => p.landmark)).toEqual(r.spec!.travel ? ['travel'] : []);
     expect(layout.props.map(({ x, z, halfX, halfZ, height }) => ({ x, z, halfX, halfZ, height })))
-      .toEqual(data.solids.map(({ x, z, halfX, halfZ, height }) => ({ x, z, halfX, halfZ, height })));
-    expect(dressed.placements).toEqual([]);
+      .toEqual([...data.solids, ...dressed.placements.map((p) => p.solid!)].map(({ x, z, halfX, halfZ, height }) => ({ x, z, halfX, halfZ, height })));
     expect(dressed.room).toEqual(r.room);
-    expect(dressed.mood.picture).toBeNull();
-    expect(surroundFor(layout, r.spec!)).toBeNull();
+    expect(dressed.mood.picture).toBe(roomSky(r.room!));
+    expect(dressed.mood.fogFar).toBe(0);
+    expect(layout.type).toBe(r.spec!.type);
     // The four walls: nobody stands nearer to the edge of the floor than the player's radius.
     for (const p of walked(layout, layout.spawn)) {
       expect(Math.abs(p.x)).toBeLessThanOrEqual(layout.floor.halfX - PLAYER_RADIUS + 1e-9);
       expect(Math.abs(p.z)).toBeLessThanOrEqual(layout.floor.halfZ - PLAYER_RADIUS + 1e-9);
-      for (const solid of data.solids) expect(boxDistance(p, solid)).toBeGreaterThanOrEqual(PLAYER_RADIUS - 1e-9);
+      for (const solid of layout.props) expect(boxDistance(p, solid)).toBeGreaterThanOrEqual(PLAYER_RADIUS - 1e-9);
     }
   });
 
@@ -126,9 +132,12 @@ describe('the rooms of the game', () => {
   it.each(each)('%s: the slots stand inside, 0.6 m from every solid, every wall and each other', (_, r) => {
     const layout = layoutOf(r);
     const slots = layout.slots!;
-    expect(slots.rest).toEqual(r.room!.data.rest);
-    expect([slots.boss, slots.landmark, slots.shop, slots.travel]).toEqual([null, null, null, null]);
-    const standing = [slots.event, slots.monster, slots.search];
+    const given = r.room!.data.slots;
+    expect(slots.rest).toEqual(r.room!.data.rest ?? null);
+    expect([slots.boss, slots.landmark, slots.shop]).toEqual([given?.boss ?? null, given?.landmark ?? null, null]);
+    expect(slots.travel !== null).toBe(r.spec!.travel === true);
+    if (given) expect([slots.monster, slots.event, slots.search]).toEqual([given.monster, given.event, given.search]); // as the data file has them
+    const standing = [slots.event, slots.monster, slots.search, ...[slots.boss, slots.landmark].filter((p): p is Vec2 => p !== null)];
     for (const p of standing) {
       expect(layout.floor.halfX - Math.abs(p.x)).toBeGreaterThanOrEqual(SLOT_CLEARANCE);
       expect(layout.floor.halfZ - Math.abs(p.z)).toBeGreaterThanOrEqual(SLOT_CLEARANCE);
@@ -139,10 +148,11 @@ describe('the rooms of the game', () => {
     expect(SLOT_CLEARANCE).toBe(0.6);
   });
 
-  it.each(each)('%s: from the spawn a walker reaches every door, the rest spot and every slot, also around an event object', (_, r) => {
+  it.each(each)('%s: from the spawn a walker reaches every door, the rest spot and every slot, also around an event object and a boss', (_, r) => {
     const layout = layoutOf(r);
     const slots = layout.slots!;
-    const holding: AreaContents = { seq: 1, monster: null, event: { id: 'e', title: 'E', object: 'chest', label: 'a chest', landmark: false }, spent: null, boss: null, search_spot: false };
+    const boss = slots.boss ? { id: 'Corrupted Captain', name: 'B', title: 'T', intro: 'I', locked: false } : null;
+    const holding = { seq: 1, monster: null, event: { id: 'e', title: 'E', object: 'chest', label: 'a chest', landmark: false }, spent: null, boss, search_spot: false } as unknown as AreaContents;
     for (const contents of [null, holding]) {
       const blocked: AreaLayout = { ...layout, props: [...layout.props, ...contentSolids(slots, contents).map((box) => ({ ...box, kind: 'model' as const }))] };
       const reached = walked(blocked, layout.spawn);
@@ -151,18 +161,22 @@ describe('the rooms of the game', () => {
         expect(reached.some((p) => gateAt(p, blocked)?.exitId === gate.exitId), `the door to ${gate.exitId}`).toBe(true);
         expect(near(gate.spawn, 0.15), `inside the door to ${gate.exitId}`).toBe(true);
       }
-      expect(near(slots.rest!, 0.5), 'the rest spot').toBe(true); // the prompt shows within 3 m
+      if (slots.rest) expect(near(slots.rest, 0.5), 'the rest spot').toBe(true); // the prompt shows within 3 m
+      if (slots.boss) expect(near(slots.boss, contents ? 3 : 0.15), 'the boss slot').toBe(true); // a boss is met from 3 m
+      if (slots.landmark) expect(near(slots.landmark, 0.15), 'the landmark slot').toBe(true);
+      if (slots.travel) expect(near(slots.travel, 0.15), 'the place at the signpost').toBe(true);
       expect(near(slots.monster, 0.15), 'the monster slot').toBe(true);
       expect(near(slots.search, 0.15), 'the search slot').toBe(true);
       expect(near(slots.event, contents ? 1.5 : 0.15), 'the event slot').toBe(true); // an object is looked at from beside it
     }
   });
 
-  it.each(each)('%s: the rest prompt shows at the rest spot, and the compass has the doors and the rest spot', (_, r) => {
+  it.each(resting)('%s: the rest prompt shows at the rest spot, and the compass has the doors and the rest spot', (_, r) => {
     const layout = layoutOf(r);
     const empty: AreaContents = { seq: 1, monster: null, event: null, spent: null, boss: null, search_spot: false };
-    const hit = interactionAt(r.room!.data.rest, layout, empty);
-    expect(hit).toMatchObject({ kind: 'rest', prompt: 'E: rest', x: r.room!.data.rest.x, z: r.room!.data.rest.z });
+    const rest = r.room!.data.rest!;
+    const hit = interactionAt(rest, layout, empty);
+    expect(hit).toMatchObject({ kind: 'rest', prompt: 'E: rest', x: rest.x, z: rest.z });
     const exits = r.spec!.exits.map((id) => ({ id, name: `to ${id}` }));
     const marks = compassMarks(layout, exits, empty, { ...layout.spawn, yaw: 0 });
     expect(marks.map((m) => [m.kind, m.label])).toEqual([...exits.map((e) => ['gate', e.name]), ['rest', 'Rest']]);
@@ -173,12 +187,31 @@ describe('the rooms of the game', () => {
     const lights = roomLights(r.room!);
     expect(lights).toEqual(r.room!.data.lights);
     expect(lights.filter((l) => l.flicker).length).toBeLessThanOrEqual(MAX_FLAMES);
-    expect(lights.length).toBe(r.key.endsWith('/tavern') ? 3 : 2);
+    expect(lights.length).toBeGreaterThanOrEqual(1);
+    if (r.key.startsWith('Rivermeet Town/')) expect(lights.length).toBe(r.key.endsWith('/tavern') ? 3 : 2);
   });
 
   it.each(each)('%s: the same room twice is the same room', (_, r) => {
     expect(dressRoom(r.room!, r.spec!)).toEqual(dressRoom(roomOf(r.spec!.location, r.spec!.id)!, { ...r.spec!, exits: [...r.spec!.exits] }));
     expect(JSON.stringify(layoutOf(r))).toBe(JSON.stringify(layoutOf(r)));
+  });
+});
+
+describe('the rooms of the inn', () => {
+  it.each(each.filter(([key]) => key.startsWith('Rivermeet Town/')))('%s has none of the new fields and is what it was: roofed, the fixed ambient light, slots chosen from the free floor', (_, r) => {
+    const { data } = r.room!;
+    expect([data.open, data.sky, data.sun, data.ambient, data.slots, data.wallHeights]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+    const dressed = dressRoom(r.room!, r.spec!)!;
+    expect(isOpen(r.room!)).toBe(false);
+    expect(dressed.layout.ceiling).toBe(data.size.y);
+    expect(roomAmbient(r.room!)).toEqual(ROOM_AMBIENT);
+    expect(ROOM_AMBIENT).toEqual({ colour: '#ffd2a0', strength: 0.55 });
+    expect([dressed.mood.light, dressed.mood.intensity, dressed.mood.picture]).toEqual(['#ffd2a0', 0.55, null]);
+    expect(dressed.placements).toEqual([]);
+    expect(dressed.layout.type).toBe('town');
+    expect([dressed.layout.slots!.boss, dressed.layout.slots!.landmark, dressed.layout.slots!.travel]).toEqual([null, null, null]);
+    expect(dressed.layout.slots!.rest).toEqual(data.rest);
+    expect(roomLayout(r.room!, r.spec!.exits)).toEqual(dressed.layout);
   });
 });
 
@@ -190,6 +223,8 @@ describe('a room with a bad data file', () => {
     change(data);
     return { ...tavern.room!, data };
   };
+  // Three points of the tavern with room around them.
+  const FREE = { monster: { x: -1.5, z: 0.5 }, event: { x: 2.5, z: 3.4 }, search: { x: -2.5, z: -2.5 } };
   const bad: [string, Room][] = [
     ['a door to an unknown area', changed((d) => { d.doors[0].to = 'cellar'; })],
     ['a door missing', changed((d) => { d.doors.pop(); })],
@@ -201,7 +236,26 @@ describe('a room with a bad data file', () => {
     ['a solid behind the wall', changed((d) => { d.solids[0].z = -4.7; })],
     ['a rest spot inside a solid', changed((d) => { d.rest = { x: d.solids[0].x, z: d.solids[0].z }; })],
     ['a spawn outside the floor', changed((d) => { d.spawn = { x: 0, z: 9 }; })],
+    ['a door of an unknown kind', changed((d) => { d.doors[0].kind = 'portal'; })],
+    ['a sky without a file', changed((d) => { d.open = true; d.sky = 'noon'; })],
+    ['an open room without a sky', changed((d) => { d.open = true; })],
+    ['a slot inside a solid', changed((d) => { d.slots = { ...FREE, monster: { x: d.solids[1].x, z: d.solids[1].z } }; })],
+    ['a slot off the floor', changed((d) => { d.slots = { ...FREE, event: { x: 0, z: 7 } }; })],
+    ['a slot against a solid', changed((d) => { d.slots = { ...FREE, search: { x: d.solids[1].x + d.solids[1].halfX + 0.3, z: d.solids[1].z } }; })],
+    ['two slots on one point', changed((d) => { d.slots = { ...FREE, search: { ...FREE.monster } }; })],
+    ['a slot in a doorway', changed((d) => { d.slots = { ...FREE, search: { x: d.doors[0].x, z: d.doors[0].z - 0.7 } }; })],
+    ['a slot missing', changed((d) => { d.slots = { monster: FREE.monster, event: FREE.event } as RoomData['slots']; })],
+    ['a slot that cannot be walked to', changed((d) => {
+      // Walled in by four solids around it.
+      const p = FREE.monster;
+      for (const [dx, dz, hx, hz] of [[0, 1.2, 1.6, 0.4], [0, -1.2, 1.6, 0.4], [1.2, 0, 0.4, 0.8], [-1.2, 0, 0.4, 0.8]]) d.solids.push({ what: 'pen', x: p.x + dx, z: p.z + dz, halfX: hx, halfZ: hz, height: 1 });
+      d.slots = { ...FREE };
+    })],
+    ['an ambient light without a colour', changed((d) => { d.ambient = { colour: 'warm', strength: 0.5 }; })],
   ];
+  it('the slots these cases start from are no problem themselves', () => {
+    expect(roomProblems(changed((d) => { d.slots = { ...FREE }; }), exits)).toEqual([]);
+  });
   it.each(bad)('%s is a problem, and the room is not used', (_, room) => {
     expect(roomProblems(room, exits).length).toBeGreaterThan(0);
     expect(roomLayout(room, exits)).toBeNull();

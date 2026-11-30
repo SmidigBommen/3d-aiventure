@@ -43,6 +43,11 @@
 // the room of its data file, with its lights, a ceiling and no sky; the view from just inside the door), a rest at the
 // fire (room-tavern-rest), through the far door into the Inn Rooms (room-inn-rooms, room-inn-rooms-rest) and back out
 // to the square (room-back-to-tavern, room-back-to-square); the yard when the room's model does not load (room-fallback).
+// The Abandoned Watchtower, in both modes: its seven rooms walked through the doors from the approach to the peak and
+// back (tower-approach, tower-signpost, tower-courtyard, tower-stable, tower-ground-floor, tower-basement,
+// tower-upper-floor, tower-top, tower-back-on-approach: open or roofed, the sky picture, the lights, the sun and the
+// ambient light of the data file). With --serve a troll is fought in the barracks (tower-fight-troll) and Captain
+// Aldric on the peak (tower-fight-aldric). The dark background when the sky of an open room does not load (room-sky-fallback).
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
@@ -161,7 +166,7 @@ function watch(p, tolerate = () => false) {
   });
   p.on('request', (r) => {
     const path = new URL(r.url()).pathname;
-    if (path.startsWith('/world/sky/') || path.startsWith('/world/ground/')) {
+    if (path.startsWith('/world/sky/') || path.startsWith('/world/ground/') || path.startsWith('/world/room_sky/')) {
       // The pictures of the world come from the same cache: once per page load too.
       if (asked.has(path)) errors.push(`world-pictures: ${path} was requested twice in one page load`);
       asked.add(path);
@@ -332,22 +337,30 @@ async function noAroundStep(name, area) {
   await worldShot(name);
 }
 
-const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms' };
+const TOWER = ['approach', 'courtyard', 'stable', 'ground_floor', 'basement', 'upper_floor', 'tower_top'];
+const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms', ...Object.fromEntries(TOWER.map((id) => [id, `watchtower_${id}`])) };
 const roomData = (areaId) => JSON.parse(readFileSync(join(repo, 'client/public/models/rooms', `${ROOM_FILES[areaId]}.json`), 'utf8'));
+const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // of a room whose data file names none
 
 /**
- * The area on screen is the room of the data file: its model loaded, a ceiling, no sky picture, nothing around it,
- * no placements, no fog, the lights of the data file, a gate per door. `from`: the area one came from, whose door
- * one stands 1.5 m inside of, looking along its `inward`. Saves the screenshot from there.
+ * The area on screen is the room of the data file: its model loaded, nothing around it, no fog, the lights and the
+ * ambient light of the data file, a gate per door, the slots of the data file when it has them, and no placements
+ * but the signpost where travel arrives. A roofed room has a ceiling and no sky picture; an open one has no ceiling,
+ * its sky picture as the scene's background (held once) and its sun. `from`: the area one came from, whose door one
+ * stands 1.5 m inside of, looking along its `inward`; null: a fresh arrival on the spawn. Saves the screenshot from there.
  */
 async function roomStep(name, areaId, from) {
   await page.waitForFunction(inWorld, null, { timeout: 60000 });
   const data = roomData(areaId);
+  const open = data.open === true;
+  const picture = open ? `/world/room_sky/${data.sky}.jpg` : null;
+  await page.waitForFunction((wanted) => window.__aiv.sky === wanted, picture, { timeout: 30000 }).catch(() => {});
   const seen = await page.evaluate(() => ({
     area: window.__aiv.state.area.id, room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, floor: window.__aiv.layout.floor, sky: window.__aiv.sky,
-    surround: window.__aiv.surround, drawn: window.__aiv.backRows, placements: window.__aiv.dressing.placements.length, picture: window.__aiv.dressing.mood.picture,
+    surround: window.__aiv.surround, drawn: window.__aiv.backRows, placements: window.__aiv.dressing.placements, picture: window.__aiv.dressing.mood.picture,
     gates: window.__aiv.layout.gates, solids: window.__aiv.layout.props.length, player: window.__aiv.player, slots: window.__aiv.layout.slots,
-    compass: window.__aiv.compass, exits: window.__aiv.state.exits, errors: window.__aiv.modelErrors,
+    compass: window.__aiv.compass, exits: window.__aiv.state.exits, errors: window.__aiv.modelErrors, start: window.__aiv.state.area.is_start === true,
+    textures: window.__aiv.textures,
   }));
   if (seen.area !== areaId) errors.push(`${name}: the world shows ${seen.area}, not ${areaId}`);
   if (!seen.room || seen.room.model !== `rooms/${ROOM_FILES[areaId]}`) errors.push(`${name}: the area is no room: ${JSON.stringify(seen.room)}`);
@@ -356,21 +369,172 @@ async function roomStep(name, areaId, from) {
     const wanted = data.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
     if (!same(drawn, wanted)) errors.push(`${name}: the lights are ${JSON.stringify(drawn)}, the data file has ${JSON.stringify(wanted)}`);
     if (seen.room.fog || !(seen.room.ambient > 0 && seen.room.ambient < 1)) errors.push(`${name}: fog ${seen.room.fog}, ambient light ${seen.room.ambient}`);
+    const ambient = data.ambient ?? ROOM_AMBIENT;
+    if (seen.room.ambient !== ambient.strength || seen.room.ambientColour !== ambient.colour.toLowerCase()) errors.push(`${name}: the ambient light is ${seen.room.ambientColour} at ${seen.room.ambient}, expected ${JSON.stringify(ambient)}`);
+    if (seen.room.open !== open) errors.push(`${name}: the room is ${seen.room.open ? 'open' : 'roofed'}, the data file says ${open ? 'open' : 'roofed'}`);
+    const sun = open && data.sun ? { colour: data.sun.colour.toLowerCase(), strength: data.sun.strength } : null;
+    if (!same(seen.room.sun, sun)) errors.push(`${name}: the sun is ${JSON.stringify(seen.room.sun)}, expected ${JSON.stringify(sun)}`);
   }
-  if (seen.ceiling !== data.size.y || seen.floor.halfX !== data.size.x / 2 || seen.floor.halfZ !== data.size.z / 2) errors.push(`${name}: the floor is ${JSON.stringify(seen.floor)} under ${seen.ceiling}`);
-  if (seen.sky !== null || seen.picture !== null || seen.surround !== null || seen.drawn !== 0) errors.push(`${name}: a room has a sky (${seen.sky ?? seen.picture}) or something around it (${seen.drawn} back rows)`);
-  if (seen.placements !== 0 || seen.solids !== data.solids.length) errors.push(`${name}: ${seen.placements} placements, ${seen.solids} solids; the data file has ${data.solids.length} solids`);
+  if (seen.ceiling !== (open ? null : data.size.y) || seen.floor.halfX !== data.size.x / 2 || seen.floor.halfZ !== data.size.z / 2) errors.push(`${name}: the floor is ${JSON.stringify(seen.floor)} under ${seen.ceiling}`);
+  if (seen.sky !== picture || seen.picture !== picture) errors.push(`${name}: the scene's background is ${JSON.stringify(seen.sky)} and the mood names ${JSON.stringify(seen.picture)}, expected ${JSON.stringify(picture)}`);
+  if (picture && seen.textures.filter((t) => t === picture).length !== 1) errors.push(`${name}: the page holds ${picture} ${seen.textures.filter((t) => t === picture).length} times, expected once`);
+  if (seen.surround !== null || seen.drawn !== 0) errors.push(`${name}: a room has something around it (${seen.drawn} back rows)`);
+  // The one thing placed in a room: the signpost of the area travel arrives in.
+  const posts = seen.placements.filter((p) => p.landmark === 'travel');
+  if (seen.placements.length !== (seen.start ? 1 : 0) || posts.length !== seen.placements.length || (seen.slots?.travel !== null) !== seen.start) {
+    errors.push(`${name}: the placements are ${JSON.stringify(seen.placements.map((p) => p.model))}, the signpost slot ${JSON.stringify(seen.slots?.travel)}; travel arrives here: ${seen.start}`);
+  }
+  if (seen.solids !== data.solids.length + seen.placements.length) errors.push(`${name}: ${seen.solids} solids; the data file has ${data.solids.length}`);
   if (seen.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(seen.errors)}`);
   const doors = data.doors.map((d) => [d.to, d.x, d.z, d.width]).sort();
   if (!same(seen.gates.map((g) => [g.exitId, g.x, g.z, g.width]).sort(), doors)) errors.push(`${name}: the gates are ${JSON.stringify(seen.gates)}, the doors ${JSON.stringify(doors)}`);
   const marks = (seen.compass ?? []).filter((m) => m.kind === 'gate').map((m) => m.label).sort();
   if (!same(marks, seen.exits.map((e) => e.name).sort())) errors.push(`${name}: the compass shows the doors ${JSON.stringify(marks)}`);
-  if (!seen.slots || seen.slots.rest?.x !== data.rest.x || seen.slots.rest?.z !== data.rest.z) errors.push(`${name}: the rest slot is ${JSON.stringify(seen.slots?.rest)}, the data file says ${JSON.stringify(data.rest)}`);
-  const door = data.doors.find((d) => d.to === from);
+  const point = (p) => (p ? { x: p.x, z: p.z } : null);
+  if (!seen.slots || !same(point(seen.slots.rest), point(data.rest))) errors.push(`${name}: the rest slot is ${JSON.stringify(seen.slots?.rest)}, the data file says ${JSON.stringify(data.rest)}`);
+  if (data.slots && seen.slots) {
+    for (const kind of ['monster', 'event', 'search', 'boss', 'landmark']) {
+      if (!same(point(seen.slots[kind]), point(data.slots[kind]))) errors.push(`${name}: the ${kind} slot is ${JSON.stringify(seen.slots[kind])}, the data file says ${JSON.stringify(data.slots[kind] ?? null)}`);
+    }
+  }
   const look = { x: -Math.sin(seen.player.yaw), z: -Math.cos(seen.player.yaw) };
-  const off = Math.hypot(seen.player.x - (door.x + door.inward.x * 1.5), seen.player.z - (door.z + door.inward.z * 1.5));
-  if (off > 0.01 || Math.hypot(look.x - door.inward.x, look.z - door.inward.z) > 0.01) errors.push(`${name}: after the door from ${from} the player stands at ${JSON.stringify(seen.player)}`);
+  if (from === null) {
+    if (Math.hypot(seen.player.x - data.spawn.x, seen.player.z - data.spawn.z) > 0.01) errors.push(`${name}: a fresh arrival stands at ${JSON.stringify(seen.player)}, the spawn is ${JSON.stringify(data.spawn)}`);
+  } else {
+    // The W key that walked into the door is still down when the area is there, and is let go a frame or two later:
+    // the player has arrived 1.5 m inside the door and may have gone on along its `inward`, at most half a metre.
+    const door = data.doors.find((d) => d.to === from);
+    const dx = seen.player.x - (door.x + door.inward.x * 1.5);
+    const dz = seen.player.z - (door.z + door.inward.z * 1.5);
+    const on = dx * door.inward.x + dz * door.inward.z;
+    const beside = Math.abs(dx * door.inward.z - dz * door.inward.x);
+    if (on < -0.01 || on > 0.5 || beside > 0.01 || Math.hypot(look.x - door.inward.x, look.z - door.inward.z) > 0.01) errors.push(`${name}: after the door from ${from} the player stands at ${JSON.stringify(seen.player)}`);
+  }
   await worldShot(name);
+}
+
+/** In a fight inside a room: the player stands on free floor (0.4 m from every wall and solid), `least` m or more from where the creature stood. */
+async function fightFits(name, foe, least) {
+  const seen = await page.evaluate(() => {
+    const { layout, player } = window.__aiv;
+    const gap = (b) => Math.hypot(Math.max(Math.abs(player.x - b.x) - b.halfX, 0), Math.max(Math.abs(player.z - b.z) - b.halfZ, 0));
+    return {
+      player, room: window.__aiv.room?.model ?? null, errors: window.__aiv.modelErrors,
+      wall: Math.min(layout.floor.halfX - Math.abs(player.x), layout.floor.halfZ - Math.abs(player.z)),
+      solid: Math.min(...layout.props.map(gap), Infinity),
+    };
+  });
+  const distance = Math.hypot(seen.player.x - foe.x, seen.player.z - foe.z);
+  if (!seen.room) errors.push(`${name}: the fight is in no room`);
+  if (!(seen.wall >= 0.4 - 1e-6 && seen.solid >= 0.4 - 1e-6)) errors.push(`${name}: the player stands ${seen.wall.toFixed(2)} m from a wall and ${seen.solid.toFixed(2)} m from a solid`);
+  if (!(distance >= least - 1e-6)) errors.push(`${name}: the player stands ${distance.toFixed(2)} m from the creature, expected ${least} or more`);
+  if (seen.errors.length) errors.push(`${name}: models that did not load: ${JSON.stringify(seen.errors)}`);
+}
+
+/** One blow as the dice fall and a screenshot of the fight; then the creature is set to 1 hit point and the d20 to 20, and the fight is won and left. */
+async function winFight(name) {
+  await page.waitForTimeout(500);
+  await untilOpen();
+  await page.keyboard.press('KeyA');
+  await page.waitForFunction(() => window.__aiv.battle === null || window.__aiv.battle.locked || window.__aiv.battle.result !== null, null, { timeout: 30000 });
+  await untilOpen();
+  if ((await canvasVariety()) < 0.05) errors.push(`${name}: the 3D view is blank`);
+  await shot(name);
+  if (await page.evaluate(() => window.__aiv.battle?.result === null)) {
+    editSession((session) => {
+      session.battle.monster.hp = 1;
+    });
+    writeFileSync(join(dataDir, 'd20.txt'), '20');
+  }
+  await fightUntil('KeyA', 'victory', name);
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(inWorld, null, { timeout: 30000 });
+}
+
+/**
+ * The Abandoned Watchtower, from a fresh arrival on the approach: every one of its seven areas is its room
+ * (tower-<area>: open or roofed, its sky, its lights), entered through the doors from the approach to the peak, and
+ * the way back down to the approach. With --serve a troll is fought under the roof of the barracks
+ * (tower-fight-troll) and Captain Aldric on the peak beside the beacon (tower-fight-aldric); the session is put back
+ * afterwards as it was before the two fights.
+ */
+async function watchtowerWalk() {
+  await roomStep('tower-approach', 'approach', null);
+  {
+    // One arrives on the path, looking at the gatehouse; the signpost to travel on stands beside the path.
+    const seen = await page.evaluate(() => ({ player: window.__aiv.player, gate: window.__aiv.layout.gates[0], compass: (window.__aiv.compass ?? []).map((m) => m.kind) }));
+    const ahead = -Math.sin(seen.player.yaw) * (seen.gate.x - seen.player.x) - Math.cos(seen.player.yaw) * (seen.gate.z - seen.player.z);
+    if (!(ahead > 15) || seen.gate.exitId !== 'courtyard') errors.push(`tower-approach: the gate to ${seen.gate.exitId} lies ${ahead.toFixed(1)} m ahead of the arrival`);
+    if (!seen.compass.includes('travel')) errors.push(`tower-approach: the compass shows ${JSON.stringify(seen.compass)}, no signpost`);
+    await walkTo('travel', 0.3);
+    await promptShot('E: travel', 'tower-signpost');
+  }
+  const before = serve ? readSession() : null;
+  await throughGate('courtyard', 'tower-courtyard');
+  await roomStep('tower-courtyard', 'courtyard', 'approach');
+  await throughGate('stable', 'tower-stable');
+  await roomStep('tower-stable', 'stable', 'courtyard');
+  await throughGate('courtyard', 'tower-stable-back');
+  await throughGate('ground_floor', 'tower-ground-floor');
+  await roomStep('tower-ground-floor', 'ground_floor', 'courtyard');
+  if (serve) {
+    // A troll (2.7 m) under the ceiling of the barracks.
+    plant({ id: 'smoke-troll', race: 'Troll', class_name: 'Fighter', level: 3, name: 'Grum', weapon: 'Greatclub' }, null);
+    await openTitle();
+    await enterWorld();
+    await walkTo('monster', 2.6);
+    const foe = await page.evaluate(() => window.__aiv.monster);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__aiv.creature !== null, null, { timeout: 30000 }).catch(() => {});
+    const met = await page.evaluate(() => ({ race: window.__aiv.battle.view.monster.race, creature: window.__aiv.creature?.model ?? null, ceiling: window.__aiv.layout.ceiling }));
+    if (met.race !== 'Troll' || met.creature !== 'creatures/troll' || !(met.ceiling >= 3.4)) errors.push(`tower-fight-troll: the fight is against ${met.race} (${met.creature}) under ${met.ceiling} m`);
+    await page.waitForTimeout(500);
+    await fightFits('tower-fight-troll', foe, 2.5);
+    await winFight('tower-fight-troll');
+  } else {
+    console.log('skipped without --serve (no monster can be planted): tower-fight-troll, tower-fight-aldric');
+  }
+  await throughGate('basement', 'tower-basement');
+  await roomStep('tower-basement', 'basement', 'ground_floor');
+  await throughGate('ground_floor', 'tower-basement-back');
+  await throughGate('upper_floor', 'tower-upper-floor');
+  await roomStep('tower-upper-floor', 'upper_floor', 'ground_floor');
+  await throughGate('tower_top', 'tower-top');
+  await roomStep('tower-top', 'tower_top', 'upper_floor');
+  if (serve) {
+    // Captain Aldric stands again, beside the beacon; Malachar too, so that this victory is not the end of the campaign.
+    const id = 'Corrupted Captain';
+    plant(null, null, (session) => {
+      session.character.level = 20;
+      session.defeated_bosses = Object.keys(bosses).filter((other) => other !== id && other !== 'Malachar the Void-touched');
+    });
+    await openTitle();
+    await enterWorld();
+    const data = roomData('tower_top');
+    const standing = await page.evaluate(() => ({ boss: window.__aiv.contents?.boss ?? null, slot: window.__aiv.layout.slots.boss }));
+    if (standing.boss?.id !== id || standing.boss.locked) throw new Error(`tower-fight-aldric: the peak holds ${JSON.stringify(standing.boss)}`);
+    const beacon = data.solids.find((s) => s.what === 'beacon');
+    const beside = Math.hypot(Math.max(Math.abs(standing.slot.x - beacon.x) - beacon.halfX, 0), Math.max(Math.abs(standing.slot.z - beacon.z) - beacon.halfZ, 0));
+    if (!(beside < 3)) errors.push(`tower-fight-aldric: the boss stands ${beside.toFixed(1)} m from the beacon`);
+    await walkTo('boss', 2.6);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction((boss) => window.__aiv.screen === 'intro' && window.__aiv.intro === boss && !document.getElementById('boss-intro').hidden, id, { timeout: 60000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__aiv.creature !== null, null, { timeout: 30000 }).catch(() => {});
+    const met = await page.evaluate(() => ({ monster: window.__aiv.battle.view.monster, creature: window.__aiv.creature?.model ?? null, room: window.__aiv.room, sky: window.__aiv.sky }));
+    if (met.monster.boss_id !== id || met.monster.place !== 'boss' || met.creature !== 'creatures/armoured_aldric') errors.push(`tower-fight-aldric: the fight is against ${met.monster.boss_id} at ${met.monster.place} (${met.creature})`);
+    if (met.room?.model !== 'rooms/watchtower_tower_top' || !met.room.open || met.sky !== '/world/room_sky/watchtower_peak.jpg') errors.push(`tower-fight-aldric: the fight stands in ${JSON.stringify(met.room?.model)} under ${JSON.stringify(met.sky)}`);
+    await page.waitForTimeout(500);
+    await fightFits('tower-fight-aldric', standing.slot, 2.5);
+    await winFight('tower-fight-aldric');
+    if (await page.evaluate(() => window.__aiv.contents?.boss !== null)) errors.push('tower-fight-aldric: the boss still stands on the peak');
+  }
+  // And back down: the peak, the watch room, the barracks, the courtyard, the path.
+  for (const id of ['upper_floor', 'ground_floor', 'courtyard', 'approach']) await throughGate(id, `tower-back-${id}`);
+  await roomStep('tower-back-on-approach', 'approach', 'courtyard');
+  if (before) writeSession(before);
 }
 
 /** Walks to the rest spot of the room, reads the prompt, rests with E and reads the notice. */
@@ -449,6 +613,21 @@ function editSession(change) {
   writeFileSync(join(folder, files[0]), JSON.stringify(session));
 }
 
+/** The session file as it is now, and putting it back: for steps that must leave the character as they found it. */
+function readSession() {
+  let copy = null;
+  editSession((session) => {
+    copy = JSON.parse(JSON.stringify(session));
+  });
+  return copy;
+}
+function writeSession(copy) {
+  editSession((session) => {
+    for (const key of Object.keys(session)) delete session[key];
+    Object.assign(session, JSON.parse(JSON.stringify(copy)));
+  });
+}
+
 /** Marks every boss as defeated, to unlock Acts 2 and 3. */
 function defeatEveryBoss() {
   editSession((session) => {
@@ -486,7 +665,7 @@ async function walkTo(kind, range) {
   const label = typeof kind === 'object' ? kind.name : `${kind} slot`;
   // The monster wanders: `monster` as a goal is where it is now (`__aiv.monster`), and a way is planned anew
   // when it has moved since the plan was made.
-  const plan = () => page.evaluate(([k, r]) => {
+  const plan = (keepOff) => page.evaluate(([k, r, off]) => {
     const { layout, player, contents, monster } = window.__aiv;
     // `away`: to the nearest point at least `r` m from the monster, keeping clear of it on the way.
     const away = k === 'away';
@@ -507,7 +686,7 @@ async function walkTo(kind, range) {
     const free = (p) =>
       Math.abs(p.x) <= halfX - edge && Math.abs(p.z) <= halfZ - edge
       && boxes.every((b) => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.halfX, 0), Math.max(Math.abs(p.z - b.z) - b.halfZ, 0)) >= clear)
-      && (!avoid || Math.hypot(p.x - avoid.x, p.z - avoid.z) >= 1.8);
+      && (!avoid || Math.hypot(p.x - avoid.x, p.z - avoid.z) >= off);
     const start = Math.round((player.z + halfZ) / step) * nx + Math.round((player.x + halfX) / step);
     const from = new Map([[start, -1]]);
     const queue = [start];
@@ -526,12 +705,14 @@ async function walkTo(kind, range) {
     const cells = [];
     for (let cell = end; cell !== start; cell = from.get(cell)) cells.unshift(at(cell));
     return { cells: cells.filter((_, i) => i % 2 === 1 || i === cells.length - 1), foe: monster ? { x: monster.x, z: monster.z } : null };
-  }, [kind, range]);
+  }, [kind, range, keepOff]);
   await page.keyboard.down('KeyW');
   try {
     for (let plans = 0; ; plans++) {
       if (plans > 40) throw new Error(`the monster keeps moving on the way to the ${label}`);
-      const made = await plan();
+      // 1.8 m from a monster that is not the goal; where it stands in the only way (a room is small), 1.35 m, which
+      // is still outside the 1.2 m at which it starts the fight.
+      const made = (await plan(1.8)) ?? (await plan(1.35));
       if (!made) throw new Error(`no way to the ${label}`);
       let moved = false;
       for (const point of made.cells) {
@@ -1448,6 +1629,11 @@ async function bossFight(id) {
       const standing = await page.evaluate(() => window.__aiv.contents?.boss ?? null);
       if (standing?.id !== id || standing.locked) throw new Error(`${name}: the area holds ${JSON.stringify(standing)}`);
       await walkTo('boss', 2.6);
+      // E turns to the nearest thing. Where a monster of the area stands nearer than the boss (on the Tower Peak
+      // their slots are 3.3 m apart), go on until the prompt is the boss's.
+      if ((await page.evaluate(() => window.__aiv.interaction?.kind ?? null)) !== 'boss') await walkTo('boss', 1.5);
+      const offered = await page.evaluate(() => window.__aiv.interaction);
+      if (offered?.kind !== 'boss') throw new Error(`${name}: in front of the boss the prompt is ${JSON.stringify(offered)}`);
       await page.keyboard.press('KeyE');
     } else {
       await openMap(null);
@@ -2617,10 +2803,8 @@ async function walk() {
   // 15. The rest of Act 1.
   if (serve) defeatEveryBoss();
   await travelAndEnter('Abandoned Watchtower', 'loc-abandoned-watchtower');
-  await villageStep('village-start-3', 'Abandoned Watchtower/approach', { sign: 1, 'fire|lantern': 1 });
-  await moveAndEnter('ground_floor');
-  await villageStep('village-dungeon-light', 'Abandoned Watchtower/ground_floor', { fire: 1 });
-  await noAroundStep('around-dungeon', 'Abandoned Watchtower/ground_floor');
+  // The Watchtower is seven rooms: walked from the approach to the peak and back.
+  await watchtowerWalk();
 
   // 16. Acts 2 and 3, which a new character reaches only with every boss defeated.
   const later = [
@@ -2636,6 +2820,11 @@ async function walk() {
       await villageStep(step, `${locationName}/${areaId}`, needs);
       if (step === 'village-start-4') await aroundStep('around-treacherous-pass', 'Emberforge Mountains/mountain_pass', '/world/sky/emberforge.jpg', '/world/ground/dirt.jpg');
       if (step === 'village-start-6') await aroundStep('around-edge-of-the-plains', 'Windswept Plains/plains_edge', '/world/sky/plains.jpg', '/world/ground/grass.jpg');
+      if (step === 'village-start-5') {
+        // A generated dungeon area: a fire of the pack under a ceiling, and nothing around it.
+        await villageStep('village-dungeon-light', 'Sunken Temple of Dariel/coastal_approach', { fire: 1 });
+        await noAroundStep('around-dungeon', 'Sunken Temple of Dariel/coastal_approach');
+      }
       if (step === 'village-start-4') {
         // The camp of the miners: a palisade around it, a watchtower above it, a fire in it.
         await moveAndEnter('mining_camp');
@@ -2643,7 +2832,7 @@ async function walk() {
       }
     }
   } else {
-    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp, around-treacherous-pass, around-edge-of-the-plains`);
+    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp, village-dungeon-light, around-dungeon, around-treacherous-pass, around-edge-of-the-plains`);
   }
 
   // 16b. Inventory, character sheet and rest, in the tavern of Rivermeet. With --serve the character is
@@ -3204,6 +3393,24 @@ async function walk() {
   if (plain.sky !== null || plain.picture !== '/world/sky/rivermeet.jpg') errors.push(`sky-fallback: with the picture refused the background is ${JSON.stringify(plain.sky)} and the mood names ${JSON.stringify(plain.picture)}`);
   if (!(plain.drawn >= 20)) errors.push(`sky-fallback: ${plain.drawn} models of the back rows without the sky picture`);
   if (!sky_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the sky picture was not refused');
+
+  // 19. The same for the sky of an open room: the approach of the Watchtower is still its room, under the dark background.
+  await journey(page, 'Abandoned Watchtower');
+  await page.close();
+  mainPage = await context.newPage();
+  const ROOM_SKY = '/world/room_sky/watchtower.jpg';
+  const room_sky_through = [];
+  watch(page, (line) => line.includes(ROOM_SKY) && room_sky_through.push(line) <= 2);
+  await page.route(`**${ROOM_SKY}`, (route) => route.abort());
+  await openTitle();
+  await enterWorld();
+  await worldShot('room-sky-fallback', [ROOM_SKY]);
+  const dark = await page.evaluate(() => ({ sky: window.__aiv.sky, picture: window.__aiv.dressing.mood.picture, room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling }));
+  if (dark.sky !== null || dark.picture !== ROOM_SKY || dark.room?.model !== 'rooms/watchtower_approach' || !dark.room.open || dark.ceiling !== null) {
+    errors.push(`room-sky-fallback: with the picture refused the background is ${JSON.stringify(dark.sky)}, the mood names ${JSON.stringify(dark.picture)}, the room is ${JSON.stringify(dark.room)}`);
+  }
+  if (!room_sky_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the sky picture of the room was not refused');
+  await journey(page, 'Rivermeet Town');
 }
 
 /** The whole campaign on foot: all 51 areas through their gates, then each of the nine bosses to the victory. What was seen is written to tour.json. */

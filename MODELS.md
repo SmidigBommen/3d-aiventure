@@ -3,8 +3,9 @@
 The 3D models are CC0, with two exceptions. The Fantastic Village Pack in `client/public/models/village/` is
 under the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
 The 21 creature models in `client/public/models/creatures/` are made for this game by its owner and belong to
-the project; they come from no pack. The two room models in `client/public/models/rooms/` are the project's own
-work too (their section is at the end of this file).
+the project; they come from no pack. The nine room models in `client/public/models/rooms/` and the two sky pictures
+of the open rooms in `client/public/world/room_sky/` are the project's own work too (their section is at the end of
+this file).
 The CC0 files are binary glTF (.glb) with embedded textures under `client/public/`, so
 `models/props/chest.glb` below is served at `/models/props/chest.glb`: 83 files, 8.2 MB.
 The creature models are binary glTF without textures: 21 files, 11.4 MB.
@@ -458,7 +459,9 @@ for the hills' vertex colours and the tint of the Plains.
 
 A room is a whole area as one mesh: floor, four walls, ceiling with beams, windows, closed doors and all furniture.
 The rooms are the project's own work, built with Blender by the scripts in `tools/world_pictures/` (`tavern.py`,
-`inn_room.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the repository's.
+`inn_room.py`, `watchtower.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the
+repository's. A room can be open to the sky: then it has no ceiling, its walls are as high as the story has them, and
+the model holds what lies around it (the keep behind the gate, the forest, the wall-walks).
 Vertex colours, no textures; flames and windows are emissive materials. The origin is the middle of the floor, the
 floor is at y = 0, the scale is 1.
 
@@ -466,15 +469,42 @@ floor is at y = 0, the scale is 1.
 |---|---|---|---|---|
 | `models/rooms/tavern.glb` | `Rivermeet Town/tavern`, The Flowing Tankard: bar, fireplace, four tables, candle wheel, barrels | 12 x 3.4 x 9 m | 5,484 | `models/rooms/tavern.json`: 2 doors, 12 solids, 3 lights |
 | `models/rooms/inn_rooms.glb` | `Rivermeet Town/inn_rooms`, the Inn Rooms: three beds with chests and stands, hearth, wardrobe, washstand | 9 x 2.9 x 7 m | 2,492 | `models/rooms/inn_rooms.json`: 1 door, 12 solids, 2 lights |
+| `models/rooms/watchtower_approach.glb` | `Abandoned Watchtower/approach`, Watchtower Approach: the broken path to the gatehouse, goblin camp, cart, the keep behind, forest around | 16 x 24 m, open (walls 1.6 to 6.5 m) | 21,592 | `models/rooms/watchtower_approach.json`: 1 door (gate), 9 solids, 3 lights, sky `watchtower` |
+| `models/rooms/watchtower_courtyard.glb` | `Abandoned Watchtower/courtyard`, Overgrown Courtyard: training dummies, archery butts, well, wall-walks, vines, the keep's face | 20 x 18 m, open (walls 5 to 13 m) | 31,296 | `models/rooms/watchtower_courtyard.json`: 3 doors (gate, 2 doors), 26 solids, 2 lights, sky `watchtower` |
+| `models/rooms/watchtower_stable.glb` | `Abandoned Watchtower/stable`, Ruined Stables: stalls, hay, fallen rafters, a lantern, half a roof | 14 x 10 m, open (walls 3.6 m) | 9,236 | `models/rooms/watchtower_stable.json`: 1 door, 16 solids, 1 light, sky `watchtower` |
+| `models/rooms/watchtower_ground_floor.glb` | `Abandoned Watchtower/ground_floor`, Guard Barracks: bunks, long table, hearth with embers, weapon racks, stairs up and down | 16 x 4 x 12 m | 9,306 | `models/rooms/watchtower_ground_floor.json`: 3 doors (door, stairs up, stairs down), 17 solids, 3 lights |
+| `models/rooms/watchtower_basement.glb` | `Abandoned Watchtower/basement`, Storage Cellar: pillars, barrels, wine rack, the hidden chest, a crack glowing violet | 14 x 3.4 x 12 m | 8,102 | `models/rooms/watchtower_basement.json`: 1 door (stairs up), 11 solids, 3 lights, landmark slot |
+| `models/rooms/watchtower_upper_floor.glb` | `Abandoned Watchtower/upper_floor`, Watch Room: windows onto the night, map table, brazier, spyglass, ladder up | 12 x 3.8 x 12 m | 6,540 | `models/rooms/watchtower_upper_floor.json`: 2 doors (stairs down, ladder), 8 solids, 2 lights |
+| `models/rooms/watchtower_tower_top.glb` | `Abandoned Watchtower/tower_top`, Tower Peak: parapet, the dead beacon burning violet, ballista, flagpole | 14 x 14 m, open (parapet 1.15 m) | 6,276 | `models/rooms/watchtower_tower_top.json`: 1 door, 8 solids, 1 light, boss and landmark slots, sky `watchtower_peak` |
+
+The nine models are 7.9 MB together.
+
+| Sky picture | What it shows | Behind |
+|---|---|---|
+| `world/room_sky/watchtower.jpg` | the night sky from the ground of the Watchtower | the approach, the courtyard, the stables |
+| `world/room_sky/watchtower_peak.jpg` | the night sky from 28 m up, the land below | the Tower Peak |
+
+Both are equirectangular like the outdoor skies, rendered by `tools/world_pictures/sky.py`.
 
 The data file is in the game's axes (x, y up, z; metres): `size`, `doors` (`to`, `x`, `z`, `width`, `height`,
-`inward`), `solids` (boxes on the floor), `lights` (point lights, `flicker` for flames), `rest` and `spawn`.
+`inward`, and `kind`: `door`, `gate`, `stairs_up`, `stairs_down` or `ladder`, what the model shows there), `solids`
+(boxes on the floor), `lights` (point lights, `flicker` for flames), `rest` (null or missing: nobody rests there) and
+`spawn`. Optional: `open` (no roof) with `wallHeights` (m per wall), `sky` (a picture of `world/room_sky/`, by name) and
+`sun` (`colour`, `strength`, `from`); `ambient` (`colour`, `strength`); `slots` (`monster`, `event`, `search`, and
+`boss` and `landmark` where the area has them). `python3 tools/world_pictures/check_room.py` checks a data file where
+it is built; `roomProblems` in `room.ts` checks it in the game's tests and before the room is used.
 
 ### How the game uses them
 
 - `client/src/world/room.ts` (`ROOMS`) says which area is which room and turns the data file into the layout to walk
   in; `buildRoomScene` in `areaScene.ts` draws the model, the lights and a sign above each door.
 - A room whose model does not load is the generated yard of before, and the model's key is in `modelErrors()`.
+- An open room has its sky picture as the scene's background and its `sun` as the one directional light; a sky that
+  does not load is in `modelErrors()` and leaves the dark background. No fog, hills or back rows.
+- A room with `slots` has its monsters, boss, event object, search spot and landmark on those points. No landmark or
+  arena model is placed: the model shows the chest behind the crates of the cellar and the parapet of the peak.
+- The approach of the Watchtower is where travel arrives: `room.ts` places the signpost
+  (`village/SM_PROP_signpost_02`, at the prop scale 0.9) beside the spawn, the one placement a room has.
 - The fireplace of the tavern and the hearth of the inn room reach 0.1 m and 0.05 m into their walls; `room.ts` allows
   a solid `WALL_DEPTH` (0.2 m, the thickness of the walls) past the edge of the floor.
 - The rest spot of the inn room (0, -0.3) lies 0.25 m from the chest at the foot of the middle bed, nearer than the

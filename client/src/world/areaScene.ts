@@ -3,7 +3,7 @@ import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from '
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
-import { ROOM_AMBIENT, ROOM_BACKGROUND, ROOM_SIGN, roomLights, type RoomLight } from './room';
+import { ROOM_BACKGROUND, ROOM_SIGN, isOpen, roomAmbient, roomLights, roomSun, type RoomLight } from './room';
 import { HILLS_REACH, ROAD_HALF, type BackPlacement, type GroundPicture, type Surround } from './surround';
 
 // Draws an area from its dressing: every placement where the dressing put it, the light, fog and
@@ -41,14 +41,25 @@ export interface World {
   path: THREE.Texture | null;
 }
 
+/** A room as its scene holds it. `open`: no roof; `sun`: the far light of an open room, or null; `ambientColour`: '#rrggbb'. */
+export interface RoomView {
+  model: string;
+  lights: RoomLight[];
+  ambient: number;
+  ambientColour: string;
+  fog: boolean;
+  open: boolean;
+  sun: { colour: string; strength: number } | null;
+}
+
 export interface AreaScene {
   scene: THREE.Scene;
   /** The address of the sky picture that is the scene's background, or null (a ceiling, or the picture did not load). */
   sky: () => string | null;
   /** How many models of the back rows the scene draws. */
   backRows: () => number;
-  /** For a room: its model and the point lights the scene holds, as they were made. Null for every other area. */
-  room: () => { model: string; lights: RoomLight[]; ambient: number; fog: boolean } | null;
+  /** For a room: its model, the point lights, the ambient light and the sun the scene holds, as they were made. Null for every other area. */
+  room: () => RoomView | null;
   /** Called every frame with the player's position. */
   update: (x: number, z: number, time: number) => void;
   dispose: () => void;
@@ -485,24 +496,58 @@ export function buildAreaScene(
 const FLAME_DECAY = 1.8; // as the flames of the yards
 
 /**
- * Draws a room (room.ts): its one model where the file has it (the origin is the middle of the floor), the weak
- * ambient light, the point lights of the data file and the destination's sign above each door. No sky, no sun,
- * no fog, nothing outside; the background is near black. `model` is the room's model, loaded.
+ * Draws a room (room.ts): its one model where the file has it (the origin is the middle of the floor), the room's
+ * weak ambient light, the point lights of the data file and the destination's sign above each door. No fog and
+ * nothing outside: the model holds its own surroundings. Under a roof there is no sky and no sun, and the background
+ * is near black. An open room has its sky picture as the background (`sky`; null when it did not load: near black
+ * again) and its sun. `model` is the room's model, loaded; `models` those of the dressing's placements (the signpost
+ * of an area travel arrives in), a missing one drawn as a box.
  */
-export function buildRoomScene(dressing: Dressing, exits: { id: string; name: string }[], model: Model): AreaScene {
+export function buildRoomScene(
+  dressing: Dressing, exits: { id: string; name: string }[], model: Model,
+  models: Map<string, Model | null> = new Map(), sky: THREE.Texture | null = null,
+): AreaScene {
   const room = dressing.room;
   if (!room) throw new Error('buildRoomScene: the dressing is no room');
   const scene = new THREE.Scene();
   const owned: { dispose: () => void }[] = []; // made here; the model's geometry and materials are the loader's and stay
-  scene.background = new THREE.Color(ROOM_BACKGROUND);
-  const ambient = new THREE.AmbientLight(ROOM_AMBIENT.colour, ROOM_AMBIENT.strength);
+  const open = isOpen(room);
+  const picture = open ? sky : null;
+  scene.background = picture ?? new THREE.Color(ROOM_BACKGROUND);
+  const light = roomAmbient(room);
+  const ambient = new THREE.AmbientLight(light.colour, light.strength);
   scene.add(ambient);
+  const far = roomSun(room);
+  let sun: THREE.DirectionalLight | null = null;
+  if (far) {
+    sun = new THREE.DirectionalLight(far.colour, far.strength);
+    sun.position.set(far.from.x, far.from.y, far.from.z); // it shines at the middle of the floor
+    scene.add(sun);
+  }
 
   for (const part of model.parts) {
     const mesh = new THREE.Mesh(part.geometry, part.material);
     mesh.matrixAutoUpdate = false;
     mesh.matrix.copy(part.matrix);
     scene.add(mesh);
+  }
+
+  for (const p of dressing.placements) {
+    const placed = models.get(p.model) ?? null;
+    if (!placed) {
+      const f = footprint(p.model, p.scale, p.rotation);
+      const box = boxMesh(f.halfX * 2, f.height, f.halfZ * 2, material(p.tint ?? FALLBACK), p.x, p.y + f.height / 2, p.z);
+      owned.push(box.geometry, box.material as THREE.Material);
+      scene.add(box);
+      continue;
+    }
+    const at = placementMatrix(p, placed.box);
+    for (const part of placed.parts) {
+      const mesh = new THREE.Mesh(part.geometry, part.material);
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.copy(at).multiply(part.matrix);
+      scene.add(mesh);
+    }
   }
 
   const lights = roomLights(room).map((spec, i) => {
@@ -521,7 +566,7 @@ export function buildRoomScene(dressing: Dressing, exits: { id: string; name: st
     const texture = signTexture(names.get(gate.exitId) ?? gate.exitId);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_SIGN.width, ROOM_SIGN.height), new THREE.MeshBasicMaterial({ map: texture }));
     const n = INWARD[gate.side];
-    sign.position.set(gate.x + n.x * 0.03, Math.min(door.height + ROOM_SIGN.gap, room.data.size.y - ROOM_SIGN.height) + ROOM_SIGN.height / 2, gate.z + n.z * 0.03);
+    sign.position.set(gate.x + n.x * 0.03, (open ? door.height + ROOM_SIGN.gap : Math.min(door.height + ROOM_SIGN.gap, room.data.size.y - ROOM_SIGN.height)) + ROOM_SIGN.height / 2, gate.z + n.z * 0.03);
     sign.rotation.y = facing(gate.side);
     owned.push(texture, sign.geometry, sign.material as THREE.Material);
     scene.add(sign);
@@ -529,9 +574,12 @@ export function buildRoomScene(dressing: Dressing, exits: { id: string; name: st
 
   return {
     scene,
-    sky: () => null,
+    sky: () => (picture?.userData.url as string | undefined) ?? null,
     backRows: () => 0,
-    room: () => ({ model: room.model, lights: lights.map((light) => ({ ...(light.userData.spec as RoomLight) })), ambient: ambient.intensity, fog: scene.fog !== null }),
+    room: () => ({
+      model: room.model, lights: lights.map((l) => ({ ...(l.userData.spec as RoomLight) })), ambient: ambient.intensity, ambientColour: `#${ambient.color.getHexString(THREE.SRGBColorSpace)}`,
+      fog: scene.fog !== null, open, sun: sun ? { colour: `#${sun.color.getHexString(THREE.SRGBColorSpace)}`, strength: sun.intensity } : null,
+    }),
     update(_x, _z, time) {
       for (const light of lights) {
         const spec = light.userData.spec as RoomLight;

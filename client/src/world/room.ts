@@ -1,16 +1,27 @@
 // A room: an area that is one model with a data file beside it (client/public/models/rooms/<name>.glb and .json)
 // instead of a generated yard. The floor is the room's inner rectangle, its doors are the gates, its solids are
-// what blocks, its lights are the only lights. Pure and deterministic: no rendering, no browser, nothing random.
+// what blocks, its lights are the only lights. A room may be open to the sky (`open`: no ceiling, the picture named
+// by `sky` behind it, the far light `sun`), have a weak light of its own (`ambient`) and say where its contents stand
+// (`slots`). Pure and deterministic: no rendering, no browser, nothing random.
 // To add a room: put the model and its data file into client/public/models/rooms/, run
-// `node tools/make_model_manifest.mjs`, and add a line to ROOMS; room.test.ts then measures the new room too.
+// `node tools/make_model_manifest.mjs`, and add a line to ROOMS (a new sky picture goes into
+// client/public/world/room_sky/ and ROOM_SKIES); room.test.ts then measures the new room too.
 
 import innRoomsData from '../../public/models/rooms/inn_rooms.json';
 import tavernData from '../../public/models/rooms/tavern.json';
+import approachData from '../../public/models/rooms/watchtower_approach.json';
+import basementData from '../../public/models/rooms/watchtower_basement.json';
+import courtyardData from '../../public/models/rooms/watchtower_courtyard.json';
+import groundFloorData from '../../public/models/rooms/watchtower_ground_floor.json';
+import stableData from '../../public/models/rooms/watchtower_stable.json';
+import towerTopData from '../../public/models/rooms/watchtower_tower_top.json';
+import upperFloorData from '../../public/models/rooms/watchtower_upper_floor.json';
 import type { Vec2 } from '../input/movement';
 import { MAX_FLAMES } from './atmosphere';
-import { isFree } from './collision';
-import type { DressSpec, Dressing, Mood } from './dressing';
-import { GATE_DEPTH, boxDistance, triggerRect, type AreaLayout, type Box, type ContentSlots, type Gate, type Side } from './layout';
+import { gateAt, isFree } from './collision';
+import { footprint, type DressSpec, type Dressing, type Mood, type Placement } from './dressing';
+import { GATE_DEPTH, boxDistance, triggerRect, type AreaLayout, type Box, type ContentSlots, type Gate, type LocationType, type Side } from './layout';
+import { VILLAGE_PROP_SCALE } from './village';
 
 export interface RoomDoor {
   to: string; // the id of the area the door leads to
@@ -19,6 +30,22 @@ export interface RoomDoor {
   width: number;
   height: number;
   inward: Vec2; // unit vector from the door into the room
+  kind?: string; // one of DOOR_KINDS: what the model shows there. Every kind is walked through the same way.
+}
+/** What a door can be in the model. */
+export const DOOR_KINDS = ['door', 'gate', 'stairs_up', 'stairs_down', 'ladder'] as const;
+/** Where the contents of the area stand, when the data file says so. */
+export interface RoomSlots {
+  monster: Vec2;
+  event: Vec2;
+  search: Vec2;
+  boss?: Vec2; // in an area the campaign places a boss in
+  landmark?: Vec2; // where one stands at the area's special landmark, which the model shows
+}
+export interface RoomSun {
+  colour: string;
+  strength: number;
+  from: { x: number; y: number; z: number }; // the light comes from there, towards the middle of the floor
 }
 export interface RoomSolid extends Box {
   what: string;
@@ -36,11 +63,17 @@ export interface RoomLight {
 /** The data file of a room, in the game's axes (x, y up, z; metres). The origin is the middle of the floor. */
 export interface RoomData {
   size: { x: number; y: number; z: number }; // inner width, height and depth
+  open?: boolean; // true: no roof. The sky picture is behind the room and the sun shines into it
+  wallHeights?: Record<Side, number>; // m per wall; a wall bounds the floor however low it is
   doors: RoomDoor[];
   solids: RoomSolid[];
   lights: RoomLight[];
-  rest: Vec2; // where to stand to rest
+  rest?: Vec2 | null; // where to stand to rest; null or missing: nobody rests here
   spawn: Vec2; // where to stand on a fresh arrival
+  slots?: RoomSlots; // missing: the free points with the most room around them are taken
+  sky?: string; // one of ROOM_SKIES: the picture behind an open room
+  sun?: RoomSun; // the one far light that falls into an open room
+  ambient?: { colour: string; strength: number }; // the room's own weak light everywhere; missing: ROOM_AMBIENT
 }
 export interface Room {
   area: string; // "location/id"
@@ -52,13 +85,26 @@ export interface Room {
 export const ROOMS: Record<string, { model: string; data: RoomData }> = {
   'Rivermeet Town/tavern': { model: 'rooms/tavern', data: tavernData },
   'Rivermeet Town/inn_rooms': { model: 'rooms/inn_rooms', data: innRoomsData },
+  'Abandoned Watchtower/approach': { model: 'rooms/watchtower_approach', data: approachData },
+  'Abandoned Watchtower/courtyard': { model: 'rooms/watchtower_courtyard', data: courtyardData },
+  'Abandoned Watchtower/stable': { model: 'rooms/watchtower_stable', data: stableData },
+  'Abandoned Watchtower/ground_floor': { model: 'rooms/watchtower_ground_floor', data: groundFloorData },
+  'Abandoned Watchtower/basement': { model: 'rooms/watchtower_basement', data: basementData },
+  'Abandoned Watchtower/upper_floor': { model: 'rooms/watchtower_upper_floor', data: upperFloorData },
+  'Abandoned Watchtower/tower_top': { model: 'rooms/watchtower_tower_top', data: towerTopData },
 };
 
+/** The sky pictures of the open rooms: the files client/public/world/room_sky/<name>.jpg (room.test.ts compares with the folder). */
+export const ROOM_SKIES = ['watchtower', 'watchtower_peak'];
+
 export const DOOR_SPAWN_DISTANCE = 1.5; // m from a door to where one stands after coming through it
+export const SPAWN_DOOR_RANGE = 4; // m: a spawn this near to a door is where one came in through it
 export const WALL_DEPTH = 0.2; // m, how thick the walls of a room model are
 export const SLOT_CLEARANCE = 0.6; // m a content slot keeps from every solid, every wall and every other slot
 export const ROOM_BACKGROUND = '#050408'; // near black: what a gap in the model shows
-export const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // the weak warm light that is everywhere in a room
+export const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // the weak warm light that is everywhere in a room without `ambient`
+export const ROOM_SIGNPOST = 'village/SM_PROP_signpost_02'; // the signpost of a room travel arrives in
+export const SIGNPOST_REACH = 1.1; // m from the signpost to where one stands at it
 export const ROOM_SIGN = { width: 1.7, height: 0.36, gap: 0.08 }; // m: the destination's sign above a door
 
 /** The room of an area, or null: the area is a generated yard. */
@@ -68,6 +114,30 @@ export function roomOf(location: string, id: string): Room | null {
 }
 
 const EPS = 1e-9;
+const COLOUR = /^#[0-9a-f]{6}$/i;
+
+/** Whether the room has no roof. */
+export const isOpen = (room: Room): boolean => room.data.open === true;
+
+/** The address of the picture behind an open room; null for a roofed one. */
+export function roomSky(room: Room): string | null {
+  return isOpen(room) && room.data.sky ? `/world/room_sky/${room.data.sky}.jpg` : null;
+}
+
+/** The far light that falls into an open room; null for a roofed one. */
+export function roomSun(room: Room): RoomSun | null {
+  return isOpen(room) && room.data.sun ? { ...room.data.sun, from: { ...room.data.sun.from } } : null;
+}
+
+/** The weak light that is everywhere in the room: its own, or the fixed one. */
+export function roomAmbient(room: Room): { colour: string; strength: number } {
+  return room.data.ambient ? { ...room.data.ambient } : { ...ROOM_AMBIENT };
+}
+
+/** How high the wall on `side` stands: under a roof the room's height, in an open room what the data file says. */
+export function wallHeight(room: Room, side: Side): number {
+  return room.data.wallHeights?.[side] ?? room.data.size.y;
+}
 
 /** The wall a door is in, from its `inward`; null when that is no unit vector along an axis. */
 export function doorSide(door: RoomDoor): Side | null {
@@ -80,7 +150,7 @@ export function doorSide(door: RoomDoor): Side | null {
 }
 
 /** The floor plan without the content slots. */
-function plan(data: RoomData, exits: string[]): AreaLayout {
+function plan(data: RoomData, exits: string[], type: LocationType = 'town'): AreaLayout {
   const gates: Gate[] = [];
   for (const exit of exits) {
     const door = data.doors.find((d) => d.to === exit);
@@ -91,18 +161,21 @@ function plan(data: RoomData, exits: string[]): AreaLayout {
       spawn: { x: door.x + door.inward.x * DOOR_SPAWN_DISTANCE, z: door.z + door.inward.z * DOOR_SPAWN_DISTANCE },
     });
   }
-  // A fresh arrival looks into the room: along the `inward` of the door nearest to where it stands.
+  // A fresh arrival looks into the room: along the `inward` of the door nearest to where it stands. A spawn with
+  // no door behind it (the far end of the path to the gatehouse) looks at the middle of the floor.
   const far = (d: RoomDoor): number => Math.hypot(d.x - data.spawn.x, d.z - data.spawn.z);
   const nearest = data.doors.reduce<RoomDoor | null>((best, d) => (best === null || far(d) < far(best) ? d : best), null);
+  const behind = nearest !== null && far(nearest) <= SPAWN_DOOR_RANGE;
+  const centre = Math.hypot(data.spawn.x, data.spawn.z) > EPS ? Math.atan2(data.spawn.x, data.spawn.z) : 0;
   return {
-    type: 'town',
+    type,
     floor: { halfX: data.size.x / 2, halfZ: data.size.z / 2 },
-    ceiling: data.size.y,
+    ceiling: data.open === true ? null : data.size.y,
     walls: [],
     props: data.solids.map((s) => ({ x: s.x, z: s.z, halfX: s.halfX, halfZ: s.halfZ, height: s.height, kind: 'model' as const })),
     gates,
     spawn: { x: data.spawn.x, z: data.spawn.z },
-    spawnYaw: nearest ? Math.atan2(-nearest.inward.x, -nearest.inward.z) : 0,
+    spawnYaw: nearest && behind ? Math.atan2(-nearest.inward.x, -nearest.inward.z) : centre,
     slots: null,
   };
 }
@@ -111,18 +184,26 @@ function plan(data: RoomData, exits: string[]): AreaLayout {
  * What is wrong with a room for an area with these exits; empty when nothing is. room.test.ts expects it empty for
  * every room of ROOMS, so a bad data file fails a test. At run time a room with problems is not used (dressRoom).
  */
-export function roomProblems(room: Room, exits: string[]): string[] {
+export function roomProblems(room: Room, exits: string[], area: { boss: boolean } | null = null): string[] {
   const { data } = room;
   const problems: string[] = [];
   const halfX = data.size.x / 2;
   const halfZ = data.size.z / 2;
+  const open = data.open === true;
+  const top = open ? Infinity : data.size.y; // nothing of a roofed room is higher than its ceiling
   if (!(data.size.x > 0 && data.size.y > 0 && data.size.z > 0)) problems.push('the size is not positive');
+  for (const [side, height] of Object.entries(data.wallHeights ?? {})) if (!(height > 0)) problems.push(`the ${side} wall has no height`);
+  if (open && !data.sky) problems.push('the room is open and names no sky');
+  if (data.sky !== undefined && !ROOM_SKIES.includes(data.sky)) problems.push(`there is no sky picture "${data.sky}"`);
+  if (data.sun && !(COLOUR.test(data.sun.colour) && data.sun.strength > 0 && data.sun.from.y > 0)) problems.push('the sun has no colour or strength, or does not stand above the floor');
+  if (data.ambient && !(COLOUR.test(data.ambient.colour) && data.ambient.strength > 0)) problems.push('the ambient light has no colour or strength');
   for (const exit of exits) {
     const n = data.doors.filter((d) => d.to === exit).length;
     if (n !== 1) problems.push(`${n} doors lead to the exit ${exit}`);
   }
   for (const door of data.doors) {
     if (!exits.includes(door.to)) problems.push(`a door leads to ${door.to}, which is no exit of the area`);
+    if (door.kind !== undefined && !(DOOR_KINDS as readonly string[]).includes(door.kind)) problems.push(`the door to ${door.to} is of the unknown kind "${door.kind}"`);
     const side = doorSide(door);
     if (!side) {
       problems.push(`the door to ${door.to} has an inward that is no unit vector along an axis`);
@@ -132,25 +213,51 @@ export function roomProblems(room: Room, exits: string[]): string[] {
     const onWall = alongX ? Math.abs(door.z + door.inward.z * halfZ) < EPS : Math.abs(door.x + door.inward.x * halfX) < EPS;
     const within = alongX ? Math.abs(door.x) + door.width / 2 <= halfX + EPS : Math.abs(door.z) + door.width / 2 <= halfZ + EPS;
     if (!onWall || !within) problems.push(`the door to ${door.to} is not on the ${side} wall`);
-    if (!(door.width > 0 && door.height > 0 && door.height <= data.size.y)) problems.push(`the door to ${door.to} does not fit the wall`);
+    if (!(door.width > 0 && door.height > 0 && door.height <= top)) problems.push(`the door to ${door.to} does not fit the wall`);
   }
   for (const s of data.solids) {
     if (!(s.halfX > 0 && s.halfZ > 0 && s.height > 0)) problems.push(`the solid "${s.what}" at ${s.x}, ${s.z} has no size`);
     // A chimney breast is built into its wall: a solid may reach WALL_DEPTH past the edge of the floor, no further.
     const out = Math.max(Math.abs(s.x) + s.halfX - halfX, Math.abs(s.z) + s.halfZ - halfZ);
-    if (Math.abs(s.x) > halfX || Math.abs(s.z) > halfZ || out > WALL_DEPTH + EPS || s.height > data.size.y + EPS) {
+    if (Math.abs(s.x) > halfX || Math.abs(s.z) > halfZ || out > WALL_DEPTH + EPS || s.height > top + EPS) {
       problems.push(`the solid "${s.what}" at ${s.x}, ${s.z} is outside the room`);
     }
   }
   for (const l of data.lights) {
-    if (Math.abs(l.x) > halfX || Math.abs(l.z) > halfZ || l.y < 0 || l.y > data.size.y) problems.push(`the light "${l.what}" is outside the room`);
-    if (!/^#[0-9a-f]{6}$/i.test(l.colour) || !(l.strength > 0 && l.reach > 0)) problems.push(`the light "${l.what}" has no colour, strength or reach`);
+    if (Math.abs(l.x) > halfX || Math.abs(l.z) > halfZ || l.y < 0 || l.y > top) problems.push(`the light "${l.what}" is outside the room`);
+    if (!COLOUR.test(l.colour) || !(l.strength > 0 && l.reach > 0)) problems.push(`the light "${l.what}" has no colour, strength or reach`);
   }
   const floor = plan(data, exits);
   const inside = (p: Vec2): boolean => Math.abs(p.x) < halfX && Math.abs(p.z) < halfZ && data.solids.every((box) => boxDistance(p, box) > 0);
-  if (!inside(data.rest)) problems.push('the rest spot is not on the floor');
+  if (data.rest && !inside(data.rest)) problems.push('the rest spot is not on the floor');
   if (!isFree(data.spawn, floor)) problems.push('the spawn is not on free floor');
   for (const gate of floor.gates) if (!isFree(gate.spawn, floor)) problems.push(`one cannot stand ${DOOR_SPAWN_DISTANCE} m inside the door to ${gate.exitId}`);
+  if (data.slots) {
+    // The slots of the data file are used as they are, so each must be a place to stand at and to walk to.
+    const given = Object.entries(data.slots) as [string, Vec2 | undefined][];
+    for (const name of ['monster', 'event', 'search']) if (!given.some(([key, p]) => key === name && p)) problems.push(`there is no ${name} slot`);
+    for (const [name] of given) if (!['monster', 'event', 'search', 'boss', 'landmark'].includes(name)) problems.push(`"${name}" is no slot`);
+    if (area && area.boss !== Boolean(data.slots.boss)) problems.push(area.boss ? 'the area has a boss and the room no boss slot' : 'the room has a boss slot and the area no boss');
+    const walked = problems.length === 0 ? reachable(floor, onGrid(data.spawn, floor)) : null;
+    const standing = given.filter((slot): slot is [string, Vec2] => Boolean(slot[1]));
+    standing.forEach(([name, p], i) => {
+      const wall = Math.min(halfX - Math.abs(p.x), halfZ - Math.abs(p.z));
+      const solid = Math.min(Infinity, ...data.solids.map((box) => boxDistance(p, box)));
+      if (!(wall > 0)) problems.push(`the ${name} slot is off the floor`);
+      else if (!(solid > 0)) problems.push(`the ${name} slot is inside a solid`);
+      else if (wall < SLOT_CLEARANCE - EPS || solid < SLOT_CLEARANCE - EPS) problems.push(`the ${name} slot has less than ${SLOT_CLEARANCE} m around it`);
+      else if (gateAt(p, floor)) problems.push(`the ${name} slot is in a doorway`);
+      else if (walked && !walked(onGrid(p, floor))) problems.push(`the ${name} slot cannot be walked to from the spawn`);
+      for (const [other, q] of standing.slice(i + 1)) {
+        if (Math.hypot(p.x - q.x, p.z - q.z) < SLOT_CLEARANCE - EPS) problems.push(`the ${name} slot and the ${other} slot are less than ${SLOT_CLEARANCE} m apart`);
+      }
+    });
+    if (walked) {
+      for (const gate of floor.gates) {
+        if (!walked(onGrid(gate.spawn, floor)) || !doorReached(floor, gate, walked)) problems.push(`the door to ${gate.exitId} cannot be walked to from the spawn`);
+      }
+    }
+  }
   return problems;
 }
 
@@ -207,7 +314,7 @@ const onGrid = (p: Vec2, layout: AreaLayout): Vec2 => ({
  * before). The event object blocks, so its place is one that leaves every door, arrival point and the rest spot
  * reachable. Never nearer than SLOT_CLEARANCE to a solid, a wall or another slot.
  */
-function chooseSlots(floor: AreaLayout, rest: Vec2): ContentSlots {
+function chooseSlots(floor: AreaLayout, rest: Vec2 | null): ContentSlots {
   const { halfX, halfZ } = floor.floor;
   const arrivals = [floor.spawn, ...floor.gates.map((g) => g.spawn)];
   const zones = floor.gates.map((g) => ({ ...triggerRect(g), height: 0 }));
@@ -221,7 +328,7 @@ function chooseSlots(floor: AreaLayout, rest: Vec2): ContentSlots {
     const solid = Math.min(Infinity, ...floor.props.map((box) => boxDistance(p, box)));
     const slot = Math.min(Infinity, ...taken.map((t) => far(p, t)));
     if (wall < solidGap || solid < solidGap || slot < SLOT_CLEARANCE + EPS || !open(p)) return null;
-    const other = Math.min(far(p, rest), ...arrivals.map((a) => far(p, a)), ...zones.map((zone) => boxDistance(p, zone)));
+    const other = Math.min(rest ? far(p, rest) : Infinity, ...arrivals.map((a) => far(p, a)), ...zones.map((zone) => boxDistance(p, zone)));
     if (other < away) return null;
     return Math.min(wall, solid, slot, other);
   };
@@ -243,13 +350,13 @@ function chooseSlots(floor: AreaLayout, rest: Vec2): ContentSlots {
   const leavesWay = (p: Vec2): boolean => {
     const blocked: AreaLayout = { ...floor, props: [...floor.props, { x: p.x, z: p.z, halfX: EVENT_HALF, halfZ: EVENT_HALF, height: 1, kind: 'model' }] };
     const reached = reachable(blocked, onGrid(floor.spawn, floor));
-    return arrivals.every((q) => reached(onGrid(q, floor))) && points.some((q) => reached(q) && far(q, rest) <= REST_REACH) && floor.gates.every((g) => doorReached(blocked, g, reached));
+    return arrivals.every((q) => reached(onGrid(q, floor))) && (!rest || points.some((q) => reached(q) && far(q, rest) <= REST_REACH)) && floor.gates.every((g) => doorReached(blocked, g, reached));
   };
   const beside = (dx: number, dz: number): Vec2 => ({ x: floor.spawn.x + dx, z: floor.spawn.z + dz });
   const event = best([], SLOT_CLEARANCE + EVENT_HALF, leavesWay) ?? best([], SLOT_CLEARANCE) ?? beside(-1, 0);
   const monster = best([event], SLOT_CLEARANCE) ?? beside(1, 0);
   const search = best([event, monster], SLOT_CLEARANCE) ?? beside(0, -1);
-  return { monster, event, search, boss: null, landmark: null, rest: { x: rest.x, z: rest.z }, shop: null, travel: null };
+  return { monster, event, search, boss: null, landmark: null, rest: rest ? { x: rest.x, z: rest.z } : null, shop: null, travel: null };
 }
 
 /** Whether a walker who can stand where `reached` says gets into the trigger zone of `gate`. */
@@ -264,29 +371,109 @@ function doorReached(layout: AreaLayout, gate: Gate, reached: (p: Vec2) => boole
   return false;
 }
 
+const at = (p: Vec2): Vec2 => ({ x: p.x, z: p.z });
+
+/** The slots of the data file, as they are. */
+function givenSlots(data: RoomData, slots: RoomSlots): ContentSlots {
+  return {
+    monster: at(slots.monster), event: at(slots.event), search: at(slots.search),
+    boss: slots.boss ? at(slots.boss) : null, landmark: slots.landmark ? at(slots.landmark) : null,
+    rest: data.rest ? at(data.rest) : null, shop: null, travel: null,
+  };
+}
+
 /**
- * The layout of a room for an area with these exits: the floor is the inner rectangle (its edge is the four walls),
- * the solids of the data file block, each door is the gate to the area it names (in the order of the exits), and
- * the slots stand inside. Null when the doors and the exits do not match one to one or the data has another problem.
+ * The layout of a room for an area with these exits: the floor is the inner rectangle (its edge is the four walls,
+ * however low), the solids of the data file block, each door is the gate to the area it names (in the order of the
+ * exits), and the slots stand inside: those of the data file when it has `slots`, else the free points with the
+ * most room. `ceiling` is the room's height, or null for an open room. `type`: what the floor sounds like and which
+ * search marker stands on it (the location's type). Null when the doors and the exits do not match one to one or
+ * the data has another problem.
  */
-export function roomLayout(room: Room, exits: string[]): AreaLayout | null {
+export function roomLayout(room: Room, exits: string[], type: LocationType = 'town'): AreaLayout | null {
   if (roomProblems(room, exits).length > 0) return null;
-  const floor = plan(room.data, exits);
-  return { ...floor, slots: chooseSlots(floor, room.data.rest) };
+  const floor = plan(room.data, exits, type);
+  return { ...floor, slots: room.data.slots ? givenSlots(room.data, room.data.slots) : chooseSlots(floor, room.data.rest ?? null) };
 }
 
 /** The trigger zone of a door reaches GATE_DEPTH into the room; one arrives beyond it. */
 export const DOOR_DEPTH = GATE_DEPTH;
 
-const MOOD: Mood = { sky: ROOM_BACKGROUND, fog: ROOM_BACKGROUND, fogNear: 0, fogFar: 0, light: ROOM_AMBIENT.colour, intensity: ROOM_AMBIENT.strength, ground: '#5a4632', picture: null };
+const POST_HALF = 0.3; // m, half the side of what the signpost blocks (as in the yards)
+const POST_ROOM = 0.9; // m from the middle of the signpost to a wall or a solid
+const POST_AWAY = 2; // m from the signpost to the arrival points, the trigger zones and the other slots
+const POST_OFF_WAY = 1.2; // m from the signpost to the straight lines from the spawn to the doors
+const STAND_APART = 1.5; // m from where one stands at the signpost to the other slots
+
+/** Distance from `p` to the segment from `a` to `b`. */
+function segmentDistance(p: Vec2, a: Vec2, b: Vec2): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / Math.max(dx * dx + dz * dz, EPS)));
+  return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
+}
 
 /**
- * A room as a dressing: no placements (the room is one model, `room.model`), the room's layout to walk in, and a
- * mood without a sky picture; a room has no fog, so the fog distances are 0. Null when `roomLayout` is.
+ * Where the signpost of a room stands that travel arrives in, and where one stands at it: the point nearest to the
+ * spawn that keeps POST_ROOM from walls and solids, POST_AWAY from where one arrives, the doors and the slots and
+ * POST_OFF_WAY from the ways to the doors, with a free place SIGNPOST_REACH in front of it towards the spawn, and
+ * that closes no way: every door, arrival point and slot is still walked to. Null when the room has no such point.
+ */
+function signpost(layout: AreaLayout): { post: Vec2; stand: Vec2 } | null {
+  const { halfX, halfZ } = layout.floor;
+  const slots = layout.slots as ContentSlots;
+  const arrivals = [layout.spawn, ...layout.gates.map((g) => g.spawn)];
+  const zones = layout.gates.map((g) => ({ ...triggerRect(g), height: 0 }));
+  const taken = [slots.monster, slots.event, slots.search, slots.boss, slots.landmark, slots.rest].filter((p): p is Vec2 => p !== null);
+  const far = (a: Vec2, b: Vec2): number => Math.hypot(a.x - b.x, a.z - b.z);
+  const options: Vec2[] = [];
+  for (let z = -halfZ; z <= halfZ + EPS; z += GRID) {
+    for (let x = -halfX; x <= halfX + EPS; x += GRID) {
+      const p = { x, z };
+      if (Math.min(halfX - Math.abs(x), halfZ - Math.abs(z)) < POST_ROOM || layout.props.some((box) => boxDistance(p, box) < POST_ROOM)) continue;
+      if (arrivals.some((a) => far(p, a) < POST_AWAY) || zones.some((zone) => boxDistance(p, zone) < POST_AWAY) || taken.some((t) => far(p, t) < POST_AWAY)) continue;
+      if (layout.gates.some((g) => segmentDistance(p, layout.spawn, g) < POST_OFF_WAY || segmentDistance(p, g.spawn, g) < POST_OFF_WAY)) continue;
+      options.push(p);
+    }
+  }
+  options.sort((a, b) => far(a, layout.spawn) - far(b, layout.spawn)); // a stable sort: among equals the first of the grid
+  for (const post of options) {
+    const d = far(post, layout.spawn);
+    const stand = { x: post.x + ((layout.spawn.x - post.x) / d) * SIGNPOST_REACH, z: post.z + ((layout.spawn.z - post.z) / d) * SIGNPOST_REACH };
+    const blocked: AreaLayout = { ...layout, props: [...layout.props, { x: post.x, z: post.z, halfX: POST_HALF, halfZ: POST_HALF, height: 1, kind: 'model' }] };
+    if (!isFree(stand, blocked) || gateAt(stand, blocked) || taken.some((t) => far(stand, t) < STAND_APART)) continue;
+    const reached = reachable(blocked, onGrid(layout.spawn, layout));
+    const walkedTo = (p: Vec2): boolean => reached(onGrid(p, layout));
+    if (walkedTo(stand) && arrivals.every(walkedTo) && taken.every(walkedTo) && layout.gates.every((g) => doorReached(blocked, g, reached))) return { post, stand };
+  }
+  return null;
+}
+
+/**
+ * A room as a dressing: the room's layout to walk in (`room.model` is the one model of the area), and a mood whose
+ * light is the room's ambient light and whose picture is the sky behind an open room (null under a roof); a room has
+ * no fog, so the fog distances are 0. No placements, with one exception: in the area travel arrives in (`spec.travel`)
+ * the signpost stands as the one placement, solid, with `slots.travel` in front of it. Null when the data has a
+ * problem for this area (`roomProblems`, which here also asks for a boss slot exactly where the area has a boss) or
+ * the signpost finds no place: the area is then the generated yard.
  */
 export function dressRoom(room: Room, spec: DressSpec): Dressing | null {
-  const layout = roomLayout(room, spec.exits);
-  return layout ? { mood: { ...MOOD }, placements: [], layout, room } : null;
+  if (roomProblems(room, spec.exits, { boss: spec.boss }).length > 0) return null;
+  const type: LocationType = spec.type === 'town' || spec.type === 'dungeon' ? spec.type : 'wilderness';
+  const layout = roomLayout(room, spec.exits, type);
+  if (!layout || !layout.slots) return null;
+  const ambient = roomAmbient(room);
+  const mood: Mood = { sky: ROOM_BACKGROUND, fog: ROOM_BACKGROUND, fogNear: 0, fogFar: 0, light: ambient.colour, intensity: ambient.strength, ground: '#5a4632', picture: roomSky(room) };
+  if (spec.travel !== true) return { mood, placements: [], layout, room };
+  const place = signpost(layout);
+  if (!place) return null;
+  const scale: [number, number, number] = [VILLAGE_PROP_SCALE, VILLAGE_PROP_SCALE, VILLAGE_PROP_SCALE];
+  const solid = { x: place.post.x, z: place.post.z, halfX: POST_HALF, halfZ: POST_HALF, height: footprint(ROOM_SIGNPOST, scale, 0).height };
+  const post: Placement = { model: ROOM_SIGNPOST, role: 'landmark', landmark: 'travel', gate: null, x: place.post.x, y: 0, z: place.post.z, rotation: 0, scale, tint: null, solid };
+  return {
+    mood, placements: [post], room,
+    layout: { ...layout, props: [...layout.props, { ...solid, kind: 'model' }], slots: { ...layout.slots, travel: place.stand } },
+  };
 }
 
 /**

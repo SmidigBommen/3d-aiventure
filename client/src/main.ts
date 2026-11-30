@@ -30,7 +30,7 @@ import { buildTitleScene } from './titleScene';
 import {
   fade, hideHud, hideNotice, hideTitle, showHud, showLoading, showMenu, showMuted, showNotice, showPrompt, showRoadHud, showTitle, showVignette, unhideTitle, veil,
 } from './ui';
-import { buildAreaScene, buildRoomScene, type AreaScene, type World } from './world/areaScene';
+import { buildAreaScene, buildRoomScene, type AreaScene, type RoomView, type World } from './world/areaScene';
 import { airFor } from './world/atmosphere';
 import {
   ARRIVAL_SECONDS, LOADING_CARD_SECONDS, arrivalTitle, endingSteps, loadingCard, travelChoiceForKey, travelChoices,
@@ -50,7 +50,7 @@ import { choiceForKey, type EventResult, type EventView } from './world/event';
 import { bindBossIntro, bindEventPanel, renderEvent, renderEventResult, showBossIntro, showEventPanel } from './world/eventPanel';
 import { EYE_HEIGHT, buildLayout, hash, spawnPoint, type AreaLayout, type Gate } from './world/layout';
 import { loadFigures, loadModel, loadModels, loadPicture, modelErrors, textureKeys, type Figure, type Model } from './world/modelLoader';
-import { dressRoom, roomOf, type RoomLight } from './world/room';
+import { dressRoom, roomOf } from './world/room';
 import { surroundFor, type Surround } from './world/surround';
 import { panelForKey, type InventoryView, type PanelKind, type SheetView } from './world/sheet';
 import { bindSheetPanels, renderInventory, renderSheet, showSheetPanel, type PanelMessage } from './world/sheetPanel';
@@ -141,7 +141,7 @@ declare global {
       readonly surround: Surround | null; // what lies around the area on screen: ground, hills, back rows; null under a ceiling
       readonly backRows: number; // how many models of the back rows the scene draws
       readonly dressing: Dressing | null;
-      readonly room: { model: string; lights: RoomLight[]; ambient: number; fog: boolean } | null; // the room on screen as the scene draws it; null in every other area
+      readonly room: RoomView | null; // the room on screen as the scene draws it (open or roofed, its lights, ambient light and sun); null in every other area
       readonly triangles: number;
       readonly contents: AreaContents | null;
       readonly interaction: Interaction | null;
@@ -577,10 +577,12 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
   if (mine !== entry) return;
   const inRoom = roomDressed !== null && roomModel !== null;
   const dressed = inRoom ? roomDressed : dressArea(buildLayout(spec), spec);
-  const around = surroundFor(dressed.layout, spec);
-  // A model that fails to load comes back as null and is drawn as a box.
-  const [[models, world], figures] = await Promise.all([
+  // A room holds its own surroundings: nothing lies around it, also when it is open to the sky.
+  const around = inRoom ? null : surroundFor(dressed.layout, spec);
+  // A model that fails to load comes back as null and is drawn as a box; a sky that fails (recorded too) leaves the dark background.
+  const [[models, world], roomSky, figures] = await Promise.all([
     loadScenery(dressed, around),
+    inRoom && dressed.mood.picture ? loadPicture(dressed.mood.picture) : null,
     loadFigures(contentModels(dressed.layout, contentsOf(next), landmarkOf(dressed))),
     shownCard ? wait(LOADING_CARD_SECONDS * 1000) : null,
   ]);
@@ -588,7 +590,7 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
   things?.dispose();
   things = null;
   area?.dispose();
-  area = inRoom ? buildRoomScene(dressed, next.exits, roomModel) : buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type), world);
+  area = inRoom ? buildRoomScene(dressed, next.exits, roomModel, models, roomSky) : buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type), world);
   layout = dressed.layout;
   dressing = dressed;
   surround = around;
