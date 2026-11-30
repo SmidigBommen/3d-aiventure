@@ -3,7 +3,8 @@
 The 3D models are CC0, with two exceptions. The Fantastic Village Pack in `client/public/models/village/` is
 under the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
 The 21 creature models in `client/public/models/creatures/` are made for this game by its owner and belong to
-the project; they come from no pack.
+the project; they come from no pack. The two room models in `client/public/models/rooms/` are the project's own
+work too (their section is at the end of this file).
 The CC0 files are binary glTF (.glb) with embedded textures under `client/public/`, so
 `models/props/chest.glb` below is served at `/models/props/chest.glb`: 83 files, 8.2 MB.
 The creature models are binary glTF without textures: 21 files, 11.4 MB.
@@ -452,3 +453,29 @@ for the hills' vertex colours and the tint of the Plains.
   village tree of the Fantastic Village Pack behind a town (`VILLAGE_BUILDING_SCALE`, `VILLAGE_PROP_SCALE`), `tree_a`,
   `tree_b`, `trees_group_a`, `trees_group_b`, `tree_dead_large`, `tree_dead_medium`, `rock_b`, `rock_c`, `rock_d` of
   `env/wilderness` elsewhere. No new model files.
+
+## Rooms (`client/public/models/rooms/`)
+
+A room is a whole area as one mesh: floor, four walls, ceiling with beams, windows, closed doors and all furniture.
+The rooms are the project's own work, built with Blender by the scripts in `tools/world_pictures/` (`tavern.py`,
+`inn_room.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the repository's.
+Vertex colours, no textures; flames and windows are emissive materials. The origin is the middle of the floor, the
+floor is at y = 0, the scale is 1.
+
+| File | Area | Inner size (x, y, z) | Triangles | Data file |
+|---|---|---|---|---|
+| `models/rooms/tavern.glb` | `Rivermeet Town/tavern`, The Flowing Tankard: bar, fireplace, four tables, candle wheel, barrels | 12 x 3.4 x 9 m | 5,484 | `models/rooms/tavern.json`: 2 doors, 12 solids, 3 lights |
+| `models/rooms/inn_rooms.glb` | `Rivermeet Town/inn_rooms`, the Inn Rooms: three beds with chests and stands, hearth, wardrobe, washstand | 9 x 2.9 x 7 m | 2,492 | `models/rooms/inn_rooms.json`: 1 door, 12 solids, 2 lights |
+
+The data file is in the game's axes (x, y up, z; metres): `size`, `doors` (`to`, `x`, `z`, `width`, `height`,
+`inward`), `solids` (boxes on the floor), `lights` (point lights, `flicker` for flames), `rest` and `spawn`.
+
+### How the game uses them
+
+- `client/src/world/room.ts` (`ROOMS`) says which area is which room and turns the data file into the layout to walk
+  in; `buildRoomScene` in `areaScene.ts` draws the model, the lights and a sign above each door.
+- A room whose model does not load is the generated yard of before, and the model's key is in `modelErrors()`.
+- The fireplace of the tavern and the hearth of the inn room reach 0.1 m and 0.05 m into their walls; `room.ts` allows
+  a solid `WALL_DEPTH` (0.2 m, the thickness of the walls) past the edge of the floor.
+- The rest spot of the inn room (0, -0.3) lies 0.25 m from the chest at the foot of the middle bed, nearer than the
+  player's radius: one rests from beside it (the prompt shows within 3 m).

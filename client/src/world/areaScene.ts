@@ -3,6 +3,7 @@ import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from '
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
+import { ROOM_AMBIENT, ROOM_BACKGROUND, ROOM_SIGN, roomLights, type RoomLight } from './room';
 import { HILLS_REACH, ROAD_HALF, type BackPlacement, type GroundPicture, type Surround } from './surround';
 
 // Draws an area from its dressing: every placement where the dressing put it, the light, fog and
@@ -46,6 +47,8 @@ export interface AreaScene {
   sky: () => string | null;
   /** How many models of the back rows the scene draws. */
   backRows: () => number;
+  /** For a room: its model and the point lights the scene holds, as they were made. Null for every other area. */
+  room: () => { model: string; lights: RoomLight[]; ambient: number; fog: boolean } | null;
   /** Called every frame with the player's position. */
   update: (x: number, z: number, time: number) => void;
   dispose: () => void;
@@ -448,6 +451,7 @@ export function buildAreaScene(
       return background?.isTexture ? (background.userData.url as string) : null;
     },
     backRows: () => backRows,
+    room: () => null,
     update(x, z, time) {
       if (torch) torch.position.set(x, 2, z);
       flames.forEach((flame, i) => {
@@ -474,6 +478,68 @@ export function buildAreaScene(
     },
     dispose() {
       for (const thing of new Set(owned)) thing.dispose();
+    },
+  };
+}
+
+const FLAME_DECAY = 1.8; // as the flames of the yards
+
+/**
+ * Draws a room (room.ts): its one model where the file has it (the origin is the middle of the floor), the weak
+ * ambient light, the point lights of the data file and the destination's sign above each door. No sky, no sun,
+ * no fog, nothing outside; the background is near black. `model` is the room's model, loaded.
+ */
+export function buildRoomScene(dressing: Dressing, exits: { id: string; name: string }[], model: Model): AreaScene {
+  const room = dressing.room;
+  if (!room) throw new Error('buildRoomScene: the dressing is no room');
+  const scene = new THREE.Scene();
+  const owned: { dispose: () => void }[] = []; // made here; the model's geometry and materials are the loader's and stay
+  scene.background = new THREE.Color(ROOM_BACKGROUND);
+  const ambient = new THREE.AmbientLight(ROOM_AMBIENT.colour, ROOM_AMBIENT.strength);
+  scene.add(ambient);
+
+  for (const part of model.parts) {
+    const mesh = new THREE.Mesh(part.geometry, part.material);
+    mesh.matrixAutoUpdate = false;
+    mesh.matrix.copy(part.matrix);
+    scene.add(mesh);
+  }
+
+  const lights = roomLights(room).map((spec, i) => {
+    const light = new THREE.PointLight(spec.colour, spec.strength, spec.reach, FLAME_DECAY);
+    light.position.set(spec.x, spec.y, spec.z);
+    light.userData = { spec, seed: i };
+    scene.add(light);
+    return light;
+  });
+
+  // The sign of each door: on the wall above it, facing into the room, lit by nothing.
+  const names = new Map(exits.map((e) => [e.id, e.name]));
+  for (const gate of dressing.layout.gates) {
+    const door = room.data.doors.find((d) => d.to === gate.exitId);
+    if (!door) continue;
+    const texture = signTexture(names.get(gate.exitId) ?? gate.exitId);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_SIGN.width, ROOM_SIGN.height), new THREE.MeshBasicMaterial({ map: texture }));
+    const n = INWARD[gate.side];
+    sign.position.set(gate.x + n.x * 0.03, Math.min(door.height + ROOM_SIGN.gap, room.data.size.y - ROOM_SIGN.height) + ROOM_SIGN.height / 2, gate.z + n.z * 0.03);
+    sign.rotation.y = facing(gate.side);
+    owned.push(texture, sign.geometry, sign.material as THREE.Material);
+    scene.add(sign);
+  }
+
+  return {
+    scene,
+    sky: () => null,
+    backRows: () => 0,
+    room: () => ({ model: room.model, lights: lights.map((light) => ({ ...(light.userData.spec as RoomLight) })), ambient: ambient.intensity, fog: scene.fog !== null }),
+    update(_x, _z, time) {
+      for (const light of lights) {
+        const spec = light.userData.spec as RoomLight;
+        if (spec.flicker) light.intensity = spec.strength * flicker(time, light.userData.seed as number);
+      }
+    },
+    dispose() {
+      for (const thing of owned) thing.dispose();
     },
   };
 }
