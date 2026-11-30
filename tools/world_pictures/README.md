@@ -24,3 +24,21 @@ blender -b --factory-startup --python tools/world_pictures/inn_room.py -- $PWD/c
 ```
 
 `aivroom.py` builds the shell (floor, walls, beams, windows, doors) and writes the data file.
+
+## The Abandoned Watchtower
+
+`client/public/models/rooms/watchtower_<area>.glb` and `.json`, one per area of the location, built by `watchtower.py`:
+
+```bash
+for a in approach courtyard stable ground_floor basement upper_floor tower_top; do
+  blender -b --factory-startup --python tools/world_pictures/watchtower.py -- $PWD/client/public/models/rooms/watchtower_$a.glb $a
+done
+python3 tools/world_pictures/check_room.py client/public/models/rooms/*.json
+```
+
+Their data files have more than the inn's: `open` and `wallHeights` (a room without a roof), `sky` and `sun` (the sky
+picture behind an open room and the one far light that falls into it), `ambient`, `slots` (where the monster, the boss,
+the event, the search spot and the landmark go) and a `kind` per door (`door`, `gate`, `stairs_up`, `stairs_down`, `ladder`).
+`sky.py watchtower` and `sky.py watchtower_peak` render the night sky from the ground and from 28 m up, into
+`client/public/world/room_sky/` (the pictures in `world/sky/` belong to the moods of the outdoor locations).
+`check_room.py` checks a data file: doors on walls, slots and arrival points clear of solids, everything reachable.

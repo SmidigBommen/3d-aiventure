@@ -1,0 +1,250 @@
+{
+ "name": "watchtower_ground_floor",
+ "size": {
+  "x": 16.0,
+  "y": 4.0,
+  "z": 12.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 4.0,
+  "south": 4.0,
+  "east": 4.0,
+  "west": 4.0
+ },
+ "doors": [
+  {
+   "to": "courtyard",
+   "kind": "door",
+   "wall": "south",
+   "x": 0.0,
+   "z": 6.0,
+   "width": 1.6,
+   "height": 2.6,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  },
+  {
+   "to": "upper_floor",
+   "kind": "stairs_up",
+   "wall": "north",
+   "x": 6.0,
+   "z": -6.0,
+   "width": 1.5,
+   "height": 2.5,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "to": "basement",
+   "kind": "stairs_down",
+   "wall": "east",
+   "x": 8.0,
+   "z": -3.0,
+   "width": 1.5,
+   "height": 2.3,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "bunk",
+   "x": -6.7,
+   "z": 4.2,
+   "halfX": 1.05,
+   "halfZ": 0.5,
+   "height": 1.9
+  },
+  {
+   "what": "footlocker",
+   "x": -5.25,
+   "z": 4.2,
+   "halfX": 0.28,
+   "halfZ": 0.42,
+   "height": 0.4
+  },
+  {
+   "what": "bunk",
+   "x": -6.7,
+   "z": 1.9,
+   "halfX": 1.05,
+   "halfZ": 0.5,
+   "height": 1.9
+  },
+  {
+   "what": "footlocker",
+   "x": -5.25,
+   "z": 1.9,
+   "halfX": 0.28,
+   "halfZ": 0.42,
+   "height": 0.4
+  },
+  {
+   "what": "bunk",
+   "x": -6.7,
+   "z": -0.4,
+   "halfX": 1.05,
+   "halfZ": 0.5,
+   "height": 1.9
+  },
+  {
+   "what": "bunk",
+   "x": -6.7,
+   "z": -2.7,
+   "halfX": 1.05,
+   "halfZ": 0.5,
+   "height": 1.9
+  },
+  {
+   "what": "footlocker",
+   "x": -5.25,
+   "z": -2.7,
+   "halfX": 0.28,
+   "halfZ": 0.42,
+   "height": 0.4
+  },
+  {
+   "what": "table",
+   "x": 0.8,
+   "z": 0.6,
+   "halfX": 1.7,
+   "halfZ": 0.55,
+   "height": 0.85
+  },
+  {
+   "what": "hearth",
+   "x": -2.0,
+   "z": -5.45,
+   "halfX": 1.6,
+   "halfZ": 0.65,
+   "height": 4.0
+  },
+  {
+   "what": "weapon rack",
+   "x": -5.0,
+   "z": 5.55,
+   "halfX": 0.85,
+   "halfZ": 0.3,
+   "height": 1.7
+  },
+  {
+   "what": "weapon rack",
+   "x": 5.2,
+   "z": 5.55,
+   "halfX": 0.85,
+   "halfZ": 0.3,
+   "height": 1.7
+  },
+  {
+   "what": "fallen beam",
+   "x": 4.8,
+   "z": 2.4,
+   "halfX": 1.2,
+   "halfZ": 1.3,
+   "height": 2.4
+  },
+  {
+   "what": "rubble",
+   "x": 3.0,
+   "z": 4.9,
+   "halfX": 0.64,
+   "halfZ": 0.64,
+   "height": 0.6
+  },
+  {
+   "what": "crate",
+   "x": 7.2,
+   "z": 5.2,
+   "halfX": 0.54,
+   "halfZ": 0.54,
+   "height": 0.9
+  },
+  {
+   "what": "crate",
+   "x": 6.25,
+   "z": 5.3,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "barrel",
+   "x": 7.3,
+   "z": 4.0,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": 7.3,
+   "z": 3.1,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  }
+ ],
+ "lights": [
+  {
+   "what": "hearth embers",
+   "x": -2.0,
+   "y": 0.8,
+   "z": -4.25,
+   "colour": "#ff7a30",
+   "strength": 34,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "torch",
+   "x": 7.3,
+   "y": 2.6,
+   "z": 1.5,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "torch",
+   "x": -7.3,
+   "y": 2.6,
+   "z": 0.75,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0,
+  "z": 4.0
+ },
+ "slots": {
+  "monster": {
+   "x": 3.2,
+   "z": -1.2
+  },
+  "event": {
+   "x": -3.4,
+   "z": 3.2
+  },
+  "search": {
+   "x": 6.4,
+   "z": -0.4
+  }
+ },
+ "ambient": {
+  "colour": "#ffd2a0",
+  "strength": 0.42
+ },
+ "triangles": 9306
+}

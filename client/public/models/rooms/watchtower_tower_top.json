@@ -1,0 +1,150 @@
+{
+ "name": "watchtower_tower_top",
+ "size": {
+  "x": 14.0,
+  "y": 1.15,
+  "z": 14.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 1.15,
+  "south": 1.15,
+  "east": 1.15,
+  "west": 1.15
+ },
+ "doors": [
+  {
+   "to": "upper_floor",
+   "kind": "door",
+   "wall": "south",
+   "x": -4.6,
+   "z": 7.0,
+   "width": 1.1,
+   "height": 2.1,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "beacon",
+   "x": 0.0,
+   "z": -1.6,
+   "halfX": 2.0,
+   "halfZ": 2.0,
+   "height": 2.0
+  },
+  {
+   "what": "ballista",
+   "x": -5.5,
+   "z": 1.0,
+   "halfX": 1.3,
+   "halfZ": 1.2,
+   "height": 1.2
+  },
+  {
+   "what": "flagpole",
+   "x": 6.1,
+   "z": -6.1,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 6.5
+  },
+  {
+   "what": "crate",
+   "x": -6.1,
+   "z": -6.1,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "crate",
+   "x": -5.2,
+   "z": -6.2,
+   "halfX": 0.36,
+   "halfZ": 0.36,
+   "height": 0.6
+  },
+  {
+   "what": "barrel",
+   "x": -6.2,
+   "z": -5.0,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": 6.2,
+   "z": 3.5,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "firewood",
+   "x": 6.1,
+   "z": -1.5,
+   "halfX": 0.8,
+   "halfZ": 0.4,
+   "height": 0.5
+  }
+ ],
+ "lights": [
+  {
+   "what": "the dead beacon",
+   "x": 0.0,
+   "y": 2.3,
+   "z": -1.6,
+   "colour": "#9a5cff",
+   "strength": 36,
+   "reach": 16,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -4.6,
+  "z": 5.0
+ },
+ "slots": {
+  "boss": {
+   "x": 0.0,
+   "z": 2.2
+  },
+  "monster": {
+   "x": -3.2,
+   "z": 3.0
+  },
+  "landmark": {
+   "x": 0.0,
+   "z": -5.7
+  },
+  "event": {
+   "x": 4.2,
+   "z": 2.2
+  },
+  "search": {
+   "x": -4.6,
+   "z": -3.6
+  }
+ },
+ "sky": "watchtower_peak",
+ "sun": {
+  "colour": "#9fb4ff",
+  "strength": 1.0,
+  "from": {
+   "x": -12,
+   "y": 16,
+   "z": 7
+  }
+ },
+ "ambient": {
+  "colour": "#8f9cc8",
+  "strength": 0.65
+ },
+ "triangles": 6276
+}

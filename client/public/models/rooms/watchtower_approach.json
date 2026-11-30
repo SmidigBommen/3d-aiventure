@@ -1,0 +1,170 @@
+{
+ "name": "watchtower_approach",
+ "size": {
+  "x": 16.0,
+  "y": 6.5,
+  "z": 24.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 6.5,
+  "south": 1.6,
+  "east": 2.2,
+  "west": 2.4
+ },
+ "doors": [
+  {
+   "to": "courtyard",
+   "kind": "gate",
+   "wall": "north",
+   "x": 0.0,
+   "z": -12.0,
+   "width": 2.6,
+   "height": 3.0,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "rubble",
+   "x": 6.8,
+   "z": -3.5,
+   "halfX": 1.04,
+   "halfZ": 1.04,
+   "height": 0.6
+  },
+  {
+   "what": "rubble",
+   "x": -6.9,
+   "z": 5.5,
+   "halfX": 0.88,
+   "halfZ": 0.88,
+   "height": 0.6
+  },
+  {
+   "what": "broken cart",
+   "x": 4.4,
+   "z": 3.5,
+   "halfX": 1.1,
+   "halfZ": 1.5,
+   "height": 1.2
+  },
+  {
+   "what": "camp fire",
+   "x": -4.3,
+   "z": -4.5,
+   "halfX": 0.7,
+   "halfZ": 0.7,
+   "height": 0.3
+  },
+  {
+   "what": "crate",
+   "x": -5.9,
+   "z": -5.4,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "barrel",
+   "x": -5.5,
+   "z": -3.2,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "signpost",
+   "x": -2.4,
+   "z": 8,
+   "halfX": 0.2,
+   "halfZ": 0.2,
+   "height": 2.0
+  },
+  {
+   "what": "dead tree",
+   "x": 5.6,
+   "z": -5.5,
+   "halfX": 0.35,
+   "halfZ": 0.35,
+   "height": 5.5
+  },
+  {
+   "what": "dead tree",
+   "x": -5.8,
+   "z": 9.5,
+   "halfX": 0.35,
+   "halfZ": 0.35,
+   "height": 4.5
+  }
+ ],
+ "lights": [
+  {
+   "what": "torch",
+   "x": 1.9,
+   "y": 2.9,
+   "z": -11.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "torch",
+   "x": -1.9,
+   "y": 2.9,
+   "z": -11.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "dying camp fire",
+   "x": -4.3,
+   "y": 0.6,
+   "z": -4.5,
+   "colour": "#ff7a30",
+   "strength": 10,
+   "reach": 7,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0,
+  "z": 9.5
+ },
+ "slots": {
+  "monster": {
+   "x": 0.4,
+   "z": -3.0
+  },
+  "event": {
+   "x": -4.6,
+   "z": 1.5
+  },
+  "search": {
+   "x": 5.2,
+   "z": 6.8
+  }
+ },
+ "sky": "watchtower",
+ "sun": {
+  "colour": "#9fb4ff",
+  "strength": 0.9,
+  "from": {
+   "x": -12,
+   "y": 16,
+   "z": 7
+  }
+ },
+ "ambient": {
+  "colour": "#8f9cc8",
+  "strength": 0.6
+ },
+ "triangles": 21592
+}

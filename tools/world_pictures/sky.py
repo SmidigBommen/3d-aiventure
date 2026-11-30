@@ -1,6 +1,6 @@
 """Panoramic sky for an outdoor area: sun and atmosphere, clouds, a ring of mountains, wooded hills and,
 for towns, a far village. Rendered once by Cycles as an equirectangular picture the game shows as its background.
-Run: blender -b --factory-startup --python tools/world_pictures/sky.py -- OUT.jpg [rivermeet|woods|emberforge|plains|day] [--width 4096]
+Run: blender -b --factory-startup --python tools/world_pictures/sky.py -- OUT.jpg [rivermeet|woods|emberforge|plains|watchtower|watchtower_peak|day] [--width 4096]
 The viewer stands at the origin with eyes at 1.7 m; the horizon is the middle row of the picture."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -11,7 +11,7 @@ out, variant = args[0], (args[1] if len(args) > 1 and not args[1].startswith("--
 width = int(args[args.index("--width") + 1]) if "--width" in args else 4096
 BASE = dict(sun_el=30, sun_rot=140, strength=0.06, dust=1.0, tint="#ffffff", haze="#9fb6cf", ground="#4f6a3c", cloud="#ffffff", mountain="#7b8fab",
             hill="#5d8a4a", tree="#35603c", snow="#ffffff", village=False, lava=False, mountains=32, peak=(450, 1000), snowline=0.72,
-            hills=18, hill_h=(60, 130), hill_r=(380, 820), trees=42, clouds=24, cloud_alt=(500, 1500), cloud_size=1.0)
+            hills=18, hill_h=(60, 130), hill_r=(380, 820), eye=1.7, stars=0, forest=0, trees=42, clouds=24, cloud_alt=(500, 1500), cloud_size=1.0)
 LOOKS = {
     # Rivermeet Town: the sun just down behind the mountains, a far hamlet with lit windows
     "rivermeet": dict(sun_el=4, sun_rot=25, strength=0.8, dust=3.0, haze="#b98a86", ground="#3f3a30", cloud="#ffe9dc", mountain="#46507e", hill="#4a5a44",
@@ -28,6 +28,14 @@ LOOKS = {
     "plains": dict(sun_el=18, sun_rot=60, strength=0.07, dust=2.0, tint="#fff4dc", haze="#c9c6a8", ground="#8f8a4f", cloud="#fff6e6", mountain="#8a8fa0",
                    hill="#9a9552", tree="#6a7040", snow="#f2efe6", mountains=20, peak=(160, 380), hills=26, hill_h=(25, 60), trees=3,
                    clouds=30, cloud_alt=(900, 2400), cloud_size=1.7),
+    # Abandoned Watchtower: a moonlit night over the forest the corruption comes from
+    "watchtower": dict(sun_el=32, sun_rot=215, strength=0.02, dust=1.5, tint="#aebcff", haze="#2f3850", ground="#232b26", cloud="#7f8ab0", mountain="#3a4466",
+                       hill="#2a3a30", tree="#1c2c24", snow="#aab4d8", snowline=0.8, mountains=26, peak=(380, 800), hills=26, hill_h=(70, 150), trees=70,
+                       clouds=26, cloud_alt=(600, 1600), cloud_size=1.4, stars=700, forest=900),
+    # the same night from the top of the tower, 28 m up: the forest lies below
+    "watchtower_peak": dict(sun_el=32, sun_rot=215, strength=0.02, dust=1.5, tint="#aebcff", haze="#2f3850", ground="#232b26", cloud="#7f8ab0", mountain="#3a4466",
+                            hill="#2a3a30", tree="#1c2c24", snow="#aab4d8", snowline=0.8, mountains=26, peak=(380, 800), hills=26, hill_h=(70, 150), trees=70,
+                            clouds=26, cloud_alt=(600, 1600), cloud_size=1.4, stars=700, forest=2600, eye=28.0),
     "day": dict(sun_el=40),
 }
 LOOK = {**BASE, **LOOKS[variant]}
@@ -89,6 +97,14 @@ if LOOK["village"]:        # a far village with lit windows and a tower
         for k in range(2 if not tall else 1):
             parts.append(box(f"vw{i}_{k}", (1.3, 1.3, 1.6), "#000000", loc=(x + fx * w * 0.42 + (k - 0.5) * 3 * fy, y + fy * w * 0.42 - (k - 0.5) * 3 * fx, h * 0.55),
                              rot=(0, 0, yaw), material=win))
+for i in range(LOOK["forest"]):   # a forest on the flat land around the viewer
+    a = rnd.uniform(0, math.tau); r = 26 + rnd.random() ** 1.6 * 520; th = rnd.uniform(9, 17)
+    parts.append(prism(f"wood{i}", th * 0.3, 0.3, th * 0.8, far(LOOK["tree"], min(0.5, r / 900)), n=5, tip=th * 0.2, loc=(r * math.cos(a), r * math.sin(a), 0), vary=0.14, seed=i))
+if LOOK["stars"]:
+    star = glow_material("star", "#dfe6ff", 2.0)
+    for i in range(LOOK["stars"]):
+        a = rnd.uniform(0, math.tau); el = math.asin(rnd.uniform(0.04, 1.0)); s_ = rnd.choice((9, 9, 12, 16))
+        parts.append(box(f"star{i}", (s_, s_, s_), "#000000", loc=(8000 * math.cos(el) * math.cos(a), 8000 * math.cos(el) * math.sin(a), 8000 * math.sin(el)), material=star))
 join(parts, "panorama")
 cloud_ob, _ = join(clouds, "clouds")
 for p in cloud_ob.data.polygons:
@@ -103,7 +119,7 @@ mix = nt.nodes.new("ShaderNodeMixRGB"); mix.blend_type = 'MULTIPLY'; mix.inputs[
 nt.links.new(sky.outputs[0], mix.inputs[1]); nt.links.new(mix.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = LOOK["strength"]
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); sc.collection.objects.link(cam); sc.camera = cam
-cam.location = (0, 0, 1.7); cam.rotation_euler = (math.radians(90), 0, 0)
+cam.location = (0, 0, LOOK["eye"]); cam.rotation_euler = (math.radians(90), 0, 0)
 cam.data.type = 'PANO'
 try:
     cam.data.panorama_type = 'EQUIRECTANGULAR'

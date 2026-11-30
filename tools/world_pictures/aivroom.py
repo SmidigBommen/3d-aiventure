@@ -1,6 +1,6 @@
 """A room as one mesh plus a data file the game can read: plank floor, timber and plaster walls, ceiling beams,
 windows and doors, and a record of what is solid, where the lights are and where the doors lead.
-Used by tavern.py and inn_room.py:
+Used by tavern.py, inn_room.py and watchtower.py:
 
     room = Room("tavern", 12, 9, 3.4); room.window("east", 1.6); room.door("south", 2.5, to="town_square")
     room.add(box(...)); room.solid(x, y, half_x, half_y); room.light(x, y, z, "#ff8a3c", 70); room.save("out/town/tavern.glb")
@@ -11,33 +11,70 @@ import json, math, os, random
 from aivlib import *
 
 BEAM, WOOD, WOOD2, PLASTER, STONE, DARK = "#4a3426", "#8a6a48", "#735639", "#d8c8a0", "#8d8a86", "#2a2019"
+STONES = ["#8d8a86", "#7d7a76", "#99948c", "#86807a", "#74706b"]
+IRON = "#5a5a62"
 YAW = {"north": 0, "south": 180, "east": -90, "west": 90}
 
 
 class Room:
-    def __init__(self, name, W, D, H, seed=5, plaster=PLASTER, beams=True):
-        self.name, self.W, self.D, self.H = name, W, D, H
+    def __init__(self, name, W, D, H, seed=5, plaster=PLASTER, beams=True, style="timber", roof=True, heights=None, floor=None,
+                 stone=STONES, missing=0.0, earth="#5a4a38"):
+        """style "timber" (planks, plaster, posts) or "stone" (flagstones or earth, block walls). roof=False leaves the room
+        open to the sky; heights gives a wall its own height, e.g. {"north": 12}."""
+        self.name, self.W, self.D, self.H, self.style = name, W, D, H, style
         self.rnd = random.Random(seed); self.P = []
-        self.meta = dict(name=name, size=dict(x=W, y=H, z=D), doors=[], solids=[], lights=[], rest=None, spawn=None)
+        self.heights = {w: (heights or {}).get(w, H) for w in YAW}
+        self.meta = dict(name=name, size=dict(x=W, y=H, z=D), open=not roof, wallHeights=self.heights, doors=[], solids=[], lights=[], rest=None, spawn=None, slots={})
         self.at = {"north": (0, D / 2), "south": (0, -D / 2), "east": (W / 2, 0), "west": (-W / 2, 0)}
         self.length = {"north": W, "south": W, "east": D, "west": D}
-        for i in range(int(W / 0.3)):
-            self.add(box("plank", (0.285, D, 0.06), self.rnd.choice([WOOD, WOOD2, "#94734f", "#7d5f40"]), loc=(-W / 2 + 0.15 + i * 0.3, 0, -0.03), vary=0.04, seed=i))
-        self.add(box("ceiling", (W, D, 0.1), "#5e452e", loc=(0, 0, H + 0.05), vary=0.03))
-        if beams:
-            n = int(D / 1.5)
-            for i in range(n):
-                self.add(box("ceiling_beam", (W, 0.28, 0.32), BEAM, loc=(0, -D / 2 + D / n * (i + 0.5), H - 0.16), vary=0.08, seed=i))
-            for sx in (-1, 0, 1):
-                self.add(box("long_beam", (0.3, D, 0.3), BEAM, loc=(sx * W * 0.29, 0, H - 0.42), vary=0.08))
+        rnd = self.rnd
+        if style == "timber":
+            for i in range(int(W / 0.3)):
+                self.add(box("plank", (0.285, D, 0.06), rnd.choice([WOOD, WOOD2, "#94734f", "#7d5f40"]), loc=(-W / 2 + 0.15 + i * 0.3, 0, -0.03), vary=0.04, seed=i))
+        else:
+            self.add(box("earth", (W + 1, D + 1, 0.06), earth, loc=(0, 0, -0.08 if floor != "earth" else -0.03), vary=0.08))
+            if floor != "earth":
+                self.flags(-W / 2, W / 2, -D / 2, D / 2, stone, missing)
+        if roof:
+            self.add(box("ceiling", (W, D, 0.1), "#5e452e" if style == "timber" else "#4a4038", loc=(0, 0, H + 0.05), vary=0.03))
+            if beams:
+                n = int(D / 1.5)
+                for i in range(n):
+                    self.add(box("ceiling_beam", (W, 0.28, 0.32), BEAM, loc=(0, -D / 2 + D / n * (i + 0.5), H - 0.16), vary=0.08, seed=i))
+                for sx in (-1, 0, 1):
+                    self.add(box("long_beam", (0.3, D, 0.3), BEAM, loc=(sx * W * 0.29, 0, H - 0.42), vary=0.08))
         for wall in YAW:
-            L = self.length[wall]
-            self.on(wall, (L, 0.2, H), 0, H / 2, 0.1, plaster, vary=0.03)
-            self.on(wall, (L, 0.08, 1.0), 0, 0.5, -0.03, WOOD2, vary=0.06)
-            self.on(wall, (L, 0.12, 0.1), 0, 1.03, -0.05, BEAM)
-            n = max(1, round(L / 2))
-            for k in range(n + 1):
-                self.on(wall, (0.22, 0.14, H), -L / 2 + k * L / n, H / 2, -0.06, BEAM, vary=0.08, seed=k)
+            L, h = self.length[wall], self.heights[wall]
+            if style == "timber":
+                self.on(wall, (L, 0.2, H), 0, H / 2, 0.1, plaster, vary=0.03)
+                self.on(wall, (L, 0.08, 1.0), 0, 0.5, -0.03, WOOD2, vary=0.06)
+                self.on(wall, (L, 0.12, 0.1), 0, 1.03, -0.05, BEAM)
+                n = max(1, round(L / 2))
+                for k in range(n + 1):
+                    self.on(wall, (0.22, 0.14, H), -L / 2 + k * L / n, H / 2, -0.06, BEAM, vary=0.08, seed=k)
+            else:
+                self.on(wall, (L + 1.0, 0.5, h), 0, h / 2, 0.25, stone[1], vary=0.05)
+                self.on(wall, (L, 0.14, 0.35), 0, 0.175, -0.07, stone[4], vary=0.06)
+                for k in range(int(L * h * 0.75)):        # blocks that stand proud of the wall, in courses
+                    bw, bh = rnd.uniform(0.45, 0.95), rnd.choice((0.3, 0.38))
+                    z = 0.36 + int(rnd.uniform(0, max(1, (h - 0.4 - bh) / 0.4))) * 0.4 + bh / 2
+                    self.on(wall, (bw, 0.1, bh), rnd.uniform(-L / 2 + bw / 2, L / 2 - bw / 2), z, -0.03, rnd.choice(stone), vary=0.06, seed=k)
+
+    def flags(self, x0, x1, y0, y1, stone=None, missing=0.0, size=1.0):
+        """Flagstones over a rectangle of the floor; `missing` is the share left out (bare earth shows)."""
+        stone = stone or STONES; rnd = self.rnd
+        nx, ny = max(1, round((x1 - x0) / size)), max(1, round((y1 - y0) / size)); cw, cd = (x1 - x0) / nx, (y1 - y0) / ny
+        for i in range(nx):
+            for j in range(ny):
+                if rnd.random() < missing:
+                    continue
+                self.add(box("flag", (cw - 0.05, cd - 0.05, 0.07), rnd.choice(stone), loc=(x0 + (i + 0.5) * cw, y0 + (j + 0.5) * cd, -0.035),
+                             rot=(0, 0, rnd.uniform(-1.5, 1.5)), vary=0.05, seed=i * 31 + j))
+
+    def battlements(self, wall, merlon=0.9, gap=0.7, height=0.85, stone=None):
+        stone = stone or STONES; L, h = self.length[wall], self.heights[wall]; a = -L / 2 + merlon / 2
+        while a < L / 2:
+            self.on(wall, (merlon, 0.5, height), a, h + height / 2, 0.25, self.rnd.choice(stone), vary=0.06); a += merlon + gap
 
     def add(self, *obs):
         self.P.extend(obs); return obs[0]
@@ -58,15 +95,54 @@ class Room:
         for e in (-1, 1):
             self.on(wall, (0.1, 0.1, height + 0.2), along + e * (width / 2 + 0.05), z, -0.1, BEAM)
 
-    def door(self, wall, along, to, width=1.2, height=2.2):
-        """A closed door on a wall. The game puts the exit to area `to` on the floor in front of it."""
-        self.on(wall, (width, 0.1, height), along, height / 2, -0.08, "#5a3d2a", vary=0.08)
-        self.on(wall, (width + 0.3, 0.14, 0.16), along, height + 0.08, -0.1, BEAM)
+    def door(self, wall, along, to, width=1.2, height=2.2, kind="door"):
+        """A way out on a wall; the game puts the exit to area `to` on the floor in front of it.
+        kind: "door" (closed, wooden), "gate" (portcullis), "stairs_up", "stairs_down", "ladder"."""
+        frame = BEAM if self.style == "timber" else STONES[4]
+        if kind == "door":
+            self.on(wall, (width, 0.1, height), along, height / 2, -0.08, "#5a3d2a", vary=0.08)
+            self.on(wall, (0.06, 0.08, 0.06), along + width * 0.36, 1.05, -0.15, "#b59a52")
+            for z in (0.5, height - 0.5):
+                self.on(wall, (width * 0.9, 0.03, 0.08), along, z, -0.14, IRON)
+        else:
+            self.on(wall, (width, 0.06, height), along, height / 2, -0.04, "#0b0a0c", vary=0.0)
+        if kind == "gate":
+            n = int(width / 0.3)
+            for k in range(n + 1):
+                self.on(wall, (0.06, 0.06, height), along - width / 2 + k * width / n, height / 2, -0.12, IRON)
+            for z in (0.7, 1.5, 2.3):
+                if z < height:
+                    self.on(wall, (width, 0.05, 0.06), along, z, -0.12, IRON)
+        if kind == "stairs_up":
+            for k in range(3):
+                self.on(wall, (width, 0.3, 0.2 * (3 - k)), along, 0.1 * (3 - k), -0.15 - 0.3 * k, STONES[k % 3], vary=0.06)
+        if kind == "stairs_down":
+            self.on(wall, (width, 0.9, 0.02), along, 0.012, -0.5, "#141214", vary=0.0)
+            for e in (-1, 1):
+                self.on(wall, (0.12, 0.9, 0.5), along + e * (width / 2 + 0.06), 0.25, -0.5, STONES[3], vary=0.06)
+        if kind == "ladder":
+            top = self.heights[wall]
+            for e in (-1, 1):
+                self.on(wall, (0.07, 0.07, top), along + e * 0.28, top / 2, -0.2, WOOD2)
+            for k in range(int(top / 0.35)):
+                self.on(wall, (0.6, 0.05, 0.05), along, 0.3 + k * 0.35, -0.2, WOOD)
+        self.on(wall, (width + 0.3, 0.16, 0.2), along, height + 0.1, -0.1, frame, vary=0.06)
         for e in (-1, 1):
-            self.on(wall, (0.14, 0.14, height), along + e * (width / 2 + 0.07), height / 2, -0.1, BEAM)
-        self.on(wall, (0.06, 0.08, 0.06), along + width * 0.36, 1.05, -0.15, "#b59a52")
+            self.on(wall, (0.16, 0.16, height), along + e * (width / 2 + 0.08), height / 2, -0.1, frame, vary=0.06)
         x, y = self.spot(wall, along, 0.0); ix, iy = self.spot(wall, along, -1.0)
-        self.meta["doors"].append(dict(to=to, wall=wall, x=round(x, 3), z=round(-y, 3), width=width, height=height, inward=dict(x=round(ix - x, 3), z=round(-(iy - y), 3))))
+        self.meta["doors"].append(dict(to=to, kind=kind, wall=wall, x=round(x, 3), z=round(-y, 3), width=width, height=height, inward=dict(x=round(ix - x, 3), z=round(-(iy - y), 3))))
+
+    def slot(self, kind, x, y):
+        """Where the game puts its content: "monster", "boss", "event", "search", "landmark"."""
+        self.meta["slots"][kind] = dict(x=round(x, 3), z=round(-y, 3))
+
+    def sky(self, picture, moon_colour="#9fb4ff", moon_strength=0.9, moon_from=(-12, -7, 16)):
+        """An open room: the sky picture behind it and the one far light that falls into it (direction in Blender axes)."""
+        self.meta["sky"] = picture
+        self.meta["sun"] = dict(colour=moon_colour, strength=moon_strength, **{"from": dict(x=moon_from[0], y=moon_from[2], z=-moon_from[1])})
+
+    def ambient(self, colour, strength):
+        self.meta["ambient"] = dict(colour=colour, strength=strength)
 
     def solid(self, x, y, half_x, half_y, what, height=1.0):
         self.meta["solids"].append(dict(what=what, x=round(x, 3), z=round(-y, 3), halfX=round(half_x, 3), halfZ=round(half_y, 3), height=height))

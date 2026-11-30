@@ -1,0 +1,155 @@
+{
+ "name": "watchtower_upper_floor",
+ "size": {
+  "x": 12.0,
+  "y": 3.8,
+  "z": 12.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 3.8,
+  "south": 3.8,
+  "east": 3.8,
+  "west": 3.8
+ },
+ "doors": [
+  {
+   "to": "ground_floor",
+   "kind": "stairs_down",
+   "wall": "south",
+   "x": -4.0,
+   "z": 6.0,
+   "width": 1.5,
+   "height": 2.3,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  },
+  {
+   "to": "tower_top",
+   "kind": "ladder",
+   "wall": "north",
+   "x": 4.2,
+   "z": -6.0,
+   "width": 1.1,
+   "height": 2.2,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "table",
+   "x": 0.2,
+   "z": -0.0,
+   "halfX": 1.3,
+   "halfZ": 0.8,
+   "height": 0.85
+  },
+  {
+   "what": "brazier",
+   "x": -3.4,
+   "z": -3.2,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 1.1
+  },
+  {
+   "what": "spyglass",
+   "x": 4.9,
+   "z": -1.2,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 1.4
+  },
+  {
+   "what": "shelves",
+   "x": -5.7,
+   "z": -2.4,
+   "halfX": 0.32,
+   "halfZ": 1.4,
+   "height": 2.0
+  },
+  {
+   "what": "desk",
+   "x": 3.4,
+   "z": 4.9,
+   "halfX": 0.85,
+   "halfZ": 0.45,
+   "height": 0.9
+  },
+  {
+   "what": "weapon rack",
+   "x": 5.55,
+   "z": -4.6,
+   "halfX": 0.3,
+   "halfZ": 0.85,
+   "height": 1.7
+  },
+  {
+   "what": "crate",
+   "x": -4.8,
+   "z": -0.4,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "crate",
+   "x": 1.5,
+   "z": -5.2,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  }
+ ],
+ "lights": [
+  {
+   "what": "candle on the map table",
+   "x": 1.2,
+   "y": 1.5,
+   "z": 0.5,
+   "colour": "#ffc27a",
+   "strength": 18,
+   "reach": 9,
+   "flicker": true
+  },
+  {
+   "what": "brazier",
+   "x": -3.4,
+   "y": 1.5,
+   "z": -3.2,
+   "colour": "#ff8a3c",
+   "strength": 46,
+   "reach": 14,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -4.0,
+  "z": 4.0
+ },
+ "slots": {
+  "monster": {
+   "x": 2.6,
+   "z": -2.6
+  },
+  "event": {
+   "x": -2.0,
+   "z": 3.0
+  },
+  "search": {
+   "x": 2.2,
+   "z": 2.8
+  }
+ },
+ "ambient": {
+  "colour": "#c8c8e0",
+  "strength": 0.42
+ },
+ "triangles": 6540
+}
