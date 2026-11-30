@@ -5,8 +5,11 @@ import { BOSS_SCALE, creatureLook, type CreatureLook } from '../world/contents';
 import type { Timeline, TurnEvent } from './timeline';
 import type { BossRewards } from './view';
 
-/** A boss in its rage: larger, glowing red, and pulsing by `pulse` (a share of its size) every `period` seconds. */
-export const ENRAGE_LOOK = { scale: 1.15, emissive: '#ff3b2f', pulse: 0.05, period: 0.6 };
+/**
+ * A boss in its rage: larger, and pulsing by `pulse` (a share of its size) every `period` seconds. It gets no glow
+ * of its own: a glow on a creature is one of the story's powers and comes from its file.
+ */
+export const ENRAGE_LOOK = { scale: 1.15, pulse: 0.05, period: 0.6 };
 export const ENRAGE_BANNER_SECONDS = 2.5;
 
 export type BossLook = CreatureLook & { pulse: number; period: number };
@@ -18,7 +21,7 @@ export function bossLook(bossId: string, enraged: boolean): BossLook {
     tint: look.tint,
     opacity: look.opacity,
     scale: look.scale * BOSS_SCALE * (enraged ? ENRAGE_LOOK.scale : 1),
-    emissive: enraged ? ENRAGE_LOOK.emissive : look.emissive,
+    emissive: look.emissive,
     pulse: enraged ? ENRAGE_LOOK.pulse : 0,
     period: ENRAGE_LOOK.period,
   };

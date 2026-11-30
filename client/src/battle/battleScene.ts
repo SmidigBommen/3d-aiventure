@@ -7,7 +7,7 @@ import type { Figure } from '../world/modelLoader';
 import { fxLook, type FxLook, type FxPattern } from './fx';
 import type { Anim, Cue, Side } from './timeline';
 
-// Draws a fight: the monster on its slot with its clips (or the fallback motions of contents.ts),
+// Draws a fight: the monster on its slot with its clips (or, for a model without them, the fallback motions of contents.ts),
 // the effects on it, what flies between the two, and how the player's eye moves. It runs the cues
 // it is given; which cue comes when is decided in timeline.ts, what a key looks like in fx.ts.
 
@@ -16,7 +16,6 @@ const FX_SECONDS = 0.6;
 const FLIGHT_SECONDS = 0.15;
 const SINK_DEPTH = 1.5; // m
 const FALLEN_EYE = 0.4; // m above the floor
-const RAGE_GLOW = 0.3; // how strongly an enraged boss glows in its rage colour, at the middle of its pulse
 
 export interface EyeOffset { forward: number; side: number; up: number; roll: number }
 
@@ -29,14 +28,16 @@ export interface BattleScene {
   update: (dt: number) => void;
   /** How far what plays now moves the player's eye from the battle stance. */
   eye: () => EyeOffset;
-  /** The look of a boss in its rage (boss.ts), or back to none: larger by `factor`, glowing, pulsing in size. */
+  /** The look of a boss in its rage (boss.ts), or back to none: larger by `factor`, pulsing in size. Its colours stay the file's. */
   setEnraged: (rage: Rage | null) => void;
   /** A point above the monster's head, for what floats there. */
   head: () => THREE.Vector3;
+  /** The clip the monster shows now (null for a model without clips), and whether it was played once and is held on its last frame. */
+  pose: () => { clip: string | null; ended: boolean };
   dispose: () => void;
 }
 
-export interface Rage { factor: number; emissive: string; pulse: number; period: number }
+export interface Rage { factor: number; pulse: number; period: number }
 
 type MoveKind = Motion | 'dodge';
 interface Move { kind: MoveKind; t: number; d: number }
@@ -159,11 +160,14 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
     actions.idle?.play();
     mixer.update(0);
     mixer.addEventListener('finished', (event) => {
-      if (event.action === actions.death) return; // held on the last frame
+      // Death is played once and held on its last frame: the fallen creature is the end of the fight's picture.
+      if (event.action === actions.death) return;
       event.action.stop();
       actions.idle?.reset().play();
+      showing = actions.idle ?? null;
     });
   }
+  let showing: THREE.AnimationAction | null = actions.idle ?? null; // the clip on the model now
   const fallback = (part: ClipSlot): Motion => (creatureMotion('', part) as { motion: Motion }).motion;
 
   let move: Move | null = null; // the monster's motion that is not a clip
@@ -171,7 +175,6 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
   let eyeMove: { anim: Anim; t: number; d: number } | null = null;
   let fallen = false; // the player lies on the ground
   let rage: (Rage & { t: number }) | null = null;
-  const calm = standing.materials.map((material) => ({ emissive: material.emissive?.clone() ?? null, intensity: material.emissiveIntensity }));
 
   const once = (part: 'attack' | 'hurt' | 'death', seconds: number): void => {
     const action = actions[part];
@@ -185,6 +188,7 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
     action.clampWhenFinished = true;
     action.setDuration(Math.min(action.getClip().duration, seconds));
     action.play();
+    showing = action;
   };
 
   // --- effects ------------------------------------------------------------------------------------
@@ -283,25 +287,16 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
         death.time = death.getClip().duration;
         death.paused = true;
         mixer.update(0);
+        showing = death;
       } else {
         sunk = true;
         setSunk(1);
       }
     },
     setEnraged(next) {
-      if (next && rage && next.factor === rage.factor && next.emissive === rage.emissive) return;
+      if (next && rage && next.factor === rage.factor) return;
       rage = next ? { ...next, t: 0 } : null;
       standing.root.scale.setScalar(next ? next.factor : 1);
-      standing.materials.forEach((material, i) => {
-        if (!material.emissive) return;
-        if (next) {
-          material.emissive.set(next.emissive);
-          material.emissiveIntensity = RAGE_GLOW;
-        } else {
-          material.emissive.copy(calm[i].emissive ?? material.emissive);
-          material.emissiveIntensity = calm[i].intensity;
-        }
-      });
     },
     update(dt) {
       mixer?.update(dt);
@@ -309,7 +304,6 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
         rage.t += dt;
         const swell = Math.sin((rage.t / rage.period) * Math.PI * 2);
         standing.root.scale.setScalar(rage.factor * (1 + rage.pulse * swell));
-        for (const material of standing.materials) if (material.emissive) material.emissiveIntensity = RAGE_GLOW * (1 + 0.5 * swell);
       }
       if (move) {
         move.t += dt;
@@ -374,6 +368,10 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
     },
     head() {
       return new THREE.Vector3(slot.x, sunk ? 0.5 : height * (rage?.factor ?? 1) + 0.25, slot.z);
+    },
+    pose() {
+      if (!showing) return { clip: null, ended: false };
+      return { clip: showing.getClip().name, ended: showing !== actions.idle && !showing.isRunning() };
     },
     dispose() {
       mixer?.stopAllAction();

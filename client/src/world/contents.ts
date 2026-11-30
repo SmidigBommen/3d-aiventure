@@ -4,7 +4,7 @@
 
 import type { Vec2 } from '../input/movement';
 import { isFree } from './collision';
-import { spawnPoint, type AreaLayout, type Box, type ContentSlots } from './layout';
+import { boxDistance, spawnPoint, type AreaLayout, type Box, type ContentSlots } from './layout';
 
 export const PROMPT_RANGE = 3; // m
 export const CONTACT_RANGE = 1.2; // m
@@ -132,29 +132,33 @@ const look = (model: string, scale: number, tint: string | null = null, opacity 
 export const ELARA: CreatureLook = { model: 'npcs/woman_dress', scale: 0.37, tint: null, opacity: 1, emissive: null };
 export const ELARA_IDLE = 'HumanArmature|Female_Idle';
 
-/** Keyed by monster race and by boss id; the values of MODELS.md table 1. A boss is drawn at its scale times BOSS_SCALE. */
+/**
+ * Keyed by monster race and by boss id; the values of MODELS.md table 1. Every model is made for this game, at
+ * its real size and in its own colours: no tint, no emissive override. A boss is drawn at its scale times
+ * BOSS_SCALE; the boss models are built at boss size, so 0.8 cancels it.
+ */
 export const CREATURES: Record<string, CreatureLook> = {
-  Goblin: look('goblin', 0.4),
-  Orc: look('orc', 0.62),
-  Troll: look('yeti', 0.98, '#5f7f4a'),
-  'Blighted Dryad': look('tree_spirit', 0.7, '#6b4a6e'),
-  'Fire Salamander': look('dragon', 0.6, '#ff5a1f'),
-  'Sea Serpent': look('snake', 0.94, '#2f7fa8'),
-  'Shadow Knight': look('knight', 0.56, '#2a2a3a'),
-  'Shadow Wraith': look('ghost_skull', 0.59, '#3a2a55', 0.8),
-  'Wind Specter': look('ghost', 0.59, '#bfe8ff', 0.6),
-  'Stone Golem': look('giant', 0.67, '#8a8a86'),
-  'Crystal Golem': look('giant', 0.67, '#6fd6ff', 1, '#1a4a66'),
-  'Void Fiend': look('demon', 0.75, '#4b1f7a'),
-  'Shard Guardian': look('robot', 0.67, '#7fd0e0'),
-  'Corrupted Captain': look('skeleton_warrior', 0.77, '#9fb0c8'),
-  'Lady Vex': look('witch', 0.43, '#6a2a8a'),
-  'Lady Vex (Final Battle)': look('blue_demon', 1.06, '#8a2be2'),
-  'Flame Cultist Leader': look('dino', 0.73, '#c8452a'),
-  'Corrupted High Priest': look('cleric', 0.6, '#5a5a6a'),
-  'Ancient Wind Rider': look('king', 1.06, '#7fe0d0', 0.7),
-  'Primordial Earth Elemental': look('giant', 1.29, '#6b5a45'),
-  'Malachar the Void-touched': look('wizard', 0.65, '#2a1f4a'),
+  Goblin: look('greenskin_goblin', 1),
+  Orc: look('greenskin_orc', 1),
+  Troll: look('troll', 1),
+  'Blighted Dryad': look('bark_dryad', 1),
+  'Fire Salamander': look('scale_salamander', 1),
+  'Sea Serpent': look('deep_serpent', 1),
+  'Shadow Knight': look('armoured_knight', 1),
+  'Shadow Wraith': look('spirit_wraith', 1, null, 0.85),
+  'Wind Specter': look('spirit_specter', 1, null, 0.75),
+  'Stone Golem': look('golem_stone', 1),
+  'Crystal Golem': look('golem_crystal', 1),
+  'Void Fiend': look('void_fiend', 1),
+  'Shard Guardian': look('bark_guardian', 0.8),
+  'Corrupted Captain': look('armoured_aldric', 0.8),
+  'Lady Vex': look('vex_vex', 0.8),
+  'Lady Vex (Final Battle)': look('vex_unbound', 0.8),
+  'Flame Cultist Leader': look('scale_ssarak', 0.8),
+  'Corrupted High Priest': look('deep_oren', 0.8),
+  'Ancient Wind Rider': look('rider_toruun', 0.8),
+  'Primordial Earth Elemental': look('golem_mountain', 1.5), // built at 2.65 m, meant to stand about 5 m
+  'Malachar the Void-touched': look('void_malachar', 0.8),
 };
 
 const has = (table: object, key: string): boolean => Object.prototype.hasOwnProperty.call(table, key);
@@ -167,32 +171,13 @@ export function creatureLook(key: string): CreatureLook {
 
 export interface CreatureClips { idle: string | null; attack: string | null; hurt: string | null; death: string | null }
 
-const clips = (idle: string | null, attack: string | null, hurt: string | null, death: string | null): CreatureClips => ({ idle, attack, hurt, death });
-const QUATERNIUS = clips('Idle', 'Punch', 'HitReact', 'Death');
-const GIANT = 'EnemyArmature|EnemyArmature|EnemyArmature|';
+/** The four clips every creature model made for this game has, by these names. */
+const OWN: CreatureClips = { idle: 'Idle', attack: 'Attack', hurt: 'Hurt', death: 'Death' };
 
-/** The clip names of each creature model, as in MODELS.md table 1. null: the file has no such clip. */
-export const CREATURE_CLIPS: Record<string, CreatureClips> = {
-  'creatures/goblin': clips('Idle', 'SwordSlash', 'RecieveHit', 'Death'),
-  'creatures/knight': clips('Idle', 'SwordSlash', 'RecieveHit', 'Death'),
-  'creatures/witch': clips('Idle', 'Punch', 'RecieveHit', 'Death'),
-  'creatures/orc': QUATERNIUS,
-  'creatures/yeti': QUATERNIUS,
-  'creatures/demon': QUATERNIUS,
-  'creatures/blue_demon': QUATERNIUS,
-  'creatures/dino': QUATERNIUS,
-  'creatures/dragon': clips('Flying_Idle', 'Punch', 'HitReact', 'Death'),
-  'creatures/ghost_skull': clips('Flying_Idle', 'Punch', 'HitReact', 'Death'),
-  'creatures/ghost': clips('Flying_Idle', 'Headbutt', 'HitReact', 'Death'),
-  'creatures/tree_spirit': clips('Idle', 'Bite_Front', 'HitRecieve', null),
-  'creatures/snake': clips('SnakeArmature|Snake_Idle', 'SnakeArmature|Snake_Attack', null, null),
-  'creatures/giant': clips(`${GIANT}Idle`, `${GIANT}Attack`, `${GIANT}HitRecieve`, `${GIANT}Death`),
-  'creatures/robot': clips('RobotArmature|Robot_Idle', 'RobotArmature|Robot_Punch', null, 'RobotArmature|Robot_Death'),
-  'creatures/skeleton_warrior': clips('Idle', '1H_Melee_Attack_Chop', 'Hit_A', 'Death_A'),
-  'creatures/cleric': clips('Idle', 'Staff_Attack', 'RecieveHit', 'Death'),
-  'creatures/king': clips('CharacterArmature|Idle', 'CharacterArmature|Sword_Slash', 'CharacterArmature|HitRecieve', 'CharacterArmature|Death'),
-  'creatures/wizard': clips('Idle', 'Spell1', 'RecieveHit', 'Death'),
-};
+/** The clip names of each creature model, as in MODELS.md table 1. null: the file has no such clip (none of these). */
+export const CREATURE_CLIPS: Record<string, CreatureClips> = Object.fromEntries(
+  [...new Set(Object.values(CREATURES).map((creature) => creature.model))].map((model) => [model, { ...OWN }]),
+);
 
 export type ClipSlot = 'idle' | 'attack' | 'hurt' | 'death';
 export type Motion = 'none' | 'lunge' | 'shake' | 'sink';
@@ -208,15 +193,86 @@ export function creatureMotion(model: string, slot: ClipSlot): { clip: string } 
 
 // --- battle stance -------------------------------------------------------------------------------
 
-export const BATTLE_DISTANCE = 2.5; // m between the player and what they fight
-const NEAREST_STANCE = 1.5; // m
+export const BATTLE_DISTANCE = 2.5; // m between the player and what they fight, at least
+export const STANCE_ROOM = 0.4; // m between the player and the furthest the creature reaches towards them
+const NEAREST_STANCE = 1.5; // m: as near as the stance comes when every place further out is taken
+const BODY_FROM = 1.25; // m from the slot: nearer than this the slot itself is kept clear (chooseSlots, the boss's own box)
+const BODY_STEP = 0.25; // m
+const BODY_RADIUS = 0.2; // m
+
+/** How far a creature reaches from its origin, in metres: `front` where it looks, `back` behind it. */
+export interface Reach { front: number; back: number }
+const NO_REACH: Reach = { front: 0, back: 0 };
 
 /**
- * Where the player stands in a fight against what is on `slot`, coming from `from`: BATTLE_DISTANCE
- * from the slot on the side they came from, facing it. When that point is taken, the nearest free
- * one around the slot: first by side (within a quarter turn of where they came from), then by distance.
+ * The furthest each creature model comes from its origin in any of its four clips, in metres of the file, looking
+ * along +z. The Sea Serpent's coil lies behind it, Khal Toruun's horse stands in front of and behind him, a golem
+ * falls forward into its rubble. Measured from the files in creatures.test.ts, which keeps this table to them
+ * (each number at most 0.1 m beyond what the file has) and prints it when it differs.
  */
-export function battleStance(from: Vec2, slot: Vec2, layout: AreaLayout): { x: number; z: number; yaw: number } {
+export const CREATURE_REACH: Record<string, Reach> = {
+  'creatures/armoured_aldric': { front: 2.4, back: 1.8 },
+  'creatures/armoured_knight': { front: 1.85, back: 1.45 },
+  'creatures/bark_dryad': { front: 1.3, back: 0.9 },
+  'creatures/bark_guardian': { front: 1.85, back: 1.3 },
+  'creatures/deep_oren': { front: 1.6, back: 1.05 },
+  'creatures/deep_serpent': { front: 1.85, back: 2.5 },
+  'creatures/golem_crystal': { front: 2.6, back: 1.65 },
+  'creatures/golem_mountain': { front: 2.6, back: 1.45 },
+  'creatures/golem_stone': { front: 2.6, back: 1.45 },
+  'creatures/greenskin_goblin': { front: 1, back: 1 },
+  'creatures/greenskin_orc': { front: 1.7, back: 1.75 },
+  'creatures/rider_toruun': { front: 3, back: 1.9 },
+  'creatures/scale_salamander': { front: 1.75, back: 1.45 },
+  'creatures/scale_ssarak': { front: 1.85, back: 1.75 },
+  'creatures/spirit_specter': { front: 1.25, back: 1.25 },
+  'creatures/spirit_wraith': { front: 1.85, back: 0.95 },
+  'creatures/troll': { front: 2.5, back: 2.3 },
+  'creatures/vex_unbound': { front: 1.9, back: 1.65 },
+  'creatures/vex_vex': { front: 1.9, back: 0.6 },
+  'creatures/void_fiend': { front: 1.55, back: 0.9 },
+  'creatures/void_malachar': { front: 1.3, back: 1.2 },
+};
+
+/** The reach of a model drawn at `scale`; nothing for a model that is not a creature. */
+export function creatureReach(model: string, scale: number): Reach {
+  const reach = has(CREATURE_REACH, model) ? CREATURE_REACH[model] : NO_REACH;
+  return { front: reach.front * scale, back: reach.back * scale };
+}
+
+/** How far from a creature of this reach the player stands: BATTLE_DISTANCE, or STANCE_ROOM beyond what reaches further. */
+export function stanceDistance(reach: Reach = NO_REACH): number {
+  return Math.max(BATTLE_DISTANCE, reach.front + STANCE_ROOM);
+}
+
+/** Whether a body may be at `p`: on the floor and in no wall or prop. */
+function clear(p: Vec2, layout: AreaLayout): boolean {
+  if (!(Math.abs(p.x) <= layout.floor.halfX - BODY_RADIUS) || !(Math.abs(p.z) <= layout.floor.halfZ - BODY_RADIUS)) return false;
+  for (const box of layout.walls) if (boxDistance(p, box) < BODY_RADIUS) return false;
+  for (const box of layout.props) if (boxDistance(p, box) < BODY_RADIUS) return false;
+  return true;
+}
+
+/** Whether a creature on `slot` that looks along the unit vector (ux, uz) keeps what reaches in front of and behind it out of the walls. */
+export function bodyClear(slot: Vec2, ux: number, uz: number, reach: Reach, layout: AreaLayout): boolean {
+  const free = (along: number): boolean => clear({ x: slot.x + ux * along, z: slot.z + uz * along }, layout);
+  for (const [length, sign] of [[reach.front, 1], [reach.back, -1]]) {
+    for (let s = BODY_FROM; s < length; s += BODY_STEP) if (!free(s * sign)) return false;
+    if (length > BODY_FROM && !free(length * sign)) return false;
+  }
+  return true;
+}
+
+/**
+ * Where the player stands in a fight against what is on `slot`, coming from `from`: `stanceDistance(reach)`
+ * from the slot on the side they came from, facing it. The creature looks at the player, so the side also
+ * decides where its body lies: a side on which what reaches in front of or behind it would stand in a wall is
+ * passed over. When the point is taken, the nearest free one around the slot: first by side (within a quarter
+ * turn of where they came from), then by distance, never nearer than the creature reaches. When no side keeps
+ * the body out of the walls, the body is not asked about; when there is no room beyond its reach either, any
+ * free point from 1.5 m on will do.
+ */
+export function battleStance(from: Vec2, slot: Vec2, layout: AreaLayout, reach: Reach = NO_REACH): { x: number; z: number; yaw: number } {
   const facing = (p: Vec2): { x: number; z: number; yaw: number } => ({ x: p.x, z: p.z, yaw: Math.atan2(-(slot.x - p.x), -(slot.z - p.z)) });
   let dx = from.x - slot.x;
   let dz = from.z - slot.z;
@@ -231,26 +287,35 @@ export function battleStance(from: Vec2, slot: Vec2, layout: AreaLayout): { x: n
     dz = 1;
     length = 1;
   }
+  const far = stanceDistance(reach);
   const at = (turn: number, distance: number): Vec2 => {
     const cos = Math.cos(turn);
     const sin = Math.sin(turn);
     return { x: slot.x + ((dx * cos - dz * sin) / length) * distance, z: slot.z + ((dx * sin + dz * cos) / length) * distance };
   };
-  const straight = { x: slot.x + (dx / length) * BATTLE_DISTANCE, z: slot.z + (dz / length) * BATTLE_DISTANCE };
-  if (isFree(straight, layout)) return facing(straight);
   const STEP = Math.PI / 36;
-  for (const [first, last] of [[1, 18], [19, 36]]) {
-    for (let distance = BATTLE_DISTANCE; distance >= NEAREST_STANCE - 1e-9; distance -= 0.1) {
-      const d = Math.max(distance, NEAREST_STANCE);
-      for (let k = first; k <= last; k++) {
-        for (const turn of [k * STEP, -k * STEP]) {
-          const p = at(turn, d);
-          if (isFree(p, layout)) return facing(p);
+  /** The first free point around the slot from `far` in to `nearest`; with `body`, only on a side that keeps the body out of the walls. */
+  const find = (body: boolean, nearest: number): Vec2 | null => {
+    const fits = (p: Vec2, distance: number): boolean =>
+      isFree(p, layout) && (!body || bodyClear(slot, (p.x - slot.x) / distance, (p.z - slot.z) / distance, reach, layout));
+    const straight = { x: slot.x + (dx / length) * far, z: slot.z + (dz / length) * far };
+    if (fits(straight, far)) return straight;
+    for (const [first, last] of [[1, 18], [19, 36]]) {
+      for (let distance = far; distance >= nearest - 1e-9; distance -= 0.1) {
+        const d = Math.max(distance, nearest);
+        for (let k = first; k <= last; k++) {
+          for (const turn of [k * STEP, -k * STEP]) {
+            const p = at(turn, d);
+            if (fits(p, d)) return p;
+          }
         }
       }
     }
-  }
-  return facing(from);
+    return null;
+  };
+  // Beyond the creature's reach comes first, then its body out of the walls, then any place to stand at all.
+  const beyond = Math.min(far, Math.max(NEAREST_STANCE, reach.front + STANCE_ROOM / 4));
+  return facing(find(true, beyond) ?? find(false, beyond) ?? find(false, NEAREST_STANCE) ?? from);
 }
 
 export interface ObjectLook { model: string; height: number; tint: string | null } // height in metres after scaling
@@ -265,7 +330,7 @@ export const EVENT_OBJECTS: Record<string, ObjectLook> = {
   altar: thing('env/dungeon/altar_table', 0.8),
   traveller: thing('npcs/hooded_adventurer', 1.7),
   townsfolk: thing('npcs/farmer', 1.7),
-  spirit: thing('creatures/ghost', 1.8, '#bfe8ff'),
+  spirit: thing('npcs/ghost', 1.8, '#bfe8ff'),
   trap: thing('env/dungeon/floor_spike_trap', 0.5),
   rubble: thing('env/dungeon/rubble_large', 0.7),
   tracks: thing('props/bone', 0.3),

@@ -1,9 +1,12 @@
 # Models
 
-The 3D models are CC0, except the Fantastic Village Pack in `client/public/models/village/`, which is under
-the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
+The 3D models are CC0, with two exceptions. The Fantastic Village Pack in `client/public/models/village/` is
+under the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
+The 21 creature models in `client/public/models/creatures/` are made for this game by its owner and belong to
+the project; they come from no pack.
 The CC0 files are binary glTF (.glb) with embedded textures under `client/public/`, so
-`models/creatures/goblin.glb` below is served at `/models/creatures/goblin.glb`: 101 files, 27.1 MB.
+`models/props/chest.glb` below is served at `/models/props/chest.glb`: 83 files, 8.2 MB.
+The creature models are binary glTF without textures: 21 files, 11.4 MB.
 The village pack is 426 models as `.gltf` + `.bin` with 36 shared images: 889 files, 10.2 MB.
 The licence text of each pack is in `licenses/`.
 
@@ -11,57 +14,79 @@ The licence text of each pack is in `licenses/`.
 bounds, skin and clip names (needs `@gltf-transform/core` as a dev dependency).
 `node tools/make_model_manifest.mjs` measures the same bounds and triangle counts without any
 package and writes them to `client/src/world/models.json`, which the area dressing reads. It measures the
-`.gltf` files of the village pack too (key `village/<NAME>`); `--check` compares all 527 entries.
+`.gltf` files of the village pack too (key `village/<NAME>`); `--check` compares all 530 entries.
+`tools/check_creatures.py client/public/models/creatures` checks the creature files: one skinned mesh, vertex
+colours, the four clips, and no pose under the floor.
 
 The environment models and props that the area dressing uses (`client/src/world/dressing.ts`) have
 been drawn in the browser; what turned out differently from this table is noted under
-"Seen on screen". Creatures and NPCs have not been rendered yet: their scale factors come from
-rest-pose bounds, and the choice of stand-ins from pack previews. Correct this table when a model
-turns out wrong on screen.
+"Seen on screen". The creatures are drawn by the smoke test: every monster race standing in an area, every
+boss as its fight opens.
 
 Heights and scale factors are computed from the rest pose and are approximate. Units differ per source, so apply the scale column.
-Clip names are exact. Several files prefix clips with the armature name, for example `CharacterArmature|Idle`.
+Clip names are exact. The NPC files prefix clips with the armature name, for example `CharacterArmature|Idle`.
 In the tables a pipe inside a clip name is written `\|` because of Markdown table syntax. The real name has a plain `|`.
 A tint is a colour multiplied into every material (`material.color.multiply`). "none" means use the model as shipped.
 
 ## 1. Creatures, bosses and NPCs
 
+The creatures are made for this game from its own text (`json/bosses.json`, `json/monster_taunts.json`,
+`json/campaign.json`). Each file is one skinned mesh with vertex colours (`COLOR_0`) and no texture, a material
+`surface` and one emissive material per glow colour, modelled in metres at its real size, standing on y = 0 at its
+origin and facing +Z, with exactly the clips `Idle`, `Attack`, `Hurt` and `Death`. Nothing is tinted and no
+emissive colour is set in code: `CREATURES` in `client/src/world/contents.ts` gives the file, the scale and the
+opacity. A boss is drawn at its scale times 1.25 (`BOSS_SCALE`); the boss files are built at boss size, so 0.8
+cancels it. Ghorrum's file is 2.65 m tall and he stands about 5 m.
+
+A glow is one power of the story: woods shard green `#63ff6e`, fire `#ff3d14`, water `#2f9bff`, air `#d6f1ff`,
+earth `#ffc23a`, Malachar's corruption (void) violet `#9a5cff`. Goblin, Orc and Troll have no glow.
+
+| For | File | Source | Scale | File height (m) | Glow | Clips | The story line it follows |
+|---|---|---|---|---|---|---|---|
+| Goblin | `models/creatures/greenskin_goblin.glb` | made for this game | 1 | 1.3 | none | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "Stab stab stab! Goblins love stabbing!" |
+| Orc | `models/creatures/greenskin_orc.glb` | made for this game | 1 | 2.2 | none | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "Orc steel will taste your blood today!" |
+| Troll | `models/creatures/troll.glb` | made for this game | 1 | 2.7 | none | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "Troll hungry. You food." |
+| Blighted Dryad | `models/creatures/bark_dryad.glb` | made for this game | 1 | 2.4 | void | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "Roots and thorns shall be your grave."; the blight on her glows in the colour of the corruption |
+| Fire Salamander | `models/creatures/scale_salamander.glb` | made for this game | 1 | 1.95 | fire | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "You dare challenge the children of fire?" |
+| Sea Serpent | `models/creatures/deep_serpent.glb` | made for this game | 1 | 2.2 | water | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "The ocean's fury given form stands before you!"; its coil lies 2.2 m behind its origin |
+| Shadow Knight | `models/creatures/armoured_knight.glb` | made for this game | 1 | 2.2 | void | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "Malachar sends his regards." |
+| Shadow Wraith | `models/creatures/spirit_wraith.glb` | made for this game | 1, opacity 0.85 | 2.0 | void | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "I was like you once... before the darkness took me..."; floats 0.3 m up in `Idle` |
+| Wind Specter | `models/creatures/spirit_specter.glb` | made for this game | 1, opacity 0.75 | 2.1 | air | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "I am the storm that never ends."; floats 0.3 m up in `Idle` |
+| Stone Golem | `models/creatures/golem_stone.glb` | made for this game | 1 | 2.65 | earth | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "GUARDIAN PROTOCOL: ENGAGED."; `Death` ends as rubble |
+| Crystal Golem | `models/creatures/golem_crystal.glb` | made for this game | 1 | 3.2 | earth | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "The crystals sing of your destruction." |
+| Void Fiend | `models/creatures/void_fiend.glb` | made for this game | 1 | 2.4 | void | `Idle`, `Attack`, `Hurt`, `Death` | taunt: "I have seen the space between worlds."; floats 0.3 m up in `Idle` |
+| The Shard Guardian | `models/creatures/bark_guardian.glb` | made for this game | 0.8 | 3.6 | woods | `Idle`, `Attack`, `Hurt`, `Death` | intro: "a figure of bark and thorn kneels before a pulsing green light" |
+| Captain Aldric the Unresting | `models/creatures/armoured_aldric.glb` | made for this game | 0.8 | 2.4 | void | `Idle`, `Attack`, `Hurt`, `Death` | intro: "A figure in corroded plate"; "The greatsword scrapes free of its scabbard." |
+| Lady Vex | `models/creatures/vex_vex.glb` | made for this game | 0.8 | 1.9 | void | `Idle`, `Attack`, `Hurt`, `Death` | intro: "A woman in a coat the color of midnight steps out of your own shadow, rapier already drawn." |
+| Lady Vex, Unbound | `models/creatures/vex_unbound.glb` | made for this game | 0.8 | 2.8 | void | `Idle`, `Attack`, `Hurt`, `Death` | intro: "She stands, and every shadow in the hall stands with her."; floats 0.3 m up in `Idle` |
+| High Flamecaller Ssarak | `models/creatures/scale_ssarak.glb` | made for this game | 0.8 | 2.7 | fire | `Idle`, `Attack`, `Hurt`, `Death` | intro: "Their priest — scaled, crowned in cinders — lifts a glowing red shard" |
+| High Priest Oren | `models/creatures/deep_oren.glb` | made for this game | 0.8 | 2.4 | water | `Idle`, `Attack`, `Hurt`, `Death` | intro: "a priest in barnacled vestments sings to a shard that pulses like a heartbeat" |
+| Khal Toruun, the First Rider | `models/creatures/rider_toruun.glb` | made for this game | 0.8 | 3.0 | air | `Idle`, `Attack`, `Hurt`, `Death` | intro: "a warrior of wind and bone on a horse made of storm, a shard of pale sky bound to his brow"; the horse reaches 2.3 m in front of his origin and 1.8 m behind |
+| Ghorrum, the Mountain's Heart | `models/creatures/golem_mountain.glb` | made for this game | 1.5 | 2.65 | earth | `Idle`, `Attack`, `Hurt`, `Death` | intro: "shoulders of granite, a chest of raw crystal with the earth shard beating inside it like a heart"; drawn about 5 m tall |
+| Malachar the Void-touched | `models/creatures/void_malachar.glb` | made for this game | 0.8 | 2.7 | void and all five shards | `Idle`, `Attack`, `Hurt`, `Death` | intro: "Malachar floats at its center, half man and half absence."; floats 0.5 m up in `Idle` |
+
+The NPCs are CC0 pack files:
+
 | For | File | Pack | Fit | Tint | Scale | Idle | Attack | Hurt | Death | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Goblin | `models/creatures/goblin.glb` | Quaternius Ultimate Animated Character | exact | none | 0.4 (to 1.2 m; file is 2.98 units tall) | `Idle` | `SwordSlash` | `RecieveHit` | `Death` | unarmed; `Punch` also works as attack |
-| Orc | `models/creatures/orc.glb` | Quaternius Ultimate Monsters | exact | none | 0.62 (to 1.9 m; file is 3.05 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | cartoon style, holds a club (`Weapon` clip swings it) |
-| Troll | `models/creatures/yeti.glb` | Quaternius Ultimate Monsters | stand-in (yeti) | #5f7f4a | 0.98 (to 2.6 m; file is 2.64 units tall) | `Idle` | `Punch` | `HitReact` | `Death` |  |
-| Blighted Dryad | `models/creatures/tree_spirit.glb` | Quaternius Cute Animated Monsters | stand-in (round tree-stump monster) | #6b4a6e | 0.7 (to 2.0 m; file is 2.86 units tall) | `Idle` | `Bite_Front` | `HitRecieve` | none | no death clip; fade or sink it |
-| Fire Salamander | `models/creatures/dragon.glb` | Quaternius Ultimate Monsters | stand-in (small winged dragon) | #ff5a1f | 0.6 (to 0.9 m; file is 1.51 units tall) | `Flying_Idle` | `Punch` | `HitReact` | `Death` | hovers, mesh starts 1.6 units above origin; `Headbutt` is a second attack |
-| Sea Serpent | `models/creatures/snake.glb` | poly.pizza (Quaternius) | stand-in (snake) | #2f7fa8 | 0.94 (to 3.0 m; file is 3.18 units tall) | `SnakeArmature\|Snake_Idle` | `SnakeArmature\|Snake_Attack` | none | none | no hurt or death clip |
-| Shadow Knight | `models/creatures/knight.glb` | Quaternius Ultimate Animated Character | exact after tint | #2a2a3a | 0.56 (to 1.9 m; file is 3.42 units tall) | `Idle` | `SwordSlash` | `RecieveHit` | `Death` | no sword mesh in the file |
-| Shadow Wraith | `models/creatures/ghost_skull.glb` | Quaternius Ultimate Monsters | exact | #3a2a55, opacity 0.8 | 0.59 (to 1.8 m; file is 3.04 units tall) | `Flying_Idle` | `Punch` | `HitReact` | `Death` | cartoon ghost with skull face |
-| Wind Specter | `models/creatures/ghost.glb` | Quaternius Ultimate Monsters | exact | #bfe8ff, opacity 0.6 | 0.59 (to 1.8 m; file is 3.06 units tall) | `Flying_Idle` | `Headbutt` | `HitReact` | `Death` | same body as Shadow Wraith with a different head |
-| Stone Golem | `models/creatures/giant.glb` | poly.pizza (Quaternius) | stand-in (blocky giant) | #8a8a86 | 0.67 (to 2.6 m; file is 3.88 units tall) | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Idle` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Attack` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|HitRecieve` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Death` |  |
-| Crystal Golem | `models/creatures/giant.glb` | poly.pizza (Quaternius) | stand-in (blocky giant) | #6fd6ff, emissive #1a4a66 | 0.67 (to 2.6 m; file is 3.88 units tall) | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Idle` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Attack` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|HitRecieve` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Death` | reuses the Stone Golem model |
-| Void Fiend | `models/creatures/demon.glb` | Quaternius Ultimate Monsters | exact | #4b1f7a | 0.75 (to 2.2 m; file is 2.93 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | cartoon horned demon |
-| The Shard Guardian | `models/creatures/robot.glb` | poly.pizza (Quaternius) | stand-in (robot as construct) | #7fd0e0 | 0.67 (to 3.0 m; file is 4.5 units tall) | `RobotArmature\|Robot_Idle` | `RobotArmature\|Robot_Punch` | none | `RobotArmature\|Robot_Death` | no hurt clip; `Robot_No` (head shake) can substitute |
-| Captain Aldric the Unresting | `models/creatures/skeleton_warrior.glb` | KayKit Skeletons | exact | #9fb0c8 | 0.77 (to 2.0 m; file is 2.59 units tall) | `Idle` | `1H_Melee_Attack_Chop` | `Hit_A` | `Death_A` | 95 clips; also `Idle_Combat`, `Taunt`, `Skeletons_Awaken_Floor`, `Death_C_Skeletons`; a sword would go to the hand bone |
-| Lady Vex | `models/creatures/witch.glb` | Quaternius Ultimate Animated Character | exact | #6a2a8a | 0.43 (to 1.8 m; file is 4.15 units tall) | `Idle` | `Punch` | `RecieveHit` | `Death` | witch with hat; the face is flat black by design of the pack |
-| Lady Vex Unbound | `models/creatures/blue_demon.glb` | Quaternius Ultimate Monsters | stand-in (horned demon) | #8a2be2 | 1.06 (to 2.8 m; file is 2.65 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | no visual link to the witch model |
-| High Flamecaller Ssarak | `models/creatures/dino.glb` | Quaternius Ultimate Monsters | stand-in (biped lizard) | #c8452a | 0.73 (to 2.2 m; file is 3.03 units tall) | `Idle` | `Punch` | `HitReact` | `Death` | no robes or staff |
-| High Priest Oren | `models/creatures/cleric.glb` | Quaternius RPG Characters | exact after tint | #5a5a6a | 0.6 (to 1.8 m; file is 2.98 units tall) | `Idle` | `Staff_Attack` | `RecieveHit` | `Death` | `Spell1` is a casting attack |
-| Khal Toruun the First Rider | `models/creatures/king.glb` | poly.pizza (Quaternius) | stand-in (armoured old king) | #7fe0d0, opacity 0.7 | 1.06 (to 2.0 m; file is 1.88 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Sword_Slash` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | no horse, no nomad clothing |
-| Ghorrum the Mountain's Heart | `models/creatures/giant.glb` | poly.pizza (Quaternius) | stand-in (blocky giant) | #6b5a45 | 1.29 (to 5.0 m; file is 3.88 units tall) | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Idle` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Attack` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|HitRecieve` | `EnemyArmature\|EnemyArmature\|EnemyArmature\|Death` | third use of the giant model |
-| Malachar the Void-touched | `models/creatures/wizard.glb` | Quaternius RPG Characters | exact after tint | #2a1f4a | 0.65 (to 2.0 m; file is 3.06 units tall) | `Idle` | `Spell1` | `RecieveHit` | `Death` | `Spell2` and `Staff_Attack` are further attacks |
 | Elara (shopkeeper) | `models/npcs/woman_dress.glb` | poly.pizza (Quaternius) | exact | none | 0.37 (to 1.7 m; file is 4.65 units tall) | `HumanArmature\|Female_Idle` | `HumanArmature\|Female_Punch` | none | `HumanArmature\|Female_Death` | woman in a red dress, lowest detail of the humans |
 | Innkeeper | `models/npcs/farmer.glb` | poly.pizza (Quaternius) | stand-in (farmer in overalls and hat) | none | 0.99 (to 1.8 m; file is 1.82 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Punch_Right` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | `Wave` and `Interact` suit dialogue |
 | Traveller | `models/npcs/hooded_adventurer.glb` | poly.pizza (Quaternius) | exact | none | 0.95 (to 1.75 m; file is 1.84 units tall) | `CharacterArmature\|Idle` | `CharacterArmature\|Sword_Slash` | `CharacterArmature\|HitRecieve` | `CharacterArmature\|Death` | hooded woman carrying a sword |
+| Restless spirit (event object) | `models/npcs/ghost.glb` | Quaternius Ultimate Monsters | exact | #bfe8ff | to 1.8 m (file is 3.06 units tall) | `Flying_Idle` | `Headbutt` | `HitReact` | `Death` | the `spirit` object of an event, not a creature of a fight; modelled hovering 0.3 units above its origin; was `creatures/ghost.glb` |
 
-Monsters and bosses: 10 exact, 11 stand-ins. Every character file has a skin and animation clips.
+Monsters and bosses: 21 models, one each. Every character file has a skin and animation clips.
 
-In a fight the Idle, Attack, Hurt and Death columns are played by name (`CREATURE_CLIPS` in
-`client/src/world/contents.ts` holds the same names per model file). Where the column says "none",
-or the loaded file lacks the named clip, the model itself is moved instead (`creatureMotion`):
-attack is a lunge of 0.5 m towards the player and back, hurt a sideways shake for 0.3 s, death a
-sink of 1.5 m into the floor while fading; a missing idle stands still. A dodge is always a 0.3 m
-sidestep and back. This applies to the Blighted Dryad (death), the Sea Serpent (hurt, death) and
-the Shard Guardian (hurt).
+In a fight the four clips are played by name (`CREATURE_CLIPS` in `client/src/world/contents.ts` holds them per
+model file). `Death` is played once and held on its last frame, a resting pose: rubble, fallen, kneeling or sunk.
+A model that is not in that table, or a file that did not load (a box), is moved instead (`creatureMotion`): a
+lunge, a shake, a sink. No creature of the game needs that. A dodge is always a 0.3 m sidestep and back.
+
+Placement: a creature stands with its origin on the ground. Shadow Wraith, Wind Specter, Void Fiend, Lady Vex
+Unbound and Malachar float 0.2 to 0.5 m above it while `Idle` plays and come down in `Death`; that height is in
+the clips. `CREATURE_REACH` in `contents.ts` is how far each model comes from its origin in any clip, in front and
+behind (measured from the files by `client/src/world/creatures.test.ts`). In a fight the player stands at least
+2.5 m from the creature and 0.4 m beyond its reach (`stanceDistance`), on a side that keeps its front and its back
+out of the walls (`battleStance`, `bodyClear`).
 
 ## 2. Environment and props
 
@@ -179,7 +204,7 @@ the height is in metres after scaling. Wide models are kept low so that they sta
 | altar | `models/env/dungeon/altar_table.glb` | 0.8 | none | altar_of_winds |
 | traveller | `models/npcs/hooded_adventurer.glb` | 1.7 | none | wounded_traveler (plays its idle clip) |
 | townsfolk | `models/npcs/farmer.glb` | 1.7 | none | gambling_stranger, tavern_tale (plays its idle clip) |
-| spirit | `models/creatures/ghost.glb` | 1.8 | #bfe8ff | restless_spirit (plays its idle clip) |
+| spirit | `models/npcs/ghost.glb` | 1.8 | #bfe8ff | restless_spirit (plays its idle clip) |
 | trap | `models/env/dungeon/floor_spike_trap.glb` | 0.5 | none | trapped_corridor |
 | rubble | `models/env/dungeon/rubble_large.glb` | 0.7 | none | unstable_ceiling |
 | tracks | `models/props/bone.glb` | 0.3 | none | strange_tracks |
@@ -245,8 +270,8 @@ The player opens the map at it. The road of Lady Vex's ambush is dressed with th
 ### Bosses in a fight
 
 A boss is drawn with its row of table 1 at its scale times 1.25 (`BOSS_SCALE`), also Lady Vex on the road.
-In its rage (`bossLook(id, true)` in `client/src/battle/boss.ts`) it is 15 % larger again, glows `#ff3b2f`
-and swells by 5 % every 0.6 s. In a dungeon both sizes stay 0.2 m under the ceiling.
+In its rage (`bossLook(id, true)` in `client/src/battle/boss.ts`) it is 15 % larger again and swells by 5 %
+every 0.6 s; its colours and its glow stay those of its file. In a dungeon both sizes stay 0.2 m under the ceiling.
 
 ## 3. Packs
 
@@ -265,21 +290,15 @@ and swells by 5 % every 0.6 s. In a dungeon both sizes stay 0.2 m under the ceil
 | poly.pizza (Quaternius), 23 single models | Quaternius | https://poly.pizza/u/Quaternius | CC0 | Each model page's data: "Licence: CC0 1.0"; visible text "Public Domain (CC0)". Per-model page URLs in `licenses/polypizza_models.txt`. The original pack of each model is not named on the page. |
 | poly.pizza (Kenney), 2 single models | Kenney | https://poly.pizza/u/Kenney | CC0 | Same evidence, in `licenses/polypizza_models.txt`. kenney.nl itself returned HTTP 403 to automated requests, so the licence was not cross-checked there. |
 
+The creature models are not in this table: they are made for this game and belong to it. The pack creatures they
+replaced are deleted, which leaves no file in the repository from KayKit Skeletons, Quaternius Ultimate Animated
+Character, Quaternius RPG Characters and Quaternius Cute Animated Monsters; of Quaternius Ultimate Monsters only
+`npcs/ghost.glb` is left.
+
 ## 4. Missing or weak
 
-Creatures
-- No CC0 glTF model was found for a golem, troll, dryad, salamander, sea serpent, lizardfolk, earth elemental or a monstrous sorceress. Those eleven roles use the stand-ins in table 1.
-- `giant.glb` serves three roles (Stone Golem, Crystal Golem, Ghorrum). Only tint and scale tell them apart.
-- `ghost.glb` and `ghost_skull.glb` share one body; Shadow Wraith and Wind Specter differ by head and tint.
-- Lady Vex Unbound (`blue_demon.glb`) has no visual link to Lady Vex (`witch.glb`).
-- Khal Toruun has no mount and no nomad clothing; the model is an armoured old king.
-- Missing clips: `tree_spirit.glb` has no death; `snake.glb` has no hurt and no death; `robot.glb` has no hurt.
-- `knight.glb`, `goblin.glb`, `witch.glb` and `skeleton_warrior.glb` carry no weapon mesh. No weapon model is in the repository any more; one would have to be added and attached to a hand bone.
-- `dragon.glb`, `ghost.glb` and `ghost_skull.glb` are modelled hovering above the origin (0.3 to 1.6 units). Place them by bounding box, not by origin.
-
 Style
-- Five art styles are mixed. Ultimate Monsters are big-eyed cartoon creatures. Ultimate Animated Character figures (goblin, knight, witch) have flat black faces and no texture. RPG Characters (cleric, wizard) are textured and faceless. KayKit pieces are chunky with a shared palette texture. The poly.pizza humans (NPCs, king) have realistic proportions.
-- Tint multiplies the existing colours. On the brightly coloured Ultimate Monsters a dark tint gives a muddy result; replacing `material.color` or adding emissive works better there.
+- Art styles are mixed. The creatures are flat-shaded and vertex-coloured. KayKit pieces are chunky with a shared palette texture. The poly.pizza humans (NPCs) have realistic proportions. The village pack is hand-painted.
 
 Environment
 - The three town buildings left from the hex strategy kit (`church.glb`, `blacksmith.glb`, `blacksmith_forge.glb`) are miniatures without interiors, doors too small to measure. Their scale factors target overall building height, not a 2 m door. Only `blacksmith_forge.glb` is modelled at walk-up scale.
@@ -295,11 +314,8 @@ Sources not used
 
 Checks not done
 - Files were loaded with glTF-Transform (`_tools/validate.mjs`), not with Three.js GLTFLoader in a browser. The only extension in use is `KHR_materials_unlit` (3 files), which GLTFLoader supports.
-- No model was rendered. Choices rest on pack preview images, poly.pizza thumbnails and file names. Environment and prop descriptions are from file names and bounds.
-- Scale factors come from rest-pose bounds. Attack and death poses extend beyond them.
-
-Size
-- `skeleton_warrior.glb` is 4.6 MB because it carries 95 clips. Removing unused clips would save about 4 MB.
+- Environment and prop descriptions are from file names and bounds.
+- Scale factors of the pack files come from rest-pose bounds.
 
 ## Fantastic Village Pack (`client/public/models/village/`)
 

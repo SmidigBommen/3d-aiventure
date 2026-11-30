@@ -39,9 +39,11 @@ implementer builds the change, and it is merged and deployed when every gate pas
    the DOM stay thin. A work item's acceptance tests can only reach the first kind and the API.
 7. **Models** are files under `client/public/models/`, listed with source and licence in
    `MODELS.md`. A creature without a fitting model uses the nearest one with a tint and a scale,
-   recorded in the same table. They are CC0, with one exception the owner added on 2026-11-28:
-   the Fantastic Village Pack in `client/public/models/village/` (Fab Standard License, see
-   `licenses/fantastic-village-pack.txt`). No other licences.
+   recorded in the same table. They are CC0, with two exceptions. The owner added the first on
+   2026-11-28: the Fantastic Village Pack in `client/public/models/village/` (Fab Standard License,
+   see `licenses/fantastic-village-pack.txt`). The second: the creature models in
+   `client/public/models/creatures/` are made for this game by its owner and belong to the project;
+   they are not CC0 pack files, and every monster and boss has one of its own. No other licences.
 8. **The smoke test grows with the game.** `execution/smoke.mjs` walks through what exists in a
    real browser and saves a screenshot per step. Each work item extends it to cover what it adds.
    The page exposes `window.__aiv` for it: read-only state plus actions that go through the same
@@ -261,14 +263,18 @@ tools/                           balance simulator, campaign playthrough, model 
   per boss: a level 20 character of 9999 hit points and every other boss defeated, the eight area bosses from the
   introduction, Lady Vex on the road from Rivermeet to the Windswept Plains; screenshots `boss-<slug>-fight` after
   the first turn and `boss-<slug>-victory`; after the first turn the boss is set to 1 hit point and the d20 to 20;
-  a victory that completes the campaign is followed through the ending). It writes `<out>/tour.json` (`areas`,
-  `bosses`) and fails unless that has 51 distinct areas and 9 victories. With `--url` it prints that both are
+  a victory that completes the campaign is followed through the ending) and the creatures (`creatureStand`, once
+  per monster race: planted in the first area the campaign gives it, `creature-<slug>` with its model and `Idle`
+  playing; `boss-<slug>-start` shows each boss as its fight opens; for the Stone Golem, the Blighted Dryad and Khal
+  Toruun `-attack` is taken while `Attack` plays and `-death` once `Death` is held). It writes `<out>/tour.json`
+  (`areas`, `creatures`, `bosses`) and fails unless that has 51 distinct areas, 12 races and 9 victories. With `--url` it prints that both are
   skipped. `walkTo` takes a point `{x, z, name}` as well as a slot.
 - **The smoke test has two parts that share nothing**: `walk` (one character through everything else) and `tour`.
   `--serve` without `--part` runs both at once, each as a process with a server and data folder of its own, and
   fails when either fails; `--part walk` or `--part tour` runs one. While working on a change, run the part that
   shows it; run both once before handing off. The screenshots of the tour are named `tNN-...`.
-- **The tour runs on four browsers at once** (`inParallel`): one after the other the 17 jobs take eight minutes.
+- **The tour runs on four browsers at once** (`inParallel`): one after the other the 17 jobs of the areas and the bosses
+  alone take eight minutes, and the 12 of the creatures come on top.
   Each worker is a browser with a session of its own (a character made with
   `POST /api/new-game`) and the view of `WORKER_VIEW`: the layout of the walk-through at 0.625 of its pixels
   (screenshots of 800 x 450), because the software renderers share the processor. Inside a job `page` is the worker's page and `editSession` edits the worker's
@@ -340,7 +346,8 @@ tools/                           balance simulator, campaign playthrough, model 
   the map's last answer or from one `GET /api/travel` per page load (`cardFor`). A gate inside a location shows
   the plain text.
 - **`window.__aiv`**: `sound` (`unlocked`, `settings`, `cues`, `count`, `ambience`), `monster` (`x`, `z`, `yaw`,
-  `noticed`, or null when the area shows no monster), `vignette` and `loadingCard`.
+  `noticed`, `model`, `clip`, or null when the area shows no monster), `creature` (null, or what a fight draws:
+  `model`, `clip`, and `ended` once a clip played once is held on its last frame), `vignette` and `loadingCard`.
 - **Frame time**: `execution/frames.mjs` measures the 95th percentile of the frame time over 5 s in four
   reference scenes (`town`, `wilderness`, `dungeon`, `fight`) and compares with `execution/frame_baseline.json`,
   recorded on commit `4fbc1f5`; the limit is 16.7 ms or 1.2 times the baseline. **The frame time fails nothing**:
@@ -480,8 +487,19 @@ tools/                           balance simulator, campaign playthrough, model 
 - **`client/src/world/contents.ts`** (pure): `interactionAt(pos, layout, contents)` (what is within
   3 m, its prompt, `auto` for a monster within 1.2 m, `locked` for a barred boss), `contentSolids`
   (the event object and the boss block), and the tables `CREATURES` (race or boss id to model,
-  scale, tint, opacity), `EVENT_OBJECTS` (object kind to model and height) and `SEARCH_MARKERS`.
+  scale, opacity), `EVENT_OBJECTS` (object kind to model and height) and `SEARCH_MARKERS`.
   `MODELS.md` has the same tables.
+- **The creatures** are the 21 models made for this game, one per race and boss: vertex colours, a
+  material `surface` and one emissive material per glow colour, the clips `Idle`, `Attack`, `Hurt`,
+  `Death`, the origin on the ground. `CREATURES` gives no tint and no emissive colour, and no code adds
+  a glow, a tint or a light to a creature: a glow is one power of the story (woods `#63ff6e`, fire
+  `#ff3d14`, water `#2f9bff`, air `#d6f1ff`, earth `#ffc23a`, void `#9a5cff`). `toFigure` in
+  `modelLoader.ts` leaves a figure's materials as the file has them; `standModel` in `contentScene.ts`
+  places a figure with clips by its origin (five float in their clips). `client/src/world/creatures.test.ts`
+  loads the files with the glTF loader and puts them through `standModel` and `buildBattleScene`: clip
+  names, colours and glow, placement, the held last frame of `Death`, and `CREATURE_REACH`.
+  `vitest.config.ts` lets a test import a `.glb` (`?inline`). The `spirit` event object is the pack's
+  `npcs/ghost`.
 - **`client/src/world/contentScene.ts`** draws the contents on the slots: figures from
   `loadFigures` (a copy of the file's scene, skinned, playing its idle clip), name plates as
   sprites, the glow of an event object. `main.ts` rebuilds it when the contents change, walks in the
@@ -595,7 +613,8 @@ tools/                           balance simulator, campaign playthrough, model 
   loads with an event pending, the area is entered and the panel opened from `GET /api/event`.
 - **Boss fight on screen**: `#battle-monster` gets the classes `boss` and `enraged`, the title and
   `#battle-taunt`; at the banner cue of an `enrage` event `#battle-enrage` shows the line for 2.5 s and
-  `battleScene.setEnraged` gives the model its rage look; the result panel shows `victoryLines` as
+  `battleScene.setEnraged` gives the model its rage look (larger and pulsing in size; its colours and
+  glow stay the file's); the result panel shows `victoryLines` as
   `.boss-line[data-kind]` (the defeat text before the rewards, the rest after).
 - **Lady Vex's ambush** is started by `POST /api/travel` only and fought on the road ("Travel,
   journal, compass and the ending" above).
@@ -630,10 +649,15 @@ tools/                           balance simulator, campaign playthrough, model 
   event, 0.9 s for the loser's fall, never more than 6 s (a longer turn is played faster).
   `inputAt` is when input opens again. `client/src/battle/fx.ts` (pure) gives each of the 23
   effect keys a colour and a particle pattern.
-- **`client/src/world/contents.ts`** also holds `CREATURE_CLIPS` (clip names per model, as in
-  `MODELS.md`), `creatureMotion(model, slot)` (the clip, or the fallback motion `lunge`, `shake`,
-  `sink`) and `battleStance(from, slot, layout)`: 2.5 m in front of the monster on the side the
-  player came from, or the nearest free point 1.5 to 2.5 m from it.
+- **`client/src/world/contents.ts`** also holds `CREATURE_CLIPS` (the four clip names per model, as in
+  `MODELS.md`), `creatureMotion(model, slot)` (the clip; the fallback motions `lunge`, `shake`, `sink`
+  are for a model outside the table, which no creature is), `CREATURE_REACH` (how far each model comes
+  from its origin in any clip, in front and behind; `creatureReach(model, scale)`) and
+  `battleStance(from, slot, layout, reach)`: `stanceDistance(reach)` in front of the monster (2.5 m,
+  or 0.4 m beyond what reaches further) on the side the player came from, or the nearest free point
+  around it. A side on which the creature's front or back would lie in a wall (`bodyClear`) is passed
+  over, and the player never stands within its reach while there is room. `Death` is played once and
+  held on its last frame; nothing sinks or fades.
 - **`client/src/battle/battleScene.ts`** draws the fight: the monster where the view's `place`
   puts it (`fightSlot`) with its clips, particles per effect key, what flies for a ranged hit, and
   the offsets of the player's eye (lunge, rise, shake, sidestep, fall). `battle/panel.ts` fills

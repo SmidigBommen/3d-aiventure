@@ -3,13 +3,14 @@ import bosses from '../../../json/bosses.json';
 import campaign from '../../../json/campaign.json';
 import eventObjects from '../../../json/event_objects.json';
 import events from '../../../json/events.json';
+import { bossLook } from '../battle/boss';
 import type { Vec2 } from '../input/movement';
 import { isFree } from './collision';
 import {
-  BATTLE_DISTANCE, BOSS_SCALE, CONTACT_RANGE, CREATURES, CREATURE_CLIPS, EVENT_OBJECTS, PROMPT_RANGE, SEARCH_MARKERS, battleStance, contentSolids,
-  creatureLook, creatureMotion, interactionAt, objectLook, type AreaContents,
+  BATTLE_DISTANCE, BOSS_SCALE, CONTACT_RANGE, CREATURES, CREATURE_CLIPS, EVENT_OBJECTS, PROMPT_RANGE, SEARCH_MARKERS, STANCE_ROOM, battleStance, bodyClear,
+  contentSolids, creatureLook, creatureMotion, creatureReach, interactionAt, objectLook, stanceDistance, type AreaContents,
 } from './contents';
-import { dressArea } from './dressing';
+import { ROAD_SPEC, dressArea } from './dressing';
 import { MANIFEST, campaignDressSpecs, madeUpSpecs, triggerZone } from './dressingkit';
 import { buildLayout, spawnPoint, type AreaLayout, type Box, type ContentSlots } from './layout';
 import { distanceToBox, gatePointOf } from './testkit';
@@ -237,10 +238,13 @@ describe('the tables', () => {
       expect(Object.keys(MANIFEST), key).toContain(look.model);
       expect(look.scale).toBeGreaterThan(0);
       expect(look.opacity > 0 && look.opacity <= 1).toBe(true);
+      // The colours are in the files.
+      expect([look.tint, look.emissive], key).toEqual([null, null]);
     }
     expect(Object.keys(CREATURES).length).toBe(21);
-    expect(CREATURES['Wind Specter']).toEqual({ model: 'creatures/ghost', scale: 0.59, tint: '#bfe8ff', opacity: 0.6, emissive: null });
-    expect(CREATURES['Crystal Golem'].emissive).toBe('#1a4a66');
+    expect(new Set(Object.values(CREATURES).map((look) => look.model)).size).toBe(21);
+    expect(CREATURES['Wind Specter']).toEqual({ model: 'creatures/spirit_specter', scale: 1, tint: null, opacity: 0.75, emissive: null });
+    expect(CREATURES['Primordial Earth Elemental']).toEqual({ model: 'creatures/golem_mountain', scale: 1.5, tint: null, opacity: 1, emissive: null });
     expect(creatureLook('no such thing')).toBe(CREATURES.Goblin);
     expect(creatureLook('toString')).toBe(CREATURES.Goblin);
     expect(BOSS_SCALE).toBe(1.25);
@@ -264,22 +268,20 @@ describe('the tables', () => {
 describe('creature clips', () => {
   it('name the clips of every creature model', () => {
     const models = [...new Set(Object.values(CREATURES).map((look) => look.model))];
-    expect(models).toHaveLength(19);
+    expect(models).toHaveLength(21);
     expect(Object.keys(CREATURE_CLIPS).sort()).toEqual([...models].sort());
-    expect(CREATURE_CLIPS['creatures/goblin']).toEqual({ idle: 'Idle', attack: 'SwordSlash', hurt: 'RecieveHit', death: 'Death' });
-    expect(CREATURE_CLIPS['creatures/giant'].death).toBe('EnemyArmature|EnemyArmature|EnemyArmature|Death');
-    expect(CREATURE_CLIPS['creatures/snake']).toEqual({ idle: 'SnakeArmature|Snake_Idle', attack: 'SnakeArmature|Snake_Attack', hurt: null, death: null });
-    expect(CREATURE_CLIPS['creatures/robot'].hurt).toBeNull();
-    expect(CREATURE_CLIPS['creatures/tree_spirit'].death).toBeNull();
+    for (const model of models) expect(CREATURE_CLIPS[model], model).toEqual({ idle: 'Idle', attack: 'Attack', hurt: 'Hurt', death: 'Death' });
   });
 
-  it('fall back to moving the model when a clip is missing', () => {
-    expect(creatureMotion('creatures/goblin', 'attack')).toEqual({ clip: 'SwordSlash' });
-    expect(creatureMotion('creatures/snake', 'hurt')).toEqual({ motion: 'shake' });
-    expect(creatureMotion('creatures/snake', 'death')).toEqual({ motion: 'sink' });
-    expect(creatureMotion('creatures/tree_spirit', 'death')).toEqual({ motion: 'sink' });
-    expect(creatureMotion('creatures/robot', 'hurt')).toEqual({ motion: 'shake' });
+  it('play a clip for every creature, and move only a model that is not in the table', () => {
+    for (const model of Object.keys(CREATURE_CLIPS)) {
+      for (const [slot, clip] of [['idle', 'Idle'], ['attack', 'Attack'], ['hurt', 'Hurt'], ['death', 'Death']] as const) {
+        expect(creatureMotion(model, slot), model).toEqual({ clip });
+      }
+    }
     expect(creatureMotion('creatures/nobody', 'attack')).toEqual({ motion: 'lunge' });
+    expect(creatureMotion('creatures/nobody', 'hurt')).toEqual({ motion: 'shake' });
+    expect(creatureMotion('creatures/nobody', 'death')).toEqual({ motion: 'sink' });
     expect(creatureMotion('toString', 'idle')).toEqual({ motion: 'none' });
     expect(creatureMotion('constructor', 'death')).toEqual({ motion: 'sink' });
   });
@@ -317,6 +319,85 @@ describe('battle stance', () => {
     }
     expect(cases).toBeGreaterThan(300);
     expect(moved).toBeGreaterThan(0);
+  });
+
+  it('stands beyond the reach of every creature the campaign puts there, and turns its body out of the walls', () => {
+    const areas = campaign.acts.flatMap((act) => act.locations.flatMap((loc) => loc.areas.map((a) => ({ ...(a as { monster_types?: string[]; boss?: string }), at: `${loc.name}/${a.id}` }))));
+    let cases = 0;
+    let further = 0;
+    let turned = 0;
+    const check = (name: string, key: string, scale: number, slot: Vec2, froms: Vec2[], layout: AreaLayout): void => {
+      const reach = creatureReach(creatureLook(key).model, scale);
+      const far = stanceDistance(reach);
+      expect(far, key).toBeGreaterThanOrEqual(Math.max(BATTLE_DISTANCE, reach.front + STANCE_ROOM) - 1e-9);
+      for (const from of froms) {
+        const stance = battleStance(from, slot, layout, reach);
+        const d = between(stance, slot);
+        const what = `${name} ${key}: ${d} m`;
+        expect(isFree(stance, layout), what).toBe(true);
+        expect(facesSlot(stance, slot), what).toBeLessThan(1e-6);
+        // Not inside the player: what reaches furthest towards them ends short of where they stand.
+        expect(d, what).toBeGreaterThan(reach.front);
+        expect(d, what).toBeLessThanOrEqual(far + 1e-6);
+        // Not inside a wall, in front or behind: the creature looks at the player.
+        expect(bodyClear(slot, (stance.x - slot.x) / d, (stance.z - slot.z) / d, reach, layout), what).toBe(true);
+        const length = between(from, slot);
+        if (length > 1e-6) {
+          const unit = { x: (from.x - slot.x) / length, z: (from.z - slot.z) / length };
+          const straight = { x: slot.x + unit.x * far, z: slot.z + unit.z * far };
+          if (isFree(straight, layout) && bodyClear(slot, unit.x, unit.z, reach, layout)) expect(between(stance, straight), what).toBeLessThan(1e-9);
+          else if (isFree(straight, layout)) turned += 1;
+        }
+        if (far > BATTLE_DISTANCE + 1e-9) further += 1;
+        cases += 1;
+      }
+    };
+    for (const { name, dressing } of CAMPAIGN) {
+      const layout = dressing.layout;
+      const slots = layout.slots as ContentSlots;
+      const area = areas.find((a) => a.at === name) as { monster_types?: string[]; boss?: string };
+      const spawns = [spawnPoint(layout, null), ...layout.gates.map((g) => spawnPoint(layout, g.exitId))];
+      // A monster is met from anywhere around it; a boss from where one can walk up to it.
+      const around = (slot: Vec2): Vec2[] => [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({ x: slot.x + Math.cos(k * Math.PI / 4) * 1.2, z: slot.z + Math.sin(k * Math.PI / 4) * 1.2 }));
+      for (const race of area.monster_types ?? []) check(name, race, CREATURES[race].scale, slots.monster, [...spawns, ...around(slots.monster)], layout);
+      if (area.boss && slots.boss) {
+        const hot = bossLook(area.boss, true);
+        const walk = { ...layout, props: [...layout.props, ...contentSolids(slots, { ...FULL, event: null }).map((box) => ({ ...box, kind: 'model' as const }))] };
+        check(name, area.boss, hot.scale * (1 + hot.pulse), slots.boss, [...spawns, ...around(slots.boss)], walk);
+      }
+    }
+    // Lady Vex, on the road.
+    const road = dressArea(buildLayout(ROAD_SPEC), ROAD_SPEC).layout;
+    const vex = bossLook('Lady Vex', true);
+    check('the road', 'Lady Vex', vex.scale * (1 + vex.pulse), (road.slots as ContentSlots).monster, [spawnPoint(road, null)], road);
+    expect(cases).toBeGreaterThan(800);
+    expect(further).toBeGreaterThan(100);
+    expect(turned).toBeGreaterThan(0);
+  });
+
+  it('keeps the old distance for what reaches no further, and passes over a side that puts the tail in a wall', () => {
+    const layout = { ...buildLayout({ location: 'Nowhere', type: 'wilderness', id: 'field', exits: [] }), props: [] };
+    const slot = { x: 0, z: 0 };
+    expect(stanceDistance()).toBe(BATTLE_DISTANCE);
+    expect(stanceDistance({ front: 1, back: 3 })).toBe(BATTLE_DISTANCE);
+    expect(stanceDistance({ front: 3, back: 0 })).toBeCloseTo(3 + STANCE_ROOM, 10);
+    expect(battleStance({ x: 0, z: 6 }, slot, layout, { front: 3, back: 1.9 })).toMatchObject({ x: 0, z: 3 + STANCE_ROOM });
+    // A rock 2 m behind the creature as seen from the south: its 2.5 m coil would lie in it.
+    const rock = { ...layout, props: [{ x: 0, z: -2, halfX: 0.4, halfZ: 0.4, height: 1, kind: 'model' as const }] };
+    const coil = { front: 1.85, back: 2.5 };
+    expect(bodyClear(slot, 0, 1, coil, rock)).toBe(false);
+    expect(bodyClear(slot, 0, 1, { front: 1.85, back: 1.2 }, rock)).toBe(true);
+    expect(battleStance({ x: 0, z: 6 }, slot, rock)).toMatchObject({ x: 0, z: BATTLE_DISTANCE });
+    const stance = battleStance({ x: 0, z: 6 }, slot, rock, coil);
+    const d = between(stance, slot);
+    expect(d).toBeCloseTo(BATTLE_DISTANCE, 6);
+    expect(stance.x).not.toBe(0);
+    expect(stance.z).toBeGreaterThan(0);
+    expect(bodyClear(slot, stance.x / d, stance.z / d, coil, rock)).toBe(true);
+    expect(isFree(stance, rock)).toBe(true);
+    // Rocks all around: no side keeps the coil out, so the side the player came from is kept.
+    const ring = { ...layout, props: Array.from({ length: 36 }, (_, k) => ({ x: Math.cos(k * Math.PI / 18) * 1.8, z: Math.sin(k * Math.PI / 18) * 1.8, halfX: 0.25, halfZ: 0.25, height: 1, kind: 'model' as const })) };
+    expect(battleStance({ x: 0, z: 6 }, slot, ring, { front: 1, back: 2.5 })).toMatchObject({ x: 0, z: 2.5 });
   });
 
   it('stands on the side the player came from, or as near to it as is free', () => {

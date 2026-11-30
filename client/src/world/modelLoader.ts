@@ -218,13 +218,21 @@ export function loadModel(key: string): Promise<Model | null> {
   return pending;
 }
 
+/**
+ * A loaded file as a figure. Its materials are the file's own, untouched: a creature keeps its vertex colours, its
+ * glow and the normals it was modelled with (scenery is made matt in `toModel`; a figure is not).
+ */
+export function toFigure(gltf: Pick<GLTF, 'scene' | 'animations'>): Figure {
+  return { instance: () => cloneSkinned(gltf.scene), clips: gltf.animations };
+}
+
 /** The models with these keys as figures: creatures and whatever else stands alone. A failed one is null. */
 export async function loadFigures(keys: Iterable<string>): Promise<Map<string, Figure | null>> {
   const unique = [...new Set(keys)];
   const loaded = await Promise.all(unique.map(loadFile));
   return new Map(unique.map((key, i): [string, Figure | null] => {
     const gltf = loaded[i];
-    return [key, gltf ? { instance: () => cloneSkinned(gltf.scene), clips: gltf.animations } : null];
+    return [key, gltf ? toFigure(gltf) : null];
   }));
 }
 
