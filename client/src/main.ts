@@ -30,7 +30,7 @@ import { buildTitleScene } from './titleScene';
 import {
   fade, hideHud, hideNotice, hideTitle, showHud, showLoading, showMenu, showMuted, showNotice, showPrompt, showRoadHud, showTitle, showVignette, unhideTitle, veil,
 } from './ui';
-import { buildAreaScene, type AreaScene } from './world/areaScene';
+import { buildAreaScene, type AreaScene, type World } from './world/areaScene';
 import { airFor } from './world/atmosphere';
 import {
   ARRIVAL_SECONDS, LOADING_CARD_SECONDS, arrivalTitle, endingSteps, loadingCard, travelChoiceForKey, travelChoices,
@@ -49,7 +49,8 @@ import { ROAD_SPEC, dressArea, dressSpecOf, type Dressing, type Placement } from
 import { choiceForKey, type EventResult, type EventView } from './world/event';
 import { bindBossIntro, bindEventPanel, renderEvent, renderEventResult, showBossIntro, showEventPanel } from './world/eventPanel';
 import { EYE_HEIGHT, buildLayout, hash, spawnPoint, type AreaLayout, type Gate } from './world/layout';
-import { loadFigures, loadModels, modelErrors, textureKeys, type Figure } from './world/modelLoader';
+import { loadFigures, loadModels, loadPicture, modelErrors, textureKeys, type Figure, type Model } from './world/modelLoader';
+import { surroundFor, type Surround } from './world/surround';
 import { panelForKey, type InventoryView, type PanelKind, type SheetView } from './world/sheet';
 import { bindSheetPanels, renderInventory, renderSheet, showSheetPanel, type PanelMessage } from './world/sheetPanel';
 import { haggleFeedback, killAnnouncement, readyCount, tabForKey, type ShopTab, type ShopView } from './world/shop';
@@ -134,7 +135,10 @@ declare global {
       readonly menuOpen: boolean;
       readonly loading: boolean;
       readonly modelErrors: string[];
-      readonly textures: string[]; // the addresses of the village pack's images asked for so far, each once
+      readonly textures: string[]; // the addresses of the images asked for so far (the village pack's, the sky and ground pictures), each once
+      readonly sky: string | null; // the address of the sky picture that is the scene's background, or null
+      readonly surround: Surround | null; // what lies around the area on screen: ground, hills, back rows; null under a ceiling
+      readonly backRows: number; // how many models of the back rows the scene draws
       readonly dressing: Dressing | null;
       readonly triangles: number;
       readonly contents: AreaContents | null;
@@ -258,7 +262,7 @@ let lastLocation: string | null = null; // the location whose area was last ente
 let cardView: TravelView | null = null; // the travel view the cards are read from
 let cardAsked = false; // asked for once per page load
 let card: { title: string; text: string } | null = null;
-const eye = new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 400);
+const eye = new THREE.PerspectiveCamera(settings.fov, 1, 0.1, 1200); // the hills go on for 360 m past the boundary (surround.ts)
 eye.rotation.order = 'YXZ';
 
 let screen: Screen = 'title';
@@ -266,6 +270,7 @@ let state: WorldState | null = null;
 let layout: AreaLayout | null = null;
 let walkLayout: AreaLayout | null = null; // `layout` with what the contents block added
 let dressing: Dressing | null = null;
+let surround: Surround | null = null; // what lies around the area on screen (null under a ceiling)
 let area: AreaScene | null = null;
 let things: ContentScene | null = null; // what the area holds, drawn
 let busy = false; // an engage, a search or an arrival is on its way to the server
@@ -399,6 +404,9 @@ window.__aiv = {
   get loading() { return loading; },
   get modelErrors() { return modelErrors(); },
   get textures() { return textureKeys(); },
+  get sky() { return shown() ? area?.sky() ?? null : null; },
+  get surround() { return shown() ? surround : null; },
+  get backRows() { return shown() ? area?.backRows() ?? 0 : 0; },
   get dressing() { return shown() ? dressing : null; },
   get triangles() { return triangles; },
   get contents() { return shown() ? contentsOf(state) : null; },
@@ -489,6 +497,7 @@ function leaveWorld(): void {
   layout = null;
   walkLayout = null;
   dressing = null;
+  surround = null;
   busy = false;
   showPrompt(null);
   hideNotice();
@@ -558,9 +567,10 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
   setLoading(true, shownCard);
   const spec = dressSpecOf({ location: next.location, area: next.area, exits: next.exits });
   const dressed = dressArea(buildLayout(spec), spec);
+  const around = surroundFor(dressed.layout, spec);
   // A model that fails to load comes back as null and is drawn as a box.
-  const [models, figures] = await Promise.all([
-    loadModels(dressed.placements.map((p) => p.model)),
+  const [[models, world], figures] = await Promise.all([
+    loadScenery(dressed, around),
     loadFigures(contentModels(dressed.layout, contentsOf(next), landmarkOf(dressed))),
     shownCard ? wait(LOADING_CARD_SECONDS * 1000) : null,
   ]);
@@ -568,9 +578,10 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
   things?.dispose();
   things = null;
   area?.dispose();
-  area = buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type));
+  area = buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type), world);
   layout = dressed.layout;
   dressing = dressed;
+  surround = around;
   road = false;
   ambush = null;
   state = next;
@@ -586,6 +597,19 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
 }
 
 /**
+ * The models of a dressing and of what lies around it, and the pictures of the sky and the ground. A model or a
+ * picture that fails to load comes back as null (and is in `modelErrors`): the scene is then built without it.
+ */
+async function loadScenery(dressed: Dressing, around: Surround | null): Promise<[Map<string, Model | null>, World | null]> {
+  const sky = dressed.mood.picture;
+  const [models, pictures] = await Promise.all([
+    loadModels([...dressed.placements, ...(around?.rows ?? [])].map((p) => p.model)),
+    around ? Promise.all([sky ? loadPicture(sky) : null, loadPicture(around.ground.picture), loadPicture(around.path.picture)]) : null,
+  ]);
+  return [models, around && pictures ? { surround: around, sky: pictures[0], ground: pictures[1], path: pictures[2] } : null];
+}
+
+/**
  * Builds the road an ambush is fought on, in place of the area: the dressing of ROAD_SPEC with a dirt road from
  * the player's place through the monster's. `next` is the state the server holds, which is the destination already.
  */
@@ -594,14 +618,16 @@ async function enterRoad(next: WorldState): Promise<void> {
   setLoading(true);
   if (screen === 'title') hideTitle();
   const dressed = dressArea(buildLayout(ROAD_SPEC), ROAD_SPEC);
-  const models = await loadModels(dressed.placements.map((p) => p.model));
+  const start = spawnPoint(dressed.layout, null);
+  const foe = dressed.layout.slots?.monster ?? { x: start.x, z: start.z - 1 };
+  const around = surroundFor(dressed.layout, ROAD_SPEC, { from: start, to: foe });
+  const [models, world] = await loadScenery(dressed, around);
   if (mine !== entry) return;
   things?.dispose();
   things = null;
   area?.dispose();
-  const start = spawnPoint(dressed.layout, null);
-  const foe = dressed.layout.slots?.monster ?? { x: start.x, z: start.z - 1 };
-  area = buildAreaScene(dressed, [], models, { from: start, to: foe }, airFor(ROAD_SPEC.location, ROAD_SPEC.type));
+  area = buildAreaScene(dressed, [], models, { from: start, to: foe }, airFor(ROAD_SPEC.location, ROAD_SPEC.type), world);
+  surround = around;
   gait = startGait();
   layout = dressed.layout;
   dressing = dressed;

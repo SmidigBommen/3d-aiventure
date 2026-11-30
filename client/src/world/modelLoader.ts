@@ -3,6 +3,9 @@ import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { isVillage, modelUrl, onceCache, textureUrl } from './village';
 
+const SKY_FOLDER = '/world/sky/';
+const GROUND_FOLDER = '/world/ground/';
+
 // Loads the models under /models. Every file is asked for at most once per page load, also when it
 // failed; the geometry and materials of a loaded model are shared by everything drawn from it.
 // A model of the village pack is a .gltf with a .bin beside it and images it shares with the other
@@ -35,13 +38,26 @@ const errors: string[] = [];
 // --- the village pack: shared images, shared materials ---------------------------------------------
 
 const textureLoader = new THREE.TextureLoader();
-/** One texture per image of the pack, by its address. An image that cannot be loaded is recorded and gives null. */
+/**
+ * One texture per image, by its address: the images of the pack and the world's pictures (sky and ground).
+ * An image that cannot be loaded is recorded and gives null.
+ */
 const textures = onceCache<THREE.Texture | null>((url) => textureLoader.loadAsync(url).then(
   (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.flipY = false; // as glTF has it
+    texture.userData.url = url;
+    if (url.startsWith(SKY_FOLDER)) {
+      // A panorama: the scene's background, the horizon on its middle row.
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      return texture;
+    }
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
+    if (url.startsWith(GROUND_FOLDER)) {
+      texture.anisotropy = 4; // the ground is seen at a flat angle
+      return texture;
+    }
+    texture.flipY = false; // as glTF has it
     // One mip level per sample instead of two: half the texture reads in the software renderer, and no visible difference at this style.
     texture.minFilter = THREE.LinearMipmapNearestFilter;
     return texture;
@@ -52,7 +68,15 @@ const textures = onceCache<THREE.Texture | null>((url) => textureLoader.loadAsyn
   },
 ));
 
-/** The addresses of the pack's images asked for since the page was opened, in the order first asked. */
+/**
+ * A picture of the world (a sky or a ground texture), from the cache the pack's images are in: asked for once
+ * per page load. Null when it cannot be loaded; its address is then in `modelErrors()`.
+ */
+export function loadPicture(url: string): Promise<THREE.Texture | null> {
+  return textures.get(url);
+}
+
+/** The addresses of the images asked for since the page was opened (the pack's and the world's pictures), in the order first asked. */
 export function textureKeys(): string[] {
   return textures.keys();
 }
