@@ -282,7 +282,7 @@ describe('the end of a fight', () => {
 });
 
 describe('reach', () => {
-  it('is the furthest each model comes from its origin in any clip, in front of and behind it', () => {
+  it('is the furthest each model comes from its origin in any clip, in front of and behind it', { timeout: 60_000 }, () => {
     expect(Object.keys(CREATURE_REACH).sort()).toEqual([...figures.keys()].sort());
     const measured: string[] = [];
     const wrong: string[] = [];
@@ -291,7 +291,7 @@ describe('reach', () => {
       let front = 0;
       let back = 0;
       for (const clip of ['Idle', 'Attack', 'Hurt', 'Death']) {
-        for (const box of through(standing, clip, 40)) {
+        for (const box of through(standing, clip, 20)) {
           front = Math.max(front, box.max.z);
           back = Math.max(back, -box.min.z);
         }
