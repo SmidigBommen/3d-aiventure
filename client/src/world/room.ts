@@ -95,7 +95,7 @@ export const ROOMS: Record<string, { model: string; data: RoomData }> = {
 };
 
 /** The sky pictures of the open rooms: the files client/public/world/room_sky/<name>.jpg (room.test.ts compares with the folder). */
-export const ROOM_SKIES = ['watchtower', 'watchtower_peak'];
+export const ROOM_SKIES = ['watchtower', 'watchtower_peak', 'coast'];
 
 export const DOOR_SPAWN_DISTANCE = 1.5; // m from a door to where one stands after coming through it
 export const SPAWN_DOOR_RANGE = 4; // m: a spawn this near to a door is where one came in through it

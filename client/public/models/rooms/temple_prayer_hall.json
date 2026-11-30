@@ -1,0 +1,406 @@
+{
+ "name": "temple_prayer_hall",
+ "size": {
+  "x": 20.0,
+  "y": 9.0,
+  "z": 26.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 9.0,
+  "south": 9.0,
+  "east": 9.0,
+  "west": 9.0
+ },
+ "doors": [
+  {
+   "to": "temple_entrance",
+   "kind": "arch",
+   "wall": "south",
+   "x": 0.0,
+   "z": 13.0,
+   "width": 2.4,
+   "height": 3.6,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  },
+  {
+   "to": "inner_sanctum",
+   "kind": "arch",
+   "wall": "north",
+   "x": 0.0,
+   "z": -13.0,
+   "width": 3.0,
+   "height": 4.4,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "to": "underwater_passage",
+   "kind": "stairs_down",
+   "wall": "east",
+   "x": 10.0,
+   "z": 6.0,
+   "width": 1.8,
+   "height": 2.6,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "column",
+   "x": -5.6,
+   "z": 10.4,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": 5.6,
+   "z": 10.4,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": -5.6,
+   "z": 5.2,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": 5.6,
+   "z": 5.2,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": -5.6,
+   "z": -0.0,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": 5.6,
+   "z": -0.0,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": -5.6,
+   "z": -5.2,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 2.2
+  },
+  {
+   "what": "column",
+   "x": 5.6,
+   "z": -5.2,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": -5.6,
+   "z": -10.4,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "column",
+   "x": 5.6,
+   "z": -10.4,
+   "halfX": 0.806,
+   "halfZ": 0.806,
+   "height": 9.0
+  },
+  {
+   "what": "fallen column",
+   "x": -7.6,
+   "z": -7.2,
+   "halfX": 1.444,
+   "halfZ": 1.361,
+   "height": 1.24
+  },
+  {
+   "what": "fallen column",
+   "x": -8.2,
+   "z": -3.6,
+   "halfX": 0.967,
+   "halfZ": 0.889,
+   "height": 1.24
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": 8.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": 6.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": 4.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": -4.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": 3.0,
+   "z": -4.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": -6.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": 3.0,
+   "z": -6.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": -3.0,
+   "z": -8.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "pew",
+   "x": 3.0,
+   "z": -8.0,
+   "halfX": 1.5,
+   "halfZ": 0.36,
+   "height": 1.0
+  },
+  {
+   "what": "font",
+   "x": 0.0,
+   "z": -0.0,
+   "halfX": 1.2,
+   "halfZ": 1.2,
+   "height": 1.2
+  },
+  {
+   "what": "statue of Dariel",
+   "x": -3.6,
+   "z": -11.4,
+   "halfX": 1.4,
+   "halfZ": 1.4,
+   "height": 6.4
+  },
+  {
+   "what": "statue of Dariel",
+   "x": 3.6,
+   "z": -11.4,
+   "halfX": 1.4,
+   "halfZ": 1.4,
+   "height": 6.4
+  },
+  {
+   "what": "brazier",
+   "x": -9.0,
+   "z": 2.6,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 1.2
+  },
+  {
+   "what": "brazier",
+   "x": -9.0,
+   "z": -7.8,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 1.2
+  },
+  {
+   "what": "brazier",
+   "x": -3.2,
+   "z": 11.6,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 1.2
+  },
+  {
+   "what": "rubble",
+   "x": 7.2,
+   "z": -8.4,
+   "halfX": 1.2,
+   "halfZ": 1.2,
+   "height": 0.6
+  },
+  {
+   "what": "urn",
+   "x": -9.2,
+   "z": 11.8,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  },
+  {
+   "what": "urn",
+   "x": -8.4,
+   "z": 12.0,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.7
+  },
+  {
+   "what": "urn",
+   "x": -9.2,
+   "z": -11.9,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  },
+  {
+   "what": "urn",
+   "x": -8.2,
+   "z": -12.0,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  }
+ ],
+ "lights": [
+  {
+   "what": "the font",
+   "x": 0.0,
+   "y": 2.0,
+   "z": -0.0,
+   "colour": "#2f9bff",
+   "strength": 26,
+   "reach": 15,
+   "flicker": false
+  },
+  {
+   "what": "chandelier",
+   "x": 0,
+   "y": 5.2,
+   "z": 7.0,
+   "colour": "#58e0d0",
+   "strength": 34,
+   "reach": 20,
+   "flicker": true
+  },
+  {
+   "what": "chandelier",
+   "x": 0,
+   "y": 5.2,
+   "z": -7.0,
+   "colour": "#58e0d0",
+   "strength": 34,
+   "reach": 20,
+   "flicker": true
+  },
+  {
+   "what": "sea-fire brazier",
+   "x": -9.0,
+   "y": 1.7,
+   "z": 2.6,
+   "colour": "#58e0d0",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "daylight through the roof",
+   "x": 7.2,
+   "y": 7.6,
+   "z": -8.4,
+   "colour": "#bfe8f0",
+   "strength": 30,
+   "reach": 16,
+   "flicker": false
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0,
+  "z": 10.8
+ },
+ "slots": {
+  "monster": {
+   "x": 0.2,
+   "z": 4.6
+  },
+  "event": {
+   "x": -8.0,
+   "z": 6.0
+  },
+  "search": {
+   "x": -7.6,
+   "z": -0.6
+  }
+ },
+ "ambient": {
+  "colour": "#9fc8d0",
+  "strength": 0.5
+ },
+ "water": [
+  {
+   "x0": 4.2,
+   "x1": 10.0,
+   "z0": -3.6,
+   "z1": 13.0,
+   "level": 0.1
+  },
+  {
+   "x0": 1.6,
+   "x1": 4.2,
+   "z0": 3.0,
+   "z1": 9.4,
+   "level": 0.1
+  }
+ ],
+ "triangles": 37506
+}

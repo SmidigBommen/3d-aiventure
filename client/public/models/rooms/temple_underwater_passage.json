@@ -1,0 +1,174 @@
+{
+ "name": "temple_underwater_passage",
+ "size": {
+  "x": 8.0,
+  "y": 3.8,
+  "z": 24.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 3.8,
+  "south": 3.8,
+  "east": 3.8,
+  "west": 3.8
+ },
+ "doors": [
+  {
+   "to": "prayer_hall",
+   "kind": "stairs_up",
+   "wall": "west",
+   "x": -4.0,
+   "z": 9.5,
+   "width": 1.8,
+   "height": 2.6,
+   "inward": {
+    "x": 1.0,
+    "z": -0.0
+   }
+  },
+  {
+   "to": "treasure_chamber",
+   "kind": "arch",
+   "wall": "east",
+   "x": 4.0,
+   "z": -9.5,
+   "width": 2.0,
+   "height": 2.8,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "rubble",
+   "x": -2.3,
+   "z": 1.5,
+   "halfX": 0.96,
+   "halfZ": 0.96,
+   "height": 0.6
+  },
+  {
+   "what": "sunken boat",
+   "x": 2.3,
+   "z": 4.2,
+   "halfX": 0.9,
+   "halfZ": 1.8,
+   "height": 0.7
+  },
+  {
+   "what": "fallen column",
+   "x": 1.2,
+   "z": -4.4,
+   "halfX": 1.417,
+   "halfZ": 0.768,
+   "height": 1.0
+  },
+  {
+   "what": "the head of a statue",
+   "x": -2.4,
+   "z": -7.4,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.6
+  },
+  {
+   "what": "urn",
+   "x": 3.3,
+   "z": -1.2,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  },
+  {
+   "what": "urn",
+   "x": 3.2,
+   "z": -7.6,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.7
+  }
+ ],
+ "lights": [
+  {
+   "what": "jellyfish",
+   "x": -1.4,
+   "y": 2.5,
+   "z": 6.4,
+   "colour": "#9fc8ff",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  },
+  {
+   "what": "jellyfish",
+   "x": 1.9,
+   "y": 2.8,
+   "z": 0.6,
+   "colour": "#58e0d0",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  },
+  {
+   "what": "jellyfish",
+   "x": -1.8,
+   "y": 2.4,
+   "z": -5.4,
+   "colour": "#58e0d0",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  },
+  {
+   "what": "jellyfish",
+   "x": 1.4,
+   "y": 2.7,
+   "z": -9.8,
+   "colour": "#9fc8ff",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  },
+  {
+   "what": "crystals",
+   "x": 2.4,
+   "y": 1.0,
+   "z": -10.4,
+   "colour": "#2f9bff",
+   "strength": 10,
+   "reach": 8,
+   "flicker": false
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -2.3,
+  "z": 9.5
+ },
+ "slots": {
+  "monster": {
+   "x": -0.2,
+   "z": 0.6
+  },
+  "event": {
+   "x": -1.6,
+   "z": -3.4
+  },
+  "search": {
+   "x": -1.6,
+   "z": -9.4
+  }
+ },
+ "ambient": {
+  "colour": "#4fa8c0",
+  "strength": 0.8
+ },
+ "fog": {
+  "colour": "#0f3a4a",
+  "near": 4.0,
+  "far": 26.0
+ },
+ "triangles": 25812
+}
