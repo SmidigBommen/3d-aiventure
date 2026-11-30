@@ -1,0 +1,322 @@
+{
+ "name": "watchtower_courtyard",
+ "size": {
+  "x": 20.0,
+  "y": 5.0,
+  "z": 18.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 13.0,
+  "south": 5.0,
+  "east": 5.0,
+  "west": 5.0
+ },
+ "doors": [
+  {
+   "to": "approach",
+   "kind": "gate",
+   "wall": "south",
+   "x": 0.0,
+   "z": 9.0,
+   "width": 2.6,
+   "height": 3.0,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  },
+  {
+   "to": "ground_floor",
+   "kind": "door",
+   "wall": "north",
+   "x": 0.0,
+   "z": -9.0,
+   "width": 1.6,
+   "height": 2.6,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "to": "stable",
+   "kind": "door",
+   "wall": "east",
+   "x": 10.0,
+   "z": 2.0,
+   "width": 1.8,
+   "height": 2.4,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "post",
+   "x": -8.8,
+   "z": 7.5,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": -8.8,
+   "z": 3.75,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": -8.8,
+   "z": -0.0,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": -8.8,
+   "z": -3.75,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": -8.8,
+   "z": -7.5,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": 8.8,
+   "z": 7.5,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": 8.8,
+   "z": 3.75,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": 8.8,
+   "z": -0.0,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": 8.8,
+   "z": -3.75,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "post",
+   "x": 8.8,
+   "z": -7.5,
+   "halfX": 0.12,
+   "halfZ": 0.12,
+   "height": 3.6
+  },
+  {
+   "what": "training dummy",
+   "x": -6.0,
+   "z": -2.5,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.9
+  },
+  {
+   "what": "training dummy",
+   "x": -6.0,
+   "z": 0.5,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.9
+  },
+  {
+   "what": "training dummy",
+   "x": -3.5,
+   "z": -1.0,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.9
+  },
+  {
+   "what": "archery butt",
+   "x": 6.5,
+   "z": -8.4,
+   "halfX": 0.65,
+   "halfZ": 0.4,
+   "height": 1.8
+  },
+  {
+   "what": "archery butt",
+   "x": 4.5,
+   "z": -8.4,
+   "halfX": 0.65,
+   "halfZ": 0.4,
+   "height": 1.8
+  },
+  {
+   "what": "weapon rack",
+   "x": -9.55,
+   "z": -5.5,
+   "halfX": 0.3,
+   "halfZ": 0.85,
+   "height": 1.7
+  },
+  {
+   "what": "weapon rack",
+   "x": -9.55,
+   "z": 3.0,
+   "halfX": 0.3,
+   "halfZ": 0.85,
+   "height": 1.7
+  },
+  {
+   "what": "well",
+   "x": 5.5,
+   "z": 3.5,
+   "halfX": 1.05,
+   "halfZ": 1.05,
+   "height": 0.9
+  },
+  {
+   "what": "tree",
+   "x": -5.5,
+   "z": 5.0,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 3.0
+  },
+  {
+   "what": "column base",
+   "x": 3.0,
+   "z": -4.5,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.5
+  },
+  {
+   "what": "fallen column",
+   "x": 4.4,
+   "z": -3.6,
+   "halfX": 1.2,
+   "halfZ": 0.6,
+   "height": 0.7
+  },
+  {
+   "what": "rubble",
+   "x": -7.4,
+   "z": 6.5,
+   "halfX": 0.8,
+   "halfZ": 0.8,
+   "height": 0.6
+  },
+  {
+   "what": "rubble",
+   "x": 7.5,
+   "z": -6.5,
+   "halfX": 0.72,
+   "halfZ": 0.72,
+   "height": 0.6
+  },
+  {
+   "what": "crate",
+   "x": 8.4,
+   "z": 6.8,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "crate",
+   "x": 7.5,
+   "z": 7.2,
+   "halfX": 0.36,
+   "halfZ": 0.36,
+   "height": 0.6
+  },
+  {
+   "what": "barrel",
+   "x": 8.6,
+   "z": 5.6,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  }
+ ],
+ "lights": [
+  {
+   "what": "torch",
+   "x": -1.6,
+   "y": 3.1,
+   "z": -8.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "torch",
+   "x": 1.6,
+   "y": 3.1,
+   "z": -8.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0,
+  "z": 6.8
+ },
+ "slots": {
+  "monster": {
+   "x": 0.5,
+   "z": -1.5
+  },
+  "event": {
+   "x": -2.5,
+   "z": 4.2
+  },
+  "search": {
+   "x": 8.0,
+   "z": -0.8
+  }
+ },
+ "sky": "watchtower",
+ "sun": {
+  "colour": "#9fb4ff",
+  "strength": 0.9,
+  "from": {
+   "x": -12,
+   "y": 16,
+   "z": 7
+  }
+ },
+ "ambient": {
+  "colour": "#8f9cc8",
+  "strength": 0.6
+ },
+ "triangles": 31296
+}

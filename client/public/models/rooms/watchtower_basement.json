@@ -1,0 +1,180 @@
+{
+ "name": "watchtower_basement",
+ "size": {
+  "x": 14.0,
+  "y": 3.4,
+  "z": 12.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 3.4,
+  "south": 3.4,
+  "east": 3.4,
+  "west": 3.4
+ },
+ "doors": [
+  {
+   "to": "ground_floor",
+   "kind": "stairs_up",
+   "wall": "south",
+   "x": 5.2,
+   "z": 6.0,
+   "width": 1.5,
+   "height": 2.4,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "pillar",
+   "x": -3.0,
+   "z": 2.6,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 3.4
+  },
+  {
+   "what": "pillar",
+   "x": -3.0,
+   "z": -2.6,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 3.4
+  },
+  {
+   "what": "pillar",
+   "x": 3.0,
+   "z": 2.6,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 3.4
+  },
+  {
+   "what": "pillar",
+   "x": 3.0,
+   "z": -2.6,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 3.4
+  },
+  {
+   "what": "barrels",
+   "x": -3.6,
+   "z": -5.25,
+   "halfX": 2.9,
+   "halfZ": 0.5,
+   "height": 1.7
+  },
+  {
+   "what": "wine rack",
+   "x": -6.7,
+   "z": 2.5,
+   "halfX": 0.35,
+   "halfZ": 2.1,
+   "height": 2.0
+  },
+  {
+   "what": "stacked crates",
+   "x": 4.2,
+   "z": -3.1,
+   "halfX": 1.4,
+   "halfZ": 0.75,
+   "height": 1.6
+  },
+  {
+   "what": "chest",
+   "x": 5.6,
+   "z": -5.2,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.6
+  },
+  {
+   "what": "sacks",
+   "x": 2.6,
+   "z": 5.3,
+   "halfX": 1.5,
+   "halfZ": 0.5,
+   "height": 0.8
+  },
+  {
+   "what": "crate",
+   "x": -1.2,
+   "z": 5.2,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "barrel",
+   "x": -2.3,
+   "z": 5.3,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  }
+ ],
+ "lights": [
+  {
+   "what": "torch",
+   "x": 3.4,
+   "y": 2.6,
+   "z": 5.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "torch",
+   "x": 6.3,
+   "y": 2.6,
+   "z": 0.0,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "the crack in the wall",
+   "x": 2.5,
+   "y": 1.4,
+   "z": -5.0,
+   "colour": "#9a5cff",
+   "strength": 12,
+   "reach": 8,
+   "flicker": false
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 5.2,
+  "z": 4.0
+ },
+ "slots": {
+  "landmark": {
+   "x": 6.25,
+   "z": -3.9
+  },
+  "monster": {
+   "x": 0.2,
+   "z": -0.4
+  },
+  "event": {
+   "x": -4.6,
+   "z": -1.6
+  },
+  "search": {
+   "x": 0.0,
+   "z": 4.4
+  }
+ },
+ "ambient": {
+  "colour": "#b8c0d8",
+  "strength": 0.45
+ },
+ "triangles": 8102
+}

@@ -1,0 +1,206 @@
+{
+ "name": "watchtower_stable",
+ "size": {
+  "x": 14.0,
+  "y": 3.6,
+  "z": 10.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 3.6,
+  "south": 3.6,
+  "east": 3.6,
+  "west": 3.6
+ },
+ "doors": [
+  {
+   "to": "courtyard",
+   "kind": "door",
+   "wall": "west",
+   "x": -7.0,
+   "z": -0.0,
+   "width": 1.8,
+   "height": 2.4,
+   "inward": {
+    "x": 1.0,
+    "z": 0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "fallen rafter",
+   "x": 4.2,
+   "z": 0.8,
+   "halfX": 0.7,
+   "halfZ": 1.6,
+   "height": 2.5
+  },
+  {
+   "what": "fallen rafter",
+   "x": 5.4,
+   "z": -2.0,
+   "halfX": 1.3,
+   "halfZ": 0.9,
+   "height": 1.6
+  },
+  {
+   "what": "rubble",
+   "x": 5.6,
+   "z": 3.2,
+   "halfX": 0.96,
+   "halfZ": 0.96,
+   "height": 0.6
+  },
+  {
+   "what": "trough",
+   "x": -5.7,
+   "z": -2.6,
+   "halfX": 0.72,
+   "halfZ": 0.22,
+   "height": 0.6
+  },
+  {
+   "what": "stall",
+   "x": -4.5,
+   "z": -3.7,
+   "halfX": 0.12,
+   "halfZ": 1.35,
+   "height": 1.4
+  },
+  {
+   "what": "trough",
+   "x": -3.3,
+   "z": -2.6,
+   "halfX": 0.72,
+   "halfZ": 0.22,
+   "height": 0.6
+  },
+  {
+   "what": "stall",
+   "x": -2.1,
+   "z": -3.7,
+   "halfX": 0.12,
+   "halfZ": 1.35,
+   "height": 1.4
+  },
+  {
+   "what": "trough",
+   "x": -0.9,
+   "z": -2.6,
+   "halfX": 0.72,
+   "halfZ": 0.22,
+   "height": 0.6
+  },
+  {
+   "what": "stall",
+   "x": 0.3,
+   "z": -3.7,
+   "halfX": 0.12,
+   "halfZ": 1.35,
+   "height": 1.4
+  },
+  {
+   "what": "trough",
+   "x": 1.5,
+   "z": -2.6,
+   "halfX": 0.72,
+   "halfZ": 0.22,
+   "height": 0.6
+  },
+  {
+   "what": "stall",
+   "x": 2.7,
+   "z": -3.7,
+   "halfX": 0.12,
+   "halfZ": 1.35,
+   "height": 1.4
+  },
+  {
+   "what": "cart wheel",
+   "x": -6.6,
+   "z": 3.4,
+   "halfX": 0.3,
+   "halfZ": 0.65,
+   "height": 1.2
+  },
+  {
+   "what": "barrel",
+   "x": -6.3,
+   "z": 1.8,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": 1.0,
+   "z": 4.3,
+   "halfX": 0.4,
+   "halfZ": 0.5,
+   "height": 0.95
+  },
+  {
+   "what": "crate",
+   "x": -1.2,
+   "z": 4.2,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "crate",
+   "x": -2.1,
+   "z": 4.25,
+   "halfX": 0.33,
+   "halfZ": 0.33,
+   "height": 0.55
+  }
+ ],
+ "lights": [
+  {
+   "what": "lantern",
+   "x": -5.9,
+   "y": 1.8,
+   "z": -2.4,
+   "colour": "#ffb060",
+   "strength": 26,
+   "reach": 12,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -5.0,
+  "z": 0
+ },
+ "slots": {
+  "monster": {
+   "x": 0.6,
+   "z": 1.2
+  },
+  "event": {
+   "x": -3.0,
+   "z": 2.6
+  },
+  "search": {
+   "x": 2.2,
+   "z": -1.4
+  }
+ },
+ "sky": "watchtower",
+ "sun": {
+  "colour": "#9fb4ff",
+  "strength": 0.9,
+  "from": {
+   "x": -12,
+   "y": 16,
+   "z": 7
+  }
+ },
+ "ambient": {
+  "colour": "#8f9cc8",
+  "strength": 0.6
+ },
+ "triangles": 9236
+}
