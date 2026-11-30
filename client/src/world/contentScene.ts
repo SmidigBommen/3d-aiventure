@@ -353,6 +353,13 @@ export function buildContentScene(
       glow.position.set((landmark.x + lightAt.x) / 2, Math.min(Math.max(size.height, 0.6) + 0.5, 2.6), (landmark.z + lightAt.z) / 2);
       group.add(glow);
       name([contents.event.title], landmark.x, landmark.z, Math.max(size.height, 0.9), true);
+    } else if (contents.event?.landmark && slots.landmark) {
+      // A discovery in a room (room.ts): the room's model shows the thing itself, so there is nothing to draw
+      // over. The glow and the name stand where one stands at it.
+      glow = new THREE.PointLight(GOLD, 6, 9, 1.8);
+      glow.position.set(slots.landmark.x, 1.4, slots.landmark.z);
+      group.add(glow);
+      name([contents.event.title], slots.landmark.x, slots.landmark.z, 1.5, true);
     } else if (contents.event) {
       const look = objectLook(contents.event.object);
       const scale = look.height / modelSize(look.model)[1];

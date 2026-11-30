@@ -4,6 +4,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { isVillage, modelUrl, onceCache, textureUrl } from './village';
 
 const SKY_FOLDER = '/world/sky/';
+const ROOM_SKY_FOLDER = '/world/room_sky/'; // the skies behind the open rooms (room.ts)
 const GROUND_FOLDER = '/world/ground/';
 
 // Loads the models under /models. Every file is asked for at most once per page load, also when it
@@ -46,7 +47,7 @@ const textures = onceCache<THREE.Texture | null>((url) => textureLoader.loadAsyn
   (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.userData.url = url;
-    if (url.startsWith(SKY_FOLDER)) {
+    if (url.startsWith(SKY_FOLDER) || url.startsWith(ROOM_SKY_FOLDER)) {
       // A panorama: the scene's background, the horizon on its middle row.
       texture.mapping = THREE.EquirectangularReflectionMapping;
       return texture;
