@@ -35,10 +35,14 @@
 // (creature-<slug>: its model, no model error, Idle playing), every boss as its fight opens (boss-<slug>-start), and
 // for the Stone Golem, the Blighted Dryad and Khal Toruun the blow (-attack: caught while Attack plays) and the fall
 // (-death: Death has ended and is held).
+// The world around the outdoor areas, in both modes: the sky picture as the scene's background, the ground picture
+// and the back rows in the Town Square and the Forest Entrance (around-town-square, around-forest-entrance), neither
+// under a ceiling (around-dungeon), and the gradient when the picture does not load (sky-fallback). With --serve also
+// the Treacherous Pass and the Edge of the Plains (around-treacherous-pass, around-edge-of-the-plains).
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
-// or a frame of more than 150,000 triangles.
+// or a frame of more than 150,000 triangles (plus what lies around an outdoor area: 60,000 at most).
 // With --serve it owns the data folder: it marks every boss as defeated in its session file to
 // unlock Acts 2 and 3 and visits all eight locations. With --url it stays in Act 1 and prints
 // which screenshots it skipped.
@@ -61,6 +65,7 @@ const campaign = JSON.parse(readFileSync(join(repo, 'json/campaign.json'), 'utf8
 const bosses = JSON.parse(readFileSync(join(repo, 'json/bosses.json'), 'utf8'));
 const monsterData = JSON.parse(readFileSync(join(repo, 'json/monster_default_values.json'), 'utf8'));
 const MAX_TRIANGLES = 150000;
+const MAX_AROUND = 60000; // what lies around an area without a ceiling (hills and back rows) has its own limit
 const PARTS = ['walk', 'tour'];
 
 const args = process.argv.slice(2);
@@ -152,6 +157,12 @@ function watch(p, tolerate = () => false) {
   });
   p.on('request', (r) => {
     const path = new URL(r.url()).pathname;
+    if (path.startsWith('/world/sky/') || path.startsWith('/world/ground/')) {
+      // The pictures of the world come from the same cache: once per page load too.
+      if (asked.has(path)) errors.push(`world-pictures: ${path} was requested twice in one page load`);
+      asked.add(path);
+      return;
+    }
     if (!path.startsWith('/models/village/textures/')) return;
     textureRequests += 1;
     if (asked.has(path)) errors.push(`village-textures: ${path} was requested twice in one page load`);
@@ -219,11 +230,13 @@ async function worldShot(name, missing = []) {
   }
   const file = await shot(name);
   if (variety < 0.05) errors.push(`${name}: the 3D view is blank: only ${(variety * 100).toFixed(1)}% of sampled pixels differ from the background`);
-  const seen = await page.evaluate(() => ({ modelErrors: window.__aiv.modelErrors, triangles: window.__aiv.triangles }));
+  const seen = await page.evaluate(() => ({ modelErrors: window.__aiv.modelErrors, triangles: window.__aiv.triangles, around: window.__aiv.surround?.triangles ?? 0 }));
   if (JSON.stringify(seen.modelErrors) !== JSON.stringify(missing)) {
     errors.push(`${name}: models that did not load: ${JSON.stringify(seen.modelErrors)}, expected ${JSON.stringify(missing)}`);
   }
-  if (!(seen.triangles > 0 && seen.triangles <= MAX_TRIANGLES)) errors.push(`${name}: ${seen.triangles} triangles in the frame, the limit is ${MAX_TRIANGLES}`);
+  if (seen.around > MAX_AROUND) errors.push(`${name}: ${seen.around} triangles around the area, the limit is ${MAX_AROUND}`);
+  const limit = MAX_TRIANGLES + seen.around;
+  if (!(seen.triangles > 0 && seen.triangles <= limit)) errors.push(`${name}: ${seen.triangles} triangles in the frame, the limit is ${limit}`);
   return { file, triangles: seen.triangles, variety };
 }
 
@@ -258,6 +271,61 @@ async function villageStep(name, area, needs) {
   }
   if (!seen.placements.some((p) => p.model.startsWith('village/'))) errors.push(`${name}: nothing of the village pack in ${seen.area}`);
   return seen.placements;
+}
+
+/**
+ * A step of the world around an outdoor area: waits for the sky picture, checks that it is the scene's background,
+ * that the ground has its picture and that the back rows are drawn on every side, and saves a screenshot towards
+ * a corner of the area, where rows and hills stand behind the boundary.
+ */
+async function aroundStep(name, area, picture, ground) {
+  await page.waitForFunction(inWorld, null, { timeout: 60000 });
+  const shown = await page.waitForFunction((wanted) => window.__aiv.sky === wanted, picture, { timeout: 30000 }).then(() => true, () => false);
+  const seen = await page.evaluate(() => {
+    const { layout, surround, dressing } = window.__aiv;
+    const rows = surround?.rows ?? [];
+    const { halfX, halfZ } = layout.floor;
+    return {
+      area: `${window.__aiv.state.location.name}/${window.__aiv.state.area.id}`, sky: window.__aiv.sky, mood: dressing.mood, ceiling: layout.ceiling,
+      drawn: window.__aiv.backRows, rows: rows.length, kinds: [...new Set(rows.map((p) => p.model))],
+      sides: [rows.some((p) => p.z < -halfZ), rows.some((p) => p.z > halfZ), rows.some((p) => p.x < -halfX), rows.some((p) => p.x > halfX)],
+      inside: rows.filter((p) => Math.abs(p.x) < halfX + 5 && Math.abs(p.z) < halfZ + 5).length,
+      ground: surround?.ground.picture ?? null, hills: (surround?.hills.indices.length ?? 0) / 3, triangles: surround?.triangles ?? 0,
+      textures: window.__aiv.textures, modelErrors: window.__aiv.modelErrors, corner: { x: halfX + 60, z: -halfZ - 60 },
+    };
+  });
+  if (seen.area !== area) errors.push(`${name}: the world shows ${seen.area}, not ${area}`);
+  if (!shown || seen.sky !== picture) errors.push(`${name}: the scene's background is ${JSON.stringify(seen.sky)}, expected the sky picture ${picture}`);
+  if (seen.mood.picture !== picture) errors.push(`${name}: the mood names the sky picture ${JSON.stringify(seen.mood.picture)}, expected ${picture}`);
+  if (seen.ceiling !== null) errors.push(`${name}: ${seen.area} has a ceiling`);
+  if (!(seen.mood.fogNear >= 60 && seen.mood.fogFar >= 300)) errors.push(`${name}: the fog runs from ${seen.mood.fogNear} to ${seen.mood.fogFar} m, expected 60 or more to 300 or more`);
+  if (seen.ground !== ground) errors.push(`${name}: the ground picture is ${JSON.stringify(seen.ground)}, expected ${ground}`);
+  for (const address of [picture, ground, '/world/ground/dirt.jpg']) {
+    if (seen.textures.filter((t) => t === address).length !== 1) errors.push(`${name}: the page holds ${address} ${seen.textures.filter((t) => t === address).length} times, expected once`);
+    if (seen.modelErrors.includes(address)) errors.push(`${name}: ${address} did not load`);
+  }
+  if (!(seen.rows >= 20) || seen.drawn !== seen.rows) errors.push(`${name}: ${seen.drawn} models of the back rows are drawn, ${seen.rows} are placed (at least 20 expected)`);
+  if (seen.sides.includes(false)) errors.push(`${name}: back rows on the sides north, south, west, east: ${JSON.stringify(seen.sides)}`);
+  if (seen.inside > 0) errors.push(`${name}: ${seen.inside} models of the back rows stand within 5 m of the boundary`);
+  if (seen.kinds.length > 6 || seen.triangles > MAX_AROUND) errors.push(`${name}: ${seen.kinds.length} different models and ${seen.triangles} triangles around the area (the limits are 6 and ${MAX_AROUND})`);
+  if (!(seen.hills > 1000)) errors.push(`${name}: the hills have ${seen.hills} triangles`);
+  await page.evaluate(({ x, z }) => window.__aiv.lookAt(x, z), seen.corner);
+  await worldShot(name);
+}
+
+/** The opposite, for an area with a ceiling: no sky picture, no ground picture, no back rows. */
+async function noAroundStep(name, area) {
+  await page.waitForFunction(inWorld, null, { timeout: 60000 });
+  const seen = await page.evaluate(() => ({
+    area: `${window.__aiv.state.location.name}/${window.__aiv.state.area.id}`, sky: window.__aiv.sky, drawn: window.__aiv.backRows, surround: window.__aiv.surround,
+    picture: window.__aiv.dressing.mood.picture, ceiling: window.__aiv.layout.ceiling, fogFar: window.__aiv.dressing.mood.fogFar,
+  }));
+  if (seen.area !== area) errors.push(`${name}: the world shows ${seen.area}, not ${area}`);
+  if (seen.ceiling === null) errors.push(`${name}: ${seen.area} has no ceiling`);
+  if (seen.sky !== null || seen.picture !== null) errors.push(`${name}: an area with a ceiling has the sky picture ${JSON.stringify(seen.sky ?? seen.picture)}`);
+  if (seen.drawn !== 0 || seen.surround !== null) errors.push(`${name}: an area with a ceiling has ${seen.drawn} models of back rows`);
+  if (!(seen.fogFar < 100)) errors.push(`${name}: the fog of an area with a ceiling ends at ${seen.fogFar} m`);
+  await worldShot(name);
 }
 
 /** Opens / and waits for the title panel to offer Continue. */
@@ -1648,6 +1716,8 @@ async function walk() {
   // (Through the last gate: the first one is walked through below, into an area whose models are not loaded yet.)
   {
     const first = await villageStep('village-start-1', 'Rivermeet Town/town_square', { house: 4, well: 1, lamp: 1, sign: 1 });
+    // 5··. The world around the square: the evening sky, grass outside the wall, streets of houses and the hills behind them.
+    await aroundStep('around-town-square', 'Rivermeet Town/town_square', '/world/sky/rivermeet.jpg', '/world/ground/grass.jpg');
     const away = await page.evaluate(() => window.__aiv.layout.gates[window.__aiv.layout.gates.length - 1].exitId);
     await throughGate(away, 'village-revisit');
     await throughGate('town_square', 'village-revisit');
@@ -1884,8 +1954,10 @@ async function walk() {
   await landmarkShot('shop', 'area-shop');
   await villageStep('village-market', 'Rivermeet Town/market', { stall: 3, goods: 8, house: 4 });
   {
-    const textures = await page.evaluate(() => window.__aiv.textures);
-    if (textures.length < 5 || textures.length > 36 || new Set(textures).size !== textures.length || textures.some((t) => !t.startsWith('/models/village/textures/'))) {
+    const held = await page.evaluate(() => window.__aiv.textures);
+    const strange = held.filter((t) => !t.startsWith('/models/village/textures/') && !t.startsWith('/world/sky/') && !t.startsWith('/world/ground/'));
+    const textures = held.filter((t) => t.startsWith('/models/village/textures/'));
+    if (textures.length < 5 || textures.length > 36 || new Set(held).size !== held.length || strange.length > 0) {
       errors.push(`village-textures: after the market the page holds ${textures.length} textures: ${JSON.stringify(textures).slice(0, 300)}`);
     }
   }
@@ -1927,6 +1999,7 @@ async function walk() {
   if (woods.location.name !== 'Whispering Woods' || woods.area.id !== 'entrance') errors.push(`travelled to the Whispering Woods but the world shows ${woods.location.name}/${woods.area.id}`);
   await worldShot('loc-whispering-woods');
   await villageStep('village-start-2', 'Whispering Woods/entrance', { sign: 1 });
+  await aroundStep('around-forest-entrance', 'Whispering Woods/entrance', '/world/sky/woods.jpg', '/world/ground/forest_floor.jpg');
 
   // 13. What an area holds: a monster, an event object and the search spot, met and come back from.
   const encounters = ['content-monster', 'feel-noticed', 'prompt-monster', 'battle-start', 'battle-turn', 'sound-fight', 'battle-victory', 'battle-after', 'content-monster-gone',
@@ -2469,6 +2542,7 @@ async function walk() {
   await villageStep('village-start-3', 'Abandoned Watchtower/approach', { sign: 1, 'fire|lantern': 1 });
   await moveAndEnter('ground_floor');
   await villageStep('village-dungeon-light', 'Abandoned Watchtower/ground_floor', { fire: 1 });
+  await noAroundStep('around-dungeon', 'Abandoned Watchtower/ground_floor');
 
   // 16. Acts 2 and 3, which a new character reaches only with every boss defeated.
   const later = [
@@ -2482,6 +2556,8 @@ async function walk() {
     for (const [locationName, name, step, areaId, needs] of later) {
       await travelAndEnter(locationName, name);
       await villageStep(step, `${locationName}/${areaId}`, needs);
+      if (step === 'village-start-4') await aroundStep('around-treacherous-pass', 'Emberforge Mountains/mountain_pass', '/world/sky/emberforge.jpg', '/world/ground/dirt.jpg');
+      if (step === 'village-start-6') await aroundStep('around-edge-of-the-plains', 'Windswept Plains/plains_edge', '/world/sky/plains.jpg', '/world/ground/grass.jpg');
       if (step === 'village-start-4') {
         // The camp of the miners: a palisade around it, a watchtower above it, a fire in it.
         await moveAndEnter('mining_camp');
@@ -2489,7 +2565,7 @@ async function walk() {
       }
     }
   } else {
-    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp`);
+    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp, around-treacherous-pass, around-edge-of-the-plains`);
   }
 
   // 16b. Inventory, character sheet and rest, in the tavern of Rivermeet. With --serve the character is
@@ -3002,7 +3078,7 @@ async function walk() {
   {
     const textures = await page.evaluate(() => window.__aiv.textures);
     if (textureRequests < 5) errors.push(`village-textures: ${textureRequests} requests for images of the village pack in the whole run`);
-    if (new Set(textures).size !== textures.length || textures.length > 36) errors.push(`village-textures: the page holds ${textures.length} textures, ${new Set(textures).size} distinct`);
+    if (new Set(textures).size !== textures.length || textures.filter((t) => t.startsWith('/models/village/textures/')).length > 36) errors.push(`village-textures: the page holds ${textures.length} textures, ${new Set(textures).size} distinct`);
   }
 
   // 17. A model that does not load: a fresh page in the town square, with the request for the well refused.
@@ -3018,6 +3094,21 @@ async function walk() {
   if (square.area.id !== 'town_square') errors.push(`the fallback step is in ${square.area.id}, not in town_square`);
   await landmarkShot('special', 'model-fallback', ['village/SM_PROP_well']);
   if (!let_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the well was not refused');
+
+  // 18. A sky picture that does not load: a fresh page in the town square with the request for it refused. The
+  // failure is recorded as a failed model image is, the area keeps the gradient, and the rest of the world is there.
+  await page.close();
+  mainPage = await context.newPage();
+  const sky_through = [];
+  watch(page, (line) => line.includes('/world/sky/rivermeet.jpg') && sky_through.push(line) <= 2);
+  await page.route('**/world/sky/rivermeet.jpg', (route) => route.abort());
+  await openTitle();
+  await enterWorld();
+  await worldShot('sky-fallback', ['/world/sky/rivermeet.jpg']);
+  const plain = await page.evaluate(() => ({ sky: window.__aiv.sky, picture: window.__aiv.dressing.mood.picture, drawn: window.__aiv.backRows }));
+  if (plain.sky !== null || plain.picture !== '/world/sky/rivermeet.jpg') errors.push(`sky-fallback: with the picture refused the background is ${JSON.stringify(plain.sky)} and the mood names ${JSON.stringify(plain.picture)}`);
+  if (!(plain.drawn >= 20)) errors.push(`sky-fallback: ${plain.drawn} models of the back rows without the sky picture`);
+  if (!sky_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the sky picture was not refused');
 }
 
 /** The whole campaign on foot: all 51 areas through their gates, then each of the nine bosses to the victory. What was seen is written to tour.json. */

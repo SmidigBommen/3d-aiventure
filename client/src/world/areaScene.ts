@@ -3,11 +3,14 @@ import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from '
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
+import { HILLS_REACH, ROAD_HALF, type BackPlacement, type GroundPicture, type Surround } from './surround';
 
 // Draws an area from its dressing: every placement where the dressing put it, the light, fog and
 // sky from the mood. Nothing here decides which model goes where, and nothing is random. Besides
 // the models there is only plain geometry: the floor plane, what backs the boundary, the signs,
 // and the dirt road of the ambush scene.
+// An area without a ceiling also gets what surround.ts says lies around it: the sky picture as the background, the
+// ground picture on the floor and the land outside, the hills as one mesh and the back rows as instanced meshes.
 
 const GOLD = '#d4a94a';
 const INK = '#e8dcc4';
@@ -15,7 +18,7 @@ const DARK = '#0b0a10';
 const FALLBACK = '#6a6672'; // a model that failed to load is a box of this colour, or of its tint
 const SIGN_OVERHANG = 0.5; // m the sign reaches past the opening on each side
 const BACKING = 1.2; // m, thickness of the plain wall behind a dungeon's wall models
-const ROAD_WIDTH = 3.6; // m, the dirt road of an ambush
+const ROAD_WIDTH = ROAD_HALF * 2; // m, the dirt road of an ambush
 const ROAD_COLOUR = '#7a6344';
 // Every light is paid for by each pixel of the area. In the smoke test's software renderer one glow light costs
 // the town square of Rivermeet a frame slot against the baseline commit (66.7 ms against 50.1 ms, measured in
@@ -29,8 +32,20 @@ const DRIFT_MOTION: Record<Drift, [number, number, number]> = {
 };
 const DRIFT_SIZE: Record<Drift, number> = { dust: 0.05, ash: 0.07, leaves: 0.11, embers: 0.07, motes: 0.08 };
 
+/** What an area without a ceiling has around it, and the pictures for it; a picture that did not load is null. */
+export interface World {
+  surround: Surround;
+  sky: THREE.Texture | null;
+  ground: THREE.Texture | null;
+  path: THREE.Texture | null;
+}
+
 export interface AreaScene {
   scene: THREE.Scene;
+  /** The address of the sky picture that is the scene's background, or null (a ceiling, or the picture did not load). */
+  sky: () => string | null;
+  /** How many models of the back rows the scene draws. */
+  backRows: () => number;
   /** Called every frame with the player's position. */
   update: (x: number, z: number, time: number) => void;
   dispose: () => void;
@@ -83,7 +98,7 @@ function facing(side: Side): number {
  * The sign of a gate, above its gateway (`top` is the gateway's height), and what is plain around it: the board the sign hangs on, in a dungeon the wall up to
  * the ceiling and a dark passage behind the opening, outdoors the path that leads on.
  */
-function buildGate(gate: Gate, name: string, layout: AreaLayout, top: number, stone: THREE.Material, path: THREE.Material): THREE.Group {
+function buildGate(gate: Gate, name: string, layout: AreaLayout, top: number, stone: THREE.Material, path: THREE.Material, pathMetres: number): THREE.Group {
   const group = new THREE.Group();
   group.position.set(gate.x, 0, gate.z);
   group.rotation.y = facing(gate.side);
@@ -99,7 +114,7 @@ function buildGate(gate: Gate, name: string, layout: AreaLayout, top: number, st
     group.add(passage);
   } else {
     group.add(boxMesh(board + 0.2, SIGN_HEIGHT + 0.2, 0.4, stone, 0, top + (SIGN_HEIGHT + 0.2) / 2, -0.2));
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(gate.width, 30), path);
+    const road = new THREE.Mesh(groundPlane(gate.width, 30, pathMetres), path);
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0.01, -15);
     group.add(road);
@@ -129,11 +144,28 @@ function skyDome(sky: THREE.Color, fog: THREE.Color): THREE.Mesh {
     colors.push(c.r, c.g, c.b);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  return new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const dome = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false }));
+  dome.renderOrder = -1; // behind everything, also the hills that lie farther out than its radius
+  return dome;
+}
+
+/** A flat rectangle on the ground whose picture repeats every `metres`, wherever the rectangle lies: two that touch continue each other. */
+function groundPlane(width: number, depth: number, metres: number): THREE.PlaneGeometry {
+  const geometry = new THREE.PlaneGeometry(width, depth);
+  const uv = geometry.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, ((uv.getX(i) - 0.5) * width) / metres, ((uv.getY(i) - 0.5) * depth) / metres);
+  return geometry;
+}
+
+/** The colour a ground picture is multiplied with so that its mean colour becomes `wanted`. */
+function tintTo(wanted: string, picture: GroundPicture): THREE.Color {
+  const to = new THREE.Color(wanted);
+  const from = new THREE.Color(picture.colour);
+  return new THREE.Color(Math.min(4, to.r / from.r), Math.min(4, to.g / from.g), Math.min(4, to.b / from.b));
 }
 
 /** Where a placement puts a model: bounding box centred on (x, z), lowest point at y, turned and scaled. */
-function placementMatrix(p: Placement, box: THREE.Box3): THREE.Matrix4 {
+function placementMatrix(p: Pick<Placement, 'x' | 'y' | 'z' | 'rotation' | 'scale'>, box: THREE.Box3): THREE.Matrix4 {
   const centre = box.getCenter(new THREE.Vector3());
   const toOrigin = new THREE.Matrix4().makeTranslation(-centre.x, -box.min.y, -centre.z);
   const place = new THREE.Matrix4().compose(
@@ -149,6 +181,7 @@ export function buildAreaScene(
   dressing: Dressing, exits: { id: string; name: string }[], models: Map<string, Model | null>,
   road: { from: { x: number; z: number }; to: { x: number; z: number } } | null = null,
   air: Air | null = null,
+  world: World | null = null,
 ): AreaScene {
   const scene = new THREE.Scene();
   const { layout, mood, placements } = dressing;
@@ -163,7 +196,7 @@ export function buildAreaScene(
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       own(m);
       const map = (m as THREE.MeshBasicMaterial).map;
-      if (map) own(map);
+      if (map && !map.userData.url) own(map); // a picture of the loader is shared and stays
     }
     scene.add(mesh);
     return mesh;
@@ -176,7 +209,7 @@ export function buildAreaScene(
       own(mesh.geometry);
       const m = mesh.material as THREE.MeshBasicMaterial;
       own(m);
-      if (m.map) own(m.map);
+      if (m.map && !m.map.userData.url) own(m.map);
     }
   };
 
@@ -185,6 +218,12 @@ export function buildAreaScene(
   const fog = new THREE.Color(mood.fog);
   const light = new THREE.Color(mood.light);
   const ground = new THREE.Color(mood.ground);
+  // The ground: its picture where there is one, the mood's colour otherwise (a ceiling, or a picture that did not load).
+  const surround = world?.surround ?? null;
+  const groundMaterial = (): THREE.MeshLambertMaterial => (surround && world?.ground
+    ? material(surround.ground.tint ? tintTo(surround.ground.tint, surround.ground) : 0xffffff, { map: world.ground, flatShading: false })
+    : material(ground));
+  const groundMetres = surround?.ground.metres ?? 1;
   scene.background = sky;
   scene.fog = new THREE.Fog(fog, mood.fogNear, mood.fogFar);
   let torch: THREE.PointLight | null = null;
@@ -200,7 +239,8 @@ export function buildAreaScene(
     ceiling.position.y = layout.ceiling;
     add(ceiling);
   } else {
-    add(skyDome(sky, fog));
+    if (world?.sky) scene.background = world.sky;
+    else add(skyDome(sky, fog));
     scene.add(new THREE.HemisphereLight(light.clone().lerp(new THREE.Color(0xffffff), 0.5), ground.clone().multiplyScalar(0.6), 1.3 * mood.intensity));
     const sun = new THREE.DirectionalLight(light, mood.intensity);
     sun.position.set(-12, 9, 7);
@@ -208,22 +248,46 @@ export function buildAreaScene(
     const fill = new THREE.DirectionalLight(sky.clone().lerp(new THREE.Color(0x8f8fd0), 0.5), 0.45 * mood.intensity);
     fill.position.set(9, 6, -11);
     scene.add(fill);
-    const outside = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), material(ground.clone().multiplyScalar(0.55)));
-    outside.rotation.x = -Math.PI / 2;
-    outside.position.y = -0.03;
-    add(outside);
+    if (surround) {
+      // The land outside: flat and carrying the ground's picture up to where the hills have risen out of it.
+      const reach = HILLS_REACH * 2;
+      const outside = new THREE.Mesh(groundPlane(halfX * 2 + reach, halfZ * 2 + reach, groundMetres), groundMaterial());
+      outside.rotation.x = -Math.PI / 2;
+      outside.position.y = -0.03;
+      add(outside);
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(surround.hills.positions, 3));
+      const colours = new Float32Array(surround.hills.colours.length);
+      const c = new THREE.Color();
+      for (let i = 0; i < colours.length; i += 3) {
+        c.setRGB(surround.hills.colours[i], surround.hills.colours[i + 1], surround.hills.colours[i + 2], THREE.SRGBColorSpace);
+        colours.set([c.r, c.g, c.b], i);
+      }
+      geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+      geometry.setIndex(surround.hills.indices);
+      geometry.computeVertexNormals();
+      add(new THREE.Mesh(geometry, material(0xffffff, { vertexColors: true })));
+    } else {
+      const outside = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), material(ground.clone().multiplyScalar(0.55)));
+      outside.rotation.x = -Math.PI / 2;
+      outside.position.y = -0.03;
+      add(outside);
+    }
   }
+  // Dirt for the road out of a gate and the road of an ambush.
+  const dirt = (fallback: THREE.Color): THREE.MeshLambertMaterial => (surround && world?.path ? material(0xffffff, { map: world.path, flatShading: false }) : material(fallback));
+  const dirtMetres = surround?.path.metres ?? 1;
 
   // --- plain geometry: the floor under the models, and what backs the boundary ---
   // Under paving the plane is never seen, and a renderer without a graphics card would shade every pixel of the ground twice.
   if (!isPaved(dressing)) {
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(halfX * 2, halfZ * 2), material(ground));
+    const floor = new THREE.Mesh(groundPlane(halfX * 2, halfZ * 2, groundMetres), groundMaterial());
     floor.rotation.x = -Math.PI / 2;
     add(floor);
   }
   if (road) {
     // The only scene with a road of its own: dirt from one edge of the world to the other, over the ground cover.
-    const strip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 240), material(new THREE.Color(ROAD_COLOUR).lerp(ground, 0.25)));
+    const strip = new THREE.Mesh(groundPlane(ROAD_WIDTH, 240, dirtMetres), dirt(new THREE.Color(ROAD_COLOUR).lerp(ground, 0.25)));
     strip.rotation.order = 'YXZ';
     strip.rotation.set(-Math.PI / 2, Math.atan2(road.to.x - road.from.x, road.to.z - road.from.z), 0);
     strip.position.set((road.from.x + road.to.x) / 2, 0.09, (road.from.z + road.to.z) / 2);
@@ -276,10 +340,34 @@ export function buildAreaScene(
       }
       return copy;
     };
-    const matrices = group.map((p) => placementMatrix(p, model.box));
+    instanced(model, group.map((p) => placementMatrix(p, model.box)), tinted);
+  }
+
+  // --- the back rows: models behind the boundary, drawn like the placements; nothing of them blocks, burns or glows ---
+  let backRows = 0;
+  const rows = new Map<string, BackPlacement[]>();
+  for (const p of surround?.rows ?? []) {
+    const key = `${p.model}|${p.tint ?? ''}`;
+    rows.set(key, [...(rows.get(key) ?? []), p]);
+  }
+  for (const group of rows.values()) {
+    const { model: key, tint } = group[0];
+    const model = models.get(key) ?? null;
+    if (!model) continue; // a model that did not load is recorded by the loader; far out there is no box for it
+    const tinted = (m: THREE.Material): THREE.Material => {
+      if (!tint) return m;
+      const copy = own(m.clone()) as THREE.MeshLambertMaterial;
+      copy.color?.multiply(new THREE.Color(tint));
+      return copy;
+    };
+    instanced(model, group.map((p) => placementMatrix({ ...p, y: 0 }, model.box)), tinted);
+    backRows += group.length;
+  }
+
+  function instanced(model: Model, matrices: THREE.Matrix4[], tinted: (m: THREE.Material) => THREE.Material): void {
     for (const part of model.parts) {
       const mat = Array.isArray(part.material) ? part.material.map(tinted) : tinted(part.material);
-      const mesh = new THREE.InstancedMesh(part.geometry, mat, group.length);
+      const mesh = new THREE.InstancedMesh(part.geometry, mat, matrices.length);
       matrices.forEach((matrix, i) => mesh.setMatrixAt(i, matrix.clone().multiply(part.matrix)));
       mesh.instanceMatrix.needsUpdate = true;
       mesh.computeBoundingSphere();
@@ -290,12 +378,12 @@ export function buildAreaScene(
 
   // --- gates: the sign above each gateway ---
   const names = new Map(exits.map((e) => [e.id, e.name]));
-  const path = material(ground.clone().lerp(new THREE.Color(0x6b5a3c), 0.5));
+  const path = dirt(ground.clone().lerp(new THREE.Color(0x6b5a3c), 0.5));
   for (const gate of layout.gates) {
     const gateway = placements.filter((p) => p.role === 'gate' && p.gate === gate.exitId);
     const top = Math.max(0, ...gateway.map((p) => p.y + footprint(p.model, p.scale, p.rotation).height));
     const stone = material(new THREE.Color(0x8a8690).multiply(new THREE.Color(gateway[0]?.tint ?? '#ffffff')));
-    addAll(buildGate(gate, names.get(gate.exitId) ?? gate.exitId, layout, top, stone, path));
+    addAll(buildGate(gate, names.get(gate.exitId) ?? gate.exitId, layout, top, stone, path, dirtMetres));
   }
 
   // --- fire ---
@@ -355,6 +443,11 @@ export function buildAreaScene(
 
   return {
     scene,
+    sky: () => {
+      const background = scene.background as THREE.Texture | null;
+      return background?.isTexture ? (background.userData.url as string) : null;
+    },
+    backRows: () => backRows,
     update(x, z, time) {
       if (torch) torch.position.set(x, 2, z);
       flames.forEach((flame, i) => {

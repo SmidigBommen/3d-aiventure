@@ -99,6 +99,8 @@ execution/frames.mjs             frame times of the reference scenes; frame_base
 execution/preview.mjs            makes client/public/preview.png: the town square of Rivermeet at 1200 x 630
 execution/dressing_report.mjs    what the dressing puts into each area: placements, models, triangles
 execution/frame_probe.mjs        per reference scene: the share of frames per slot of 16.7 ms, mean, median, 95th percentile, what the scene holds
+client/public/world/             the sky pictures (sky/) and ground textures (ground/) of the outdoor locations
+tools/world_pictures/            the Blender scripts that render them
 tools/                           balance simulator, campaign playthrough, model manifest
 ```
 
@@ -142,12 +144,33 @@ tools/                           balance simulator, campaign playthrough, model 
   fire, laundry over a fence): no solid box, no place of its own. Landmarks: market
   stall (shop), a house as inn front or a campfire (rest), arena (boss area), and `SPECIAL_LANDMARKS` by the
   area's `special`. `moodFor(location, type)` gives sky, fog, main light and ground tint per
-  location. Rules it keeps, all measured in `dressing.test.ts` with the helpers of
+  location, and `picture`: the sky picture of a location without a ceiling (`SKY_PICTURES`), else null. Rules it keeps, all measured in `dressing.test.ts` with the helpers of
   `dressingkit.ts`: footprints of props and landmarks do not overlap each other, the trigger
   zones or the spawn squares; solids stay 1 m off the straight lines from the spawns to the
   gates; at most 150,000 triangles and 40 models per area. `village.test.ts` measures what the pack
   adds: the scales, `y` 0 for props and landmarks, the kinds each area must hold, the variation and
   the fires. `node execution/dressing_report.mjs [WORD | --locations]` prints what the areas hold.
+- **The world around an outdoor area** (`layout.ceiling === null`: types town and wilderness). The pictures are in
+  `client/public/world/` (`sky/`: 4096 x 2048 equirectangular, the horizon on the middle row; `ground/`: 512 x 512,
+  seamless), rendered by `tools/world_pictures/`; `MODELS.md` lists them. The mood picks the sky (`mood.picture`:
+  Rivermeet and type town `rivermeet.jpg`, the Woods and type wilderness `woods.jpg`, Emberforge `emberforge.jpg`, the
+  Plains `plains.jpg`) and its fog: the colour of the picture's ground at the horizon, from 60 m or more to 300 m or more.
+  `client/src/world/surround.ts` (pure) gives the rest: `surroundFor(layout, spec, road?)` is null under a ceiling, else
+  `ground` (`groundFor`: grass around Rivermeet, forest floor in the Woods, dirt in Emberforge, grass tinted to the mood's
+  ground colour on the Plains; `metres` per repeat), `path` (dirt, for the road out of a gate and the ambush road),
+  `hills` (one mesh as flat lists: flat and under the ground plane up to `HILLS_START` 25 m past the boundary, 10 to 25 m
+  high on every side, out to `HILLS_REACH` 360 m, lower along a gate's path, vertex colours near the ground's colour),
+  `rows` (the back rows: three rows 5 to 90 m out, house bodies and trees of the village pack behind a town, trees and
+  rocks of `env/wilderness` elsewhere, at the dressing's scales, none within `VIEW_HALF` 2.5 m beside a gate's opening
+  along its path or on the ambush road) and `triangles`. Its seed is `hash("surround/<location>/<id>")`. Limits of its
+  own: `SURROUND_MAX_TRIANGLES` 60,000 and `SURROUND_MAX_MODELS` 6 per area; an area over the triangle limit gets its
+  rows thinner. The back rows are no placements: not solid, no light, not counted in the 150,000 triangles and 40 models
+  of the dressing. `surround.test.ts` measures all of it. `loadPicture(url)` in `modelLoader.ts` takes a picture from the
+  cache of the pack's images (once per page load; a failure is in `modelErrors()` and gives null). `buildAreaScene(...,
+  world)` sets the sky as `scene.background` (without it: the gradient dome), puts the ground picture on the floor plane
+  and the plane outside (UVs in metres, so the two continue each other), draws the hills and the back rows as instanced
+  meshes. The camera sees 1,200 m. No shadows, no tone mapping. The old backdrop of the dressing (houses at the wall,
+  the tree line) is unchanged. Areas with a ceiling and `endingScene.ts` are as they were.
 - The gateway is `env/dungeon/arch_stone`, scaled so that its legs stand `gate.width` apart
   (3 file units between them), turned a quarter for east and west gates.
 - `client/src/world/modelLoader.ts` loads a model once per page load and keeps it; a model that
@@ -174,14 +197,16 @@ tools/                           balance simulator, campaign playthrough, model 
   and the panels over it), the input and the frame loop. Entering an area is asynchronous: `#loading` is shown
   and nobody walks until the models are in and the scene is built.
 - `window.__aiv`: `ready`, `frames`, `screen`, `state`, `player`, `layout` (the dressing's
-  layout, with `slots`), `menuOpen`, `loading`, `modelErrors`, `textures` (the addresses of the pack's images the page
-  holds, each once), `dressing`, `triangles` (drawn in
+  layout, with `slots`), `menuOpen`, `loading`, `modelErrors`, `textures` (the addresses of the images the page
+  holds, each once: the pack's, the sky and ground pictures), `dressing`, `triangles` (drawn in
   the last frame), `contents`, `interaction`, `prompt`, `battle` (null, or `{view, playing, locked,
   result}` during a fight, when `screen` is `'battle'` and `player` is the battle stance), `event`
   (null, or `{view, result}` while the event panel is open and `screen` is `'event'`), `intro` (null,
   or the boss id while the boss introduction is open and `screen` is `'intro'`), `panel` (null,
   `'inventory'`, `'sheet'` or `'shop'` while that panel is on screen; `screen` stays `'world'`, `prompt` and
-  `interaction` are null), `inventory` and `sheet` (the views of the last answer), `shop` (null, or
+  `interaction` are null), `sky` (the address of the sky picture that is the scene's background, or null), `surround`
+  (what `surroundFor` gave for the area on screen, or null) and `backRows` (how many models of the back rows the scene
+  draws), `inventory` and `sheet` (the views of the last answer), `shop` (null, or
   `{view, tab, haggle}` while the shop panel is open), `resting`, what "Travel, journal, compass and
   the ending" below adds (`travel`, `journal`, `arrival`, `compass`, `road`, `ending`, `travelling`), what "Character creation,
   title screen, saves and settings" below adds (`creation`, `opening`, `saves`, `settings`, `settingsOpen`), what
@@ -204,6 +229,13 @@ tools/                           balance simulator, campaign playthrough, model 
   palisade, watchtower, fire) with `--serve`. `village-textures`: `watch` reports an image of the pack asked for
   twice in one page load, and `__aiv.textures` has no address twice. `model-fallback` refuses
   `SM_PROP_well.gltf` and expects the box.
+- The smoke test checks the world around an area with `aroundStep(name, area, picture, ground)` (waits for the sky
+  picture as the scene's background; the ground picture, each picture held once, at least 20 back-row models drawn on
+  all four sides, none within 5 m of the boundary, the limits; a screenshot towards a corner): `around-town-square`
+  and `around-forest-entrance` in both modes, `around-treacherous-pass` and `around-edge-of-the-plains` with `--serve`.
+  `around-dungeon` (`noAroundStep`, the ground floor of the watchtower) expects neither. `sky-fallback` refuses
+  `rivermeet.jpg` and expects no sky picture, the address in `modelErrors` and the back rows still drawn. `watch`
+  reports a world picture asked for twice in one page load.
 - The smoke test makes its character in the creation panel (clicks and typed keys), reads the opening, changes the settings and reloads, saves into an
   empty slot, walks through a gate (with `--serve` it also edits its gold), backs away from overwriting, loads
   the save, deletes it and quits to the title screen; with `--url` and ten saves on the server the save steps

@@ -44,6 +44,7 @@ export interface Mood {
   light: string; // the main light
   intensity: number; // of the main light
   ground: string; // tint of the ground
+  picture: string | null; // the sky picture of a location without a ceiling (an address under /world/sky/), or null
 }
 export interface Dressing {
   mood: Mood;
@@ -72,22 +73,33 @@ export function footprint(model: string, scale: [number, number, number], rotati
 
 // --- moods ---------------------------------------------------------------------------------------
 
-const mood = (sky: string, fog: string, fogNear: number, fogFar: number, light: string, intensity: number, ground: string): Mood =>
-  ({ sky, fog, fogNear, fogFar, light, intensity, ground });
+const mood = (sky: string, fog: string, fogNear: number, fogFar: number, light: string, intensity: number, ground: string, picture: string | null = null): Mood =>
+  ({ sky, fog, fogNear, fogFar, light, intensity, ground, picture });
+
+// The sky pictures (tools/world_pictures). Outdoors the fog has the colour of the picture's ground at the horizon and
+// starts far out, so that the back rows and the hills (surround.ts) fade into the picture.
+export const SKY_PICTURES = {
+  rivermeet: '/world/sky/rivermeet.jpg',
+  woods: '/world/sky/woods.jpg',
+  emberforge: '/world/sky/emberforge.jpg',
+  plains: '/world/sky/plains.jpg',
+} as const;
+const RIVERMEET = mood('#2b2438', '#5f5553', 70, 320, '#ffb27a', 1.6, '#8a8474', SKY_PICTURES.rivermeet);
+const WOODS_MOOD = mood('#1f2e2a', '#6d7b58', 60, 300, '#bfe0a8', 1.2, '#4f7a44', SKY_PICTURES.woods);
 
 const MOODS: Record<string, Mood> = {
-  'Rivermeet Town': mood('#2b2438', '#4a3a44', 30, 110, '#ffb27a', 1.6, '#8a8474'),
-  'Whispering Woods': mood('#1f2e2a', '#2f4a3c', 10, 55, '#bfe0a8', 1.2, '#4f7a44'),
+  'Rivermeet Town': RIVERMEET,
+  'Whispering Woods': WOODS_MOOD,
   'Abandoned Watchtower': mood('#1a1c24', '#23262f', 12, 60, '#ffc890', 1.0, '#6a6672'),
-  'Emberforge Mountains': mood('#3a1c14', '#5a2a1a', 14, 70, '#ff8a4a', 1.5, '#7a5a48'),
+  'Emberforge Mountains': mood('#3a1c14', '#5f2c1a', 60, 300, '#ff8a4a', 1.5, '#7a5a48', SKY_PICTURES.emberforge),
   'Sunken Temple of Dariel': mood('#0c2630', '#12404a', 8, 45, '#7fd8e0', 0.9, '#4a7078'),
-  'Windswept Plains': mood('#4a4a5e', '#8a8a7a', 25, 120, '#fff0c8', 1.8, '#a09a5a'),
+  'Windswept Plains': mood('#4a4a5e', '#a38b5a', 80, 340, '#fff0c8', 1.8, '#a09a5a', SKY_PICTURES.plains),
   'The Crystalline Caves': mood('#1a1030', '#3a2468', 10, 50, '#c8a0ff', 0.9, '#6a5a9a'),
   'The Convergence': mood('#07050c', '#140a1e', 6, 38, '#9a5ad0', 0.5, '#3a3044'),
 };
 const DEFAULT_MOODS: Record<LocationType, Mood> = {
-  town: mood('#2b2438', '#4a3a44', 30, 110, '#ffb27a', 1.6, '#8a8474'),
-  wilderness: mood('#1f2e2a', '#2f4a3c', 10, 55, '#bfe0a8', 1.2, '#4f7a44'),
+  town: RIVERMEET,
+  wilderness: WOODS_MOOD,
   dungeon: mood('#1a1c24', '#23262f', 12, 60, '#ffc890', 1.0, '#6a6672'),
 };
 

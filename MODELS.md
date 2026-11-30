@@ -421,3 +421,34 @@ Old town models that stay, with what the pack lacks:
 | `models/env/town/weapon_rack.glb` | the guard rooms of the watchtower and the fortress | weapon or rack |
 | `models/env/town/lantern_standing.glb` | the ring of the boss arenas | lantern that stands on the floor; its four hang from a hook and are fixed to the walls |
 | `models/env/town/crate_open.glb` | the search marker of a town area | open crate |
+
+## World pictures (`client/public/world/`)
+
+The sky pictures and the ground textures are the project's own work, rendered with Blender by the scripts in
+`tools/world_pictures/` (its README has the commands). No pack and no licence other than the repository's.
+
+| File | What | Used for |
+|---|---|---|
+| `world/sky/rivermeet.jpg` | evening sky, mountains, wooded hills, a far hamlet with lit windows | Rivermeet Town, and every other location of type town |
+| `world/sky/woods.jpg` | dim green daylight, mountains, forest | Whispering Woods, and every other location of type wilderness |
+| `world/sky/emberforge.jpg` | red sky, dark mountains | Emberforge Mountains |
+| `world/sky/plains.jpg` | wide day sky over straw-coloured land | Windswept Plains |
+| `world/ground/grass.jpg` | grass, 4 m per repeat, mean colour `#5e874c` | the ground around Rivermeet; tinted to `#a09a5a` on the Plains |
+| `world/ground/forest_floor.jpg` | needles and leaves, 4 m per repeat, mean colour `#675941` | the ground of the Woods |
+| `world/ground/dirt.jpg` | dirt, 3 m per repeat, mean colour `#8f775e` | the ground of Emberforge, the road out of every outdoor gate, the road of the ambush |
+| `world/ground/cobble.jpg` | cobbles, 2 m per repeat, mean colour `#8c8883` | nothing yet (the town's floors are paved with models) |
+
+A sky is 4096 x 2048, equirectangular, seen from 1.7 m above flat ground with the horizon on the middle row; a ground
+texture is 512 x 512 and repeats without a seam. The mean colours were measured from the files; `surround.ts` holds them
+for the hills' vertex colours and the tint of the Plains.
+
+### How the game uses them
+
+- **Which sky**: `moodFor(location, type).picture` in `client/src/world/dressing.ts` (`SKY_PICTURES`), null for a location
+  with a ceiling. The fog of an outdoor mood has the colour of its picture's ground at the horizon (`#5f5553`, `#6d7b58`,
+  `#5f2c1a`, `#a38b5a`), starts at 60 m or more and ends at 300 m or more.
+- **Which ground**: `groundFor(location, type)` in `client/src/world/surround.ts`.
+- **The back rows** reuse models listed above, at the scale the dressing gives them inside an area: house bodies and the
+  village tree of the Fantastic Village Pack behind a town (`VILLAGE_BUILDING_SCALE`, `VILLAGE_PROP_SCALE`), `tree_a`,
+  `tree_b`, `trees_group_a`, `trees_group_b`, `tree_dead_large`, `tree_dead_medium`, `rock_b`, `rock_c`, `rock_d` of
+  `env/wilderness` elsewhere. No new model files.
