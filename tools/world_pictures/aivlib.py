@@ -5,7 +5,7 @@ Colour lives in one corner colour attribute "Col" drawn by one shared material, 
 draw call; glowing parts use extra emissive materials. Primitives bake their transform into the mesh.
 """
 import bpy, bmesh, math, random
-from mathutils import Vector, Matrix, Euler
+from mathutils import Vector, Matrix, Euler, Quaternion
 from mathutils.bvhtree import BVHTree
 
 COL = "Col"
@@ -301,7 +301,204 @@ def _fcurves(act):
     return list(act.fcurves)
 
 
-def export_glb(path, objs):
+DISTAL = ("hand", "foot", "tail", "horse.leg", "horse.tail")   # bones that are turned to lie on the floor
+
+
+def ground_clips(arm, meshes, names=("Death",), parts=False, vanish=()):
+    """Brings the last pose of the named clips onto the floor (z = 0), so a body that falls, kneels or folds
+    rests on the ground and not in it.
+
+    The body (every bone not named in DISTAL) is lifted as a whole until it touches the floor. Then each DISTAL
+    bone (hands with their weapons, feet, tails) that still reaches under it is turned about its joint by the
+    smallest angle that lays it on the floor. `parts=True` is for figures that fall apart: every bone's own
+    piece is lifted by itself. Bones in `vanish` shrink to nothing at the floor (a mount that sinks away).
+    The corrections grow from nothing at 15 % of the clip to full at 55 % (the fall itself) and are keyed on
+    every frame. Returns {clip: {what was done}}."""
+    import numpy as np
+    sc = bpy.context.scene
+    ad = arm.animation_data
+    if not ad:
+        return {}
+    pbs = arm.pose.bones
+    order = [bn.name for bn in arm.data.bones]                       # parents first
+    was_nla, was_frame = ad.use_nla, sc.frame_current
+    ad.use_nla = False
+    inv_world = arm.matrix_world.inverted()
+
+    # which bone each vertex follows most
+    owner = []
+    for ob in meshes:
+        names_of = {g.index: g.name for g in ob.vertex_groups}
+        for v in ob.data.vertices:
+            gs = [(g.weight, names_of[g.group]) for g in v.groups if names_of.get(g.group) in pbs]
+            owner.append(max(gs)[1] if gs else "")
+    owner = np.array(owner)
+
+    def positions():                                                 # armature space, all meshes
+        dg = bpy.context.evaluated_depsgraph_get()
+        out = []
+        for ob in meshes:
+            ev = ob.evaluated_get(dg)
+            me = ev.to_mesh()
+            co = np.empty(len(me.vertices) * 3)
+            me.vertices.foreach_get("co", co)
+            m = np.array(inv_world @ ev.matrix_world)
+            out.append(co.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3])
+            ev.to_mesh_clear()
+        return np.concatenate(out)
+
+    def subtree(name):
+        return [name] + [c.name for c in arm.data.bones[name].children_recursive]
+
+    def is_distal(name):
+        return name.startswith(DISTAL) and not any(name.startswith(v) for v in vanish)
+
+    def about(pivot, m3):
+        return Matrix.Translation(pivot) @ m3.to_4x4() @ Matrix.Translation(-Vector(pivot))
+
+    done = {}
+    for act in bpy.data.actions:
+        if act.name not in names:
+            continue
+        ad.action = act
+        if hasattr(ad, "action_slot") and ad.action_slot is None and getattr(act, "slots", None):
+            ad.action_slot = act.slots[0]
+        first, last = (int(round(x)) for x in act.frame_range)
+        frames = list(range(first, last + 1))
+        base = {}
+        for f in frames:                                             # the clip as written, before any change
+            sc.frame_set(f)
+            base[f] = {pb.name: pb.matrix.copy() for pb in pbs}
+        sc.frame_set(last)
+        fixes = []                                                   # (bone, kind, value), parents first
+        report = {}
+
+        def apply(f, w):
+            """Poses frame f with the fixes at weight w; returns the bones it set."""
+            sc.frame_set(f)
+            C = {}                                                   # armature-space correction per bone
+            touched = []
+            for name in order:
+                parent = arm.data.bones[name].parent
+                c = C[parent.name] if parent else Matrix.Identity(4)
+                mine = [(k, v) for b, k, v in fixes if b == name]
+                for kind, v in mine:
+                    if kind == "lift":
+                        c = Matrix.Translation((0, 0, v * w)) @ c
+                    elif kind == "turn":
+                        pivot = (c @ base[f][name]).translation
+                        c = about(pivot, Quaternion().slerp(v, w).to_matrix()) @ c
+                    elif kind == "vanish":
+                        pivot = (c @ base[f][name]).translation
+                        pivot.z = 0.0
+                        k = 1.0 + (0.01 - 1.0) * w
+                        c = about(pivot, Matrix.Diagonal((k, k, k))) @ c
+                C[name] = c
+                if mine or (parent and parent.name in touched):
+                    pbs[name].matrix = c @ base[f][name]
+                    bpy.context.view_layer.update()
+                    touched.append(name)
+            return touched
+
+        def solve():
+            apply(last, 1.0)
+            return positions()
+
+        P = solve()
+        for name in vanish:
+            fixes.append((name, "vanish", None))
+        if vanish:
+            P = solve()
+            report["vanish"] = list(vanish)
+        gone = {n for v in vanish for n in subtree(v)}
+        if parts:
+            for name in order:
+                mask = owner == name
+                if mask.any() and P[mask, 2].min() < 0:
+                    fixes.append((name, "lift", float(-P[mask, 2].min())))
+                    P = solve()
+            report["lifted parts"] = len(fixes)
+        else:
+            core = np.array([o != "" and o not in gone and not is_distal(o) for o in owner])
+            if core.any() and P[core, 2].min() < 0:
+                root = next(n for n in order if arm.data.bones[n].parent is None)
+                fixes.append((root, "lift", float(-P[core, 2].min())))
+                report["lift"] = round(fixes[-1][2], 3)
+                P = solve()
+            turned = {}
+            for name in order:
+                if not is_distal(name) or name in gone:
+                    continue
+                mask = np.isin(owner, subtree(name))
+                if not mask.any() or P[mask, 2].min() >= -0.004:
+                    continue
+                pivot = np.array(pbs[name].matrix.translation)
+                rel = P[mask] - pivot
+                best = None
+                for deg in range(4, 180, 4):                         # the smallest turn about a level axis that clears the floor
+                    for axis_deg in range(0, 360, 15):
+                        ax = Vector((math.cos(math.radians(axis_deg)), math.sin(math.radians(axis_deg)), 0))
+                        q = Quaternion(ax, math.radians(deg))
+                        low = (rel @ np.array(q.to_matrix()).T)[:, 2].min() + pivot[2]
+                        if best is None or low > best[0]:
+                            best = (low, q, deg)
+                        if low >= 0.0:
+                            break
+                    if best[0] >= 0.0:
+                        break
+                fixes.append((name, "turn", best[1]))
+                turned[name] = best[2]
+                P = solve()
+            if turned:
+                report["turned"] = turned
+        left = P[np.array([o not in gone for o in owner]), 2].min()
+        if left < -0.004:                                            # what blended weights still leave under the floor
+            root = next(n for n in order if arm.data.bones[n].parent is None)
+            fixes.append((root, "lift", float(-left)))
+            report["last lift"] = round(float(-left), 3)
+        for f in frames:
+            span = max(1.0, last - first)                             # from the stagger to the fall: 15 to 55 % of the clip
+            t = min(1.0, max(0.0, (f - first - 0.15 * span) / (0.4 * span)))
+            touched = apply(f, t * t * (3 - 2 * t))
+            if not parts:                                            # on the way down the body may not dip under the floor either
+                low = positions()[core, 2].min() if core.any() else 0.0
+                if low < 0:
+                    root = next(n for n in order if arm.data.bones[n].parent is None)
+                    pbs[root].matrix = Matrix.Translation((0, 0, -low)) @ pbs[root].matrix
+                    bpy.context.view_layer.update()
+                    touched = touched + [root] if root not in touched else touched
+            for name in touched:
+                pb = pbs[name]
+                pb.keyframe_insert("location", frame=f)
+                pb.keyframe_insert("rotation_quaternion", frame=f)
+                pb.keyframe_insert("scale", frame=f)
+        for fc_group in _quat_groups(act):                           # the short way between neighbouring keys
+            prev = None
+            for i in range(len(fc_group[0].keyframe_points)):
+                q = [fc.keyframe_points[i].co[1] for fc in fc_group]
+                if prev and sum(x * y for x, y in zip(q, prev)) < 0:
+                    q = [-x for x in q]
+                    for fc, v in zip(fc_group, q):
+                        kp = fc.keyframe_points[i]; kp.co[1] = v; kp.handle_left[1] = v; kp.handle_right[1] = v
+                prev = q
+            for fc in fc_group:
+                fc.update()
+        sc.frame_set(last)
+        report["lowest"] = round(float(positions()[np.array([o not in gone for o in owner]), 2].min()), 3)
+        done[act.name] = report
+    ad.action = None
+    ad.use_nla = was_nla
+    for pb in pbs:
+        pb.matrix_basis.identity()
+    sc.frame_set(was_frame)
+    return done
+
+
+def export_glb(path, objs, ground=None):
+    """ground: arguments for ground_clips (parts=True, vanish=(...)), or False to leave the clips as written."""
+    arms = [o for o in objs if o.type == 'ARMATURE']
+    if arms and ground is not False:   # no clip may end under the floor: the game holds the last frame of Death
+        print("GROUNDED", ground_clips(arms[0], [o for o in objs if o.type == 'MESH'], **(ground or {})))
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
         o.select_set(True)
