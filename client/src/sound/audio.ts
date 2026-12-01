@@ -138,6 +138,12 @@ export function createSoundEngine(): SoundEngine {
       noise(0.07, 1200, 0.13);
       noise(0.07, 1200, 0.05, 0.09);
     },
+    // A splash: a soft rush of water and a short drop falling in pitch.
+    step_water: () => {
+      noise(0.16, 900, 0.17);
+      noise(0.1, 2600, 0.06, 0.03);
+      osc(520, 'sine', 0.09, 0.05, 0.02, 260);
+    },
     gate: () => {
       noise(0.5, 1400, 0.2, 0, 160);
       osc(80, 'sine', 0.5, 0.14, 0, 55);

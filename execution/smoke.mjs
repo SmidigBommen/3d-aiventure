@@ -48,6 +48,12 @@
 // tower-upper-floor, tower-top, tower-back-on-approach: open or roofed, the sky picture, the lights, the sun and the
 // ambient light of the data file). With --serve a troll is fought in the barracks (tower-fight-troll) and Captain
 // Aldric on the peak (tower-fight-aldric). The dark background when the sky of an open room does not load (room-sky-fallback).
+// The Sunken Temple of Dariel, with --serve: its seven rooms walked through the doorways from the coast to the sanctum,
+// down to the treasury and back to the coast (temple-coast, temple-signpost, temple-entrance, temple-priests-quarters,
+// temple-prayer-hall, temple-sanctum, temple-corridor, temple-treasury, temple-back-on-coast: open or roofed, the sky
+// picture, the fog of the two rooms under water and its colour behind them, the lights), the splash of a footstep in
+// the standing water (temple-splash) and the dungeon floor beside it, a sea serpent fought in the Submerged Corridor
+// (temple-fight-serpent) and the Corrupted High Priest in the Sanctum in front of the water shard (temple-fight-priest).
 // Loads the 3D client from a running server in headless Chromium,
 // saves a screenshot of each step to DIR, and exits 1 on a page error, console error,
 // failed request, HTTP status >= 400, a 3D view that renders nothing, a model that did not load,
@@ -338,13 +344,16 @@ async function noAroundStep(name, area) {
 }
 
 const TOWER = ['approach', 'courtyard', 'stable', 'ground_floor', 'basement', 'upper_floor', 'tower_top'];
-const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms', ...Object.fromEntries(TOWER.map((id) => [id, `watchtower_${id}`])) };
+const TEMPLE = ['coastal_approach', 'temple_entrance', 'side_chamber', 'prayer_hall', 'underwater_passage', 'treasure_chamber', 'inner_sanctum'];
+const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms', ...Object.fromEntries(TOWER.map((id) => [id, `watchtower_${id}`])), ...Object.fromEntries(TEMPLE.map((id) => [id, `temple_${id}`])) };
 const roomData = (areaId) => JSON.parse(readFileSync(join(repo, 'client/public/models/rooms', `${ROOM_FILES[areaId]}.json`), 'utf8'));
 const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // of a room whose data file names none
+const ROOM_BACKGROUND = '#050408'; // behind a roofed room without fog
 
 /**
- * The area on screen is the room of the data file: its model loaded, nothing around it, no fog, the lights and the
- * ambient light of the data file, a gate per door, the slots of the data file when it has them, and no placements
+ * The area on screen is the room of the data file: its model loaded, nothing around it, the lights and the
+ * ambient light of the data file, the fog of the data file with its colour as the background (a room under water) or
+ * no fog and the dark background, a gate per door, the slots of the data file when it has them, and no placements
  * but the signpost where travel arrives. A roofed room has a ceiling and no sky picture; an open one has no ceiling,
  * its sky picture as the scene's background (held once) and its sun. `from`: the area one came from, whose door one
  * stands 1.5 m inside of, looking along its `inward`; null: a fresh arrival on the spawn. Saves the screenshot from there.
@@ -368,7 +377,12 @@ async function roomStep(name, areaId, from) {
     const drawn = seen.room.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
     const wanted = data.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
     if (!same(drawn, wanted)) errors.push(`${name}: the lights are ${JSON.stringify(drawn)}, the data file has ${JSON.stringify(wanted)}`);
-    if (seen.room.fog || !(seen.room.ambient > 0 && seen.room.ambient < 1)) errors.push(`${name}: fog ${seen.room.fog}, ambient light ${seen.room.ambient}`);
+    if (!(seen.room.ambient > 0 && seen.room.ambient < 1)) errors.push(`${name}: ambient light ${seen.room.ambient}`);
+    const fog = data.fog ? { colour: data.fog.colour.toLowerCase(), near: data.fog.near, far: data.fog.far } : null;
+    if (!same(seen.room.fog, fog)) errors.push(`${name}: the fog is ${JSON.stringify(seen.room.fog)}, the data file says ${JSON.stringify(fog)}`);
+    // Behind the model: the sky picture of an open room, else the fog's colour, else near black.
+    const behind = picture ? null : fog?.colour ?? ROOM_BACKGROUND;
+    if (seen.room.background !== behind) errors.push(`${name}: the background is ${JSON.stringify(seen.room.background)}, expected ${JSON.stringify(behind)}`);
     const ambient = data.ambient ?? ROOM_AMBIENT;
     if (seen.room.ambient !== ambient.strength || seen.room.ambientColour !== ambient.colour.toLowerCase()) errors.push(`${name}: the ambient light is ${seen.room.ambientColour} at ${seen.room.ambient}, expected ${JSON.stringify(ambient)}`);
     if (seen.room.open !== open) errors.push(`${name}: the room is ${seen.room.open ? 'open' : 'roofed'}, the data file says ${open ? 'open' : 'roofed'}`);
@@ -535,6 +549,137 @@ async function watchtowerWalk() {
   for (const id of ['upper_floor', 'ground_floor', 'courtyard', 'approach']) await throughGate(id, `tower-back-${id}`);
   await roomStep('tower-back-on-approach', 'approach', 'courtyard');
   if (before) writeSession(before);
+}
+
+/** In a fight in a room with fog: the creature stands nearer than a quarter of the way through the fog, so it is clearly seen. */
+async function fightInFog(name, foe) {
+  const seen = await page.evaluate(() => ({ player: window.__aiv.player, fog: window.__aiv.room?.fog ?? null }));
+  const distance = Math.hypot(seen.player.x - foe.x, seen.player.z - foe.z);
+  if (!seen.fog) errors.push(`${name}: the room of the fight has no fog`);
+  else if (!(distance < seen.fog.near + (seen.fog.far - seen.fog.near) / 4)) errors.push(`${name}: the creature stands ${distance.toFixed(1)} m away in a fog from ${seen.fog.near} to ${seen.fog.far} m`);
+}
+
+/**
+ * The Sunken Temple of Dariel, from a fresh arrival on the coast (with --serve: Act 2 is locked otherwise): every one
+ * of its seven areas is its room (temple-<room>: open or roofed, its sky, its fog, its lights), entered through the
+ * doorways from the coast to the sanctum, down the stairs to the corridor and the treasury, and back to the coast. A
+ * footstep in the standing water of the Flooded Entrance is a splash (temple-splash), beside it the dungeon floor. A
+ * sea serpent is fought under water in the Submerged Corridor (temple-fight-serpent) and the Corrupted High Priest
+ * in the Sanctum in front of the water shard (temple-fight-priest); the session is put back afterwards.
+ */
+async function templeWalk() {
+  await roomStep('temple-coast', 'coastal_approach', null);
+  {
+    // One arrives on the causeway, looking at the doorway of the temple; the signpost to travel on stands beside the way.
+    const seen = await page.evaluate(() => ({ player: window.__aiv.player, gate: window.__aiv.layout.gates[0], compass: (window.__aiv.compass ?? []).map((m) => m.kind) }));
+    const ahead = -Math.sin(seen.player.yaw) * (seen.gate.x - seen.player.x) - Math.cos(seen.player.yaw) * (seen.gate.z - seen.player.z);
+    if (!(ahead > 15) || seen.gate.exitId !== 'temple_entrance') errors.push(`temple-coast: the doorway to ${seen.gate.exitId} lies ${ahead.toFixed(1)} m ahead of the arrival`);
+    if (!seen.compass.includes('travel')) errors.push(`temple-coast: the compass shows ${JSON.stringify(seen.compass)}, no signpost`);
+    await walkTo('travel', 0.3);
+    await promptShot('E: travel', 'temple-signpost');
+  }
+  const before = readSession();
+  await throughGate('temple_entrance', 'temple-entrance');
+  await roomStep('temple-entrance', 'temple_entrance', 'coastal_approach');
+  {
+    // The sea stands in the southern half: a footstep there is a splash, on the dry floor in the north the dungeon's.
+    // The room is emptied first, so that the walk straight ahead meets no monster.
+    plant(null, null);
+    await openTitle();
+    await enterWorld();
+    const water = roomData('temple_entrance').water;
+    const wet = await page.evaluate((list) => {
+      const me = window.__aiv.player;
+      return list.some((w) => me.x >= w.x0 && me.x <= w.x1 && me.z >= w.z0 && me.z <= w.z1);
+    }, water);
+    if (!wet) errors.push('temple-splash: the arrival in the Flooded Entrance does not stand in the water of the data file');
+    /** Walks to `point` (4 m or more away, so that a foot comes down) and expects every footstep on the way to be `cue`. */
+    const stepsTo = async (point, cue, name) => {
+      const count = (await soundNow()).count;
+      await walkTo(point, 0.4);
+      const steps = (await cuesSince(count)).filter((made) => made.startsWith('step_'));
+      if (steps.length < 1 || steps.some((made) => made !== cue)) errors.push(`${name}: the footsteps are ${JSON.stringify(steps)}, expected ${cue}`);
+    };
+    // From the spawn (0, 5.8) through the water, which reaches north to z = -0.8 in the middle of the hall.
+    await stepsTo({ x: 1.6, z: 1.6, name: 'a place in the standing water' }, 'step_water', 'temple-splash');
+    await shot('temple-splash');
+    // Onto the dry floor at the northern doorway (the way there leaves the water), then along it.
+    const dry = await page.evaluate(() => window.__aiv.layout.gates.find((g) => g.exitId === 'prayer_hall').spawn);
+    await walkTo({ x: dry.x, z: dry.z, name: 'the dry floor at the northern doorway' }, 0.4);
+    await stepsTo({ x: dry.x, z: dry.z + 4.4, name: 'further along the dry floor' }, 'step_dungeon', 'temple-splash (the dry floor)');
+  }
+  await throughGate('side_chamber', 'temple-priests-quarters');
+  await roomStep('temple-priests-quarters', 'side_chamber', 'temple_entrance');
+  await throughGate('temple_entrance', 'temple-priests-quarters-back');
+  await throughGate('prayer_hall', 'temple-prayer-hall');
+  await roomStep('temple-prayer-hall', 'prayer_hall', 'temple_entrance');
+  await throughGate('inner_sanctum', 'temple-sanctum');
+  await roomStep('temple-sanctum', 'inner_sanctum', 'prayer_hall');
+  {
+    // The Corrupted High Priest stands again, in front of the dais; Malachar too, so that this victory is not the end of the campaign.
+    const id = 'Corrupted High Priest';
+    plant(null, null, (session) => {
+      session.character.level = 20;
+      session.defeated_bosses = Object.keys(bosses).filter((other) => other !== id && other !== 'Malachar the Void-touched');
+    });
+    await openTitle();
+    await enterWorld();
+    const data = roomData('inner_sanctum');
+    const standing = await page.evaluate(() => ({ boss: window.__aiv.contents?.boss ?? null, slot: window.__aiv.layout.slots.boss }));
+    if (standing.boss?.id !== id || standing.boss.locked) throw new Error(`temple-fight-priest: the sanctum holds ${JSON.stringify(standing.boss)}`);
+    const shard = data.lights.find((l) => /water shard/.test(l.what));
+    await walkTo('boss', 2.6);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction((boss) => window.__aiv.screen === 'intro' && window.__aiv.intro === boss && !document.getElementById('boss-intro').hidden, id, { timeout: 60000 });
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__aiv.creature !== null, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const met = await page.evaluate(() => ({ monster: window.__aiv.battle.view.monster, creature: window.__aiv.creature?.model ?? null, room: window.__aiv.room, player: window.__aiv.player }));
+    if (met.monster.boss_id !== id || met.monster.place !== 'boss' || met.creature !== 'creatures/deep_oren') errors.push(`temple-fight-priest: the fight is against ${met.monster.boss_id} at ${met.monster.place} (${met.creature})`);
+    if (met.room?.model !== 'rooms/temple_inner_sanctum' || met.room.open || met.room.fog !== null) errors.push(`temple-fight-priest: the fight stands in ${JSON.stringify(met.room?.model)}`);
+    // The player looks at the priest, and the water shard lies beyond him in the same view.
+    const look = { x: -Math.sin(met.player.yaw), z: -Math.cos(met.player.yaw) };
+    const toShard = { x: shard.x - met.player.x, z: shard.z - met.player.z };
+    const toBoss = { x: standing.slot.x - met.player.x, z: standing.slot.z - met.player.z };
+    const facing = (look.x * toShard.x + look.z * toShard.z) / Math.hypot(toShard.x, toShard.z);
+    if (!(facing > 0.95) || !(Math.hypot(toShard.x, toShard.z) > Math.hypot(toBoss.x, toBoss.z))) errors.push(`temple-fight-priest: the water shard lies at ${facing.toFixed(2)} of the view, ${Math.hypot(toShard.x, toShard.z).toFixed(1)} m away; the priest ${Math.hypot(toBoss.x, toBoss.z).toFixed(1)} m`);
+    await fightFits('temple-fight-priest', standing.slot, 2.5);
+    await winFight('temple-fight-priest');
+    // The fight ends where it stood: in the Sanctum, the priest gone, the player in no doorway.
+    await page.waitForTimeout(500);
+    const after = await page.evaluate(() => ({ area: window.__aiv.state.area.id, boss: window.__aiv.contents?.boss ?? null }));
+    if (after.area !== 'inner_sanctum') errors.push(`temple-fight-priest: after the victory the world shows ${after.area}`);
+    if (after.boss !== null) errors.push('temple-fight-priest: the boss still stands in the sanctum');
+  }
+  await throughGate('prayer_hall', 'temple-sanctum-back');
+  await throughGate('underwater_passage', 'temple-corridor');
+  await roomStep('temple-corridor', 'underwater_passage', 'prayer_hall');
+  {
+    // A sea serpent under water: nearer than the fog hides.
+    const race = 'Sea Serpent';
+    const kind = monsterData[race];
+    plant({ id: 'smoke-serpent', race, class_name: kind.class_options[0], level: 8, name: kind.names[0], weapon: kind.weapons?.[0] ?? kind.weapon_name }, null);
+    await openTitle();
+    await enterWorld();
+    await walkTo('monster', 2.6);
+    const foe = await page.evaluate(() => window.__aiv.monster);
+    await page.keyboard.press('KeyE');
+    await page.waitForFunction(() => window.__aiv.screen === 'battle' && window.__aiv.battle !== null && !document.getElementById('battle-panel').hidden, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__aiv.creature !== null, null, { timeout: 30000 }).catch(() => {});
+    const met = await page.evaluate(() => ({ race: window.__aiv.battle.view.monster.race, creature: window.__aiv.creature?.model ?? null, room: window.__aiv.room?.model ?? null }));
+    if (met.race !== race || met.creature !== 'creatures/deep_serpent' || met.room !== 'rooms/temple_underwater_passage') errors.push(`temple-fight-serpent: the fight is against ${met.race} (${met.creature}) in ${met.room}`);
+    await page.waitForTimeout(500);
+    await fightFits('temple-fight-serpent', foe, 2.5);
+    await fightInFog('temple-fight-serpent', foe);
+    await winFight('temple-fight-serpent');
+  }
+  await throughGate('treasure_chamber', 'temple-treasury');
+  await roomStep('temple-treasury', 'treasure_chamber', 'underwater_passage');
+  // And back: the corridor, the prayer hall, the entrance, the coast.
+  for (const id of ['underwater_passage', 'prayer_hall', 'temple_entrance', 'coastal_approach']) await throughGate(id, `temple-back-${id}`);
+  await roomStep('temple-back-on-coast', 'coastal_approach', 'temple_entrance');
+  writeSession(before);
 }
 
 /** Walks to the rest spot of the room, reads the prompt, rests with E and reads the notice. */
@@ -2809,7 +2954,7 @@ async function walk() {
   // 16. Acts 2 and 3, which a new character reaches only with every boss defeated.
   const later = [
     ['Emberforge Mountains', 'loc-emberforge-mountains', 'village-start-4', 'mountain_pass', { sign: 1, cart: 1 }],
-    ['Sunken Temple of Dariel', 'loc-sunken-temple', 'village-start-5', 'coastal_approach', { sign: 1, boat: 1 }],
+    ['Sunken Temple of Dariel', 'loc-sunken-temple', null, 'coastal_approach', null], // seven rooms: templeWalk
     ['Windswept Plains', 'loc-windswept-plains', 'village-start-6', 'plains_edge', { sign: 1, fence: 1 }],
     ['The Crystalline Caves', 'loc-crystalline-caves', 'village-start-7', 'cave_mouth', { sign: 1 }],
     ['The Convergence', 'loc-convergence', 'village-start-8', 'outer_walls', { sign: 1, grim: 1 }],
@@ -2817,13 +2962,18 @@ async function walk() {
   if (serve) {
     for (const [locationName, name, step, areaId, needs] of later) {
       await travelAndEnter(locationName, name);
+      if (step === null) {
+        // The Sunken Temple is seven rooms: walked from the coast to the sanctum, down to the treasury and back.
+        await templeWalk();
+        continue;
+      }
       await villageStep(step, `${locationName}/${areaId}`, needs);
       if (step === 'village-start-4') await aroundStep('around-treacherous-pass', 'Emberforge Mountains/mountain_pass', '/world/sky/emberforge.jpg', '/world/ground/dirt.jpg');
       if (step === 'village-start-6') await aroundStep('around-edge-of-the-plains', 'Windswept Plains/plains_edge', '/world/sky/plains.jpg', '/world/ground/grass.jpg');
-      if (step === 'village-start-5') {
+      if (step === 'village-start-8') {
         // A generated dungeon area: a fire of the pack under a ceiling, and nothing around it.
-        await villageStep('village-dungeon-light', 'Sunken Temple of Dariel/coastal_approach', { fire: 1 });
-        await noAroundStep('around-dungeon', 'Sunken Temple of Dariel/coastal_approach');
+        await villageStep('village-dungeon-light', 'The Convergence/outer_walls', { fire: 1 });
+        await noAroundStep('around-dungeon', 'The Convergence/outer_walls');
       }
       if (step === 'village-start-4') {
         // The camp of the miners: a palisade around it, a watchtower above it, a fire in it.
@@ -2832,7 +2982,7 @@ async function walk() {
       }
     }
   } else {
-    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step]).join(', ')}, village-camp, village-dungeon-light, around-dungeon, around-treacherous-pass, around-edge-of-the-plains`);
+    console.log(`skipped without --serve (Acts 2 and 3 are locked): ${later.flatMap(([, name, step]) => [name, step ?? 'the temple-... steps']).join(', ')}, village-camp, village-dungeon-light, around-dungeon, around-treacherous-pass, around-edge-of-the-plains`);
   }
 
   // 16b. Inventory, character sheet and rest, in the tavern of Rivermeet. With --serve the character is

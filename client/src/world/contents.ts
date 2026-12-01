@@ -3,7 +3,7 @@
 // creature and event object (MODELS.md has the same tables). Pure: no rendering, no browser.
 
 import type { Vec2 } from '../input/movement';
-import { isFree } from './collision';
+import { gateAt, isFree } from './collision';
 import { boxDistance, spawnPoint, type AreaLayout, type Box, type ContentSlots } from './layout';
 
 export const PROMPT_RANGE = 3; // m
@@ -267,7 +267,8 @@ export function bodyClear(slot: Vec2, ux: number, uz: number, reach: Reach, layo
  * Where the player stands in a fight against what is on `slot`, coming from `from`: `stanceDistance(reach)`
  * from the slot on the side they came from, facing it. The creature looks at the player, so the side also
  * decides where its body lies: a side on which what reaches in front of or behind it would stand in a wall is
- * passed over. When the point is taken, the nearest free one around the slot: first by side (within a quarter
+ * passed over, and so is a point in the trigger zone of a gate (the fight would end with a walk through it) while
+ * there is another. When the point is taken, the nearest free one around the slot: first by side (within a quarter
  * turn of where they came from), then by distance, never nearer than the creature reaches. When no side keeps
  * the body out of the walls, the body is not asked about; when there is no room beyond its reach either, any
  * free point from 1.5 m on will do.
@@ -294,10 +295,13 @@ export function battleStance(from: Vec2, slot: Vec2, layout: AreaLayout, reach: 
     return { x: slot.x + ((dx * cos - dz * sin) / length) * distance, z: slot.z + ((dx * sin + dz * cos) / length) * distance };
   };
   const STEP = Math.PI / 36;
-  /** The first free point around the slot from `far` in to `nearest`; with `body`, only on a side that keeps the body out of the walls. */
-  const find = (body: boolean, nearest: number): Vec2 | null => {
+  /**
+   * The first free point around the slot from `far` in to `nearest`; with `body`, only on a side that keeps the body
+   * out of the walls; with `offGates`, in no gate's trigger zone.
+   */
+  const find = (body: boolean, nearest: number, offGates = false): Vec2 | null => {
     const fits = (p: Vec2, distance: number): boolean =>
-      isFree(p, layout) && (!body || bodyClear(slot, (p.x - slot.x) / distance, (p.z - slot.z) / distance, reach, layout));
+      isFree(p, layout) && (!offGates || gateAt(p, layout) === null) && (!body || bodyClear(slot, (p.x - slot.x) / distance, (p.z - slot.z) / distance, reach, layout));
     const straight = { x: slot.x + (dx / length) * far, z: slot.z + (dz / length) * far };
     if (fits(straight, far)) return straight;
     for (const [first, last] of [[1, 18], [19, 36]]) {
@@ -313,9 +317,11 @@ export function battleStance(from: Vec2, slot: Vec2, layout: AreaLayout, reach: 
     }
     return null;
   };
-  // Beyond the creature's reach comes first, then its body out of the walls, then any place to stand at all.
+  // Beyond the creature's reach comes first, then its body out of the walls, then any place to stand at all. Before
+  // all of these, a place that is in no doorway: whoever stands in a gate's trigger zone when the fight ends walks
+  // through the gate with the next frame.
   const beyond = Math.min(far, Math.max(NEAREST_STANCE, reach.front + STANCE_ROOM / 4));
-  return facing(find(true, beyond) ?? find(false, beyond) ?? find(false, NEAREST_STANCE) ?? from);
+  return facing(find(true, beyond, true) ?? find(true, beyond) ?? find(false, beyond) ?? find(false, NEAREST_STANCE) ?? from);
 }
 
 export interface ObjectLook { model: string; height: number; tint: string | null } // height in metres after scaling

@@ -50,7 +50,7 @@ import { choiceForKey, type EventResult, type EventView } from './world/event';
 import { bindBossIntro, bindEventPanel, renderEvent, renderEventResult, showBossIntro, showEventPanel } from './world/eventPanel';
 import { EYE_HEIGHT, buildLayout, hash, spawnPoint, type AreaLayout, type Gate } from './world/layout';
 import { loadFigures, loadModel, loadModels, loadPicture, modelErrors, textureKeys, type Figure, type Model } from './world/modelLoader';
-import { dressRoom, roomOf } from './world/room';
+import { dressRoom, inWater, roomFog, roomOf } from './world/room';
 import { surroundFor, type Surround } from './world/surround';
 import { panelForKey, type InventoryView, type PanelKind, type SheetView } from './world/sheet';
 import { bindSheetPanels, renderInventory, renderSheet, showSheetPanel, type PanelMessage } from './world/sheetPanel';
@@ -524,6 +524,9 @@ function drawn(contents: AreaContents | null): AreaContents | null {
   return seen;
 }
 
+/** Whether the area on screen is a room with fog (under water): what is drawn in it fades with the fog, as its model does. */
+const fades = (): boolean => Boolean(dressing?.room && roomFog(dressing.room));
+
 /** Puts what the area holds on its slots, in place of what stood there, and lets it block the way. */
 function placeContents(contents: AreaContents | null, figures: Map<string, Figure | null>): void {
   if (!layout || !area) return;
@@ -531,7 +534,7 @@ function placeContents(contents: AreaContents | null, figures: Map<string, Figur
     area.scene.remove(things.group);
     things.dispose();
   }
-  things = buildContentScene(layout, drawn(contents), figures, landmarkOf(dressing), stallOf(dressing));
+  things = buildContentScene(layout, drawn(contents), figures, landmarkOf(dressing), stallOf(dressing), fades());
   area.scene.add(things.group);
   const solids = layout.slots ? contentSolids(layout.slots, contents) : [];
   walkLayout = { ...layout, props: [...layout.props, ...solids.map((box) => ({ ...box, kind: 'model' as const }))] };
@@ -924,7 +927,7 @@ async function startBattle(battle: BattleView, next: WorldState, met: { key: str
   ]);
   if (mine !== entry || !layout || !area || fight?.view !== battle) return;
   placeContents(contentsOf(next), figures);
-  duel = buildBattleScene({ ...look, scale }, fighters.get(look.model) ?? null, slot, stance);
+  duel = buildBattleScene({ ...look, scale }, fighters.get(look.model) ?? null, slot, stance, fades());
   duelModel = look.model;
   // A rage that the turn about to be played brings on shows when that turn reaches it.
   const toPlay = battle.turn.seq !== playedTurn() && battle.turn.events.some((event) => event.kind === 'enrage');
@@ -2436,7 +2439,8 @@ renderer.setAnimationLoop(() => {
     // The stride: a footstep per STRIDE metres walked, and the bob of the eye with it.
     const stride = gaitStep(gait, moved, dt);
     gait = stride.gait;
-    if (stride.step && inWorld()) cue(stepSound(layout.type));
+    // In the standing water of a room the foot splashes.
+    if (stride.step && inWorld()) cue(stepSound(layout.type, dressing?.room ? inWater(dressing.room, player) : false));
     const offered = promptNow();
     if (inWorld()) {
       if (offered !== null && offered !== promptShown) actionSound('prompt');

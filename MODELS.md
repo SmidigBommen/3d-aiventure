@@ -365,7 +365,7 @@ on a stall, pots over a fire, laundry over a fence) have the role `detail` and n
 | Whispering Woods | (old trees) | (old trees) | signpost | fire pit with wood pile, tree trunks, a cart, hay, fence pieces, spikes |
 | Abandoned Watchtower | (old dungeon walls) with lanterns `lantern_01` to `_04` on them | none | signpost | braziers, lanterns, barrels, crates, boxes, tables, chairs, benches, hay, troughs, a horse station, spikes |
 | Emberforge Mountains | palisade (`wall_wood_post_04`, filler `_02`) and a watchtower (`watchtower_wood_01`) around the mining camp | (old rocks) | signpost | camp fire with poles and pot, braziers, lanterns, carts, barrels, crates, boxes |
-| Sunken Temple of Dariel | (old dungeon walls) with lanterns | none | signpost | braziers, treasure chests, rowboat on the coast, benches, a table |
+| Sunken Temple of Dariel | (old dungeon walls) with lanterns | none | signpost | braziers, treasure chests, rowboat on the coast, benches, a table (the generated yards, drawn only when a room does not load: the seven areas are rooms, below) |
 | Windswept Plains | rail fences (`fence_v02_*`, `fence_v03_*`, filler `fence_v01_05`) | (old hills) | signpost | camp fire with poles and pot, tent stalls (`market_v0n_01`) with goods in the nomad camp, flags, hay, spikes, coffins on the battlefield, a cart |
 | The Crystalline Caves | (old cave walls) with lanterns | none | camp fire (rest), signpost | braziers, lanterns, crates, sacks |
 | The Convergence | (old dungeon walls) with lanterns | none | signpost | braziers, spikes, coffins, a guillotine, tables, benches |
@@ -459,7 +459,7 @@ for the hills' vertex colours and the tint of the Plains.
 
 A room is a whole area as one mesh: floor, four walls, ceiling with beams, windows, closed doors and all furniture.
 The rooms are the project's own work, built with Blender by the scripts in `tools/world_pictures/` (`tavern.py`,
-`inn_room.py`, `watchtower.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the
+`inn_room.py`, `watchtower.py`, `temple.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the
 repository's. A room can be open to the sky: then it has no ceiling, its walls are as high as the story has them, and
 the model holds what lies around it (the keep behind the gate, the forest, the wall-walks).
 Vertex colours, no textures; flames and windows are emissive materials. The origin is the middle of the floor, the
@@ -476,22 +476,32 @@ floor is at y = 0, the scale is 1.
 | `models/rooms/watchtower_basement.glb` | `Abandoned Watchtower/basement`, Storage Cellar: pillars, barrels, wine rack, the hidden chest, a crack glowing violet | 14 x 3.4 x 12 m | 8,102 | `models/rooms/watchtower_basement.json`: 1 door (stairs up), 11 solids, 3 lights, landmark slot |
 | `models/rooms/watchtower_upper_floor.glb` | `Abandoned Watchtower/upper_floor`, Watch Room: windows onto the night, map table, brazier, spyglass, ladder up | 12 x 3.8 x 12 m | 6,540 | `models/rooms/watchtower_upper_floor.json`: 2 doors (stairs down, ladder), 8 solids, 2 lights |
 | `models/rooms/watchtower_tower_top.glb` | `Abandoned Watchtower/tower_top`, Tower Peak: parapet, the dead beacon burning violet, ballista, flagpole | 14 x 14 m, open (parapet 1.15 m) | 6,276 | `models/rooms/watchtower_tower_top.json`: 1 door, 8 solids, 1 light, boss and landmark slots, sky `watchtower_peak` |
+| `models/rooms/temple_coastal_approach.glb` | `Sunken Temple of Dariel/coastal_approach`, Rocky Coastline: a broken causeway to the temple front, jagged rocks and the sea on three sides, a wrecked boat, tide pools | 18 x 26 m, open (the temple front 9 m, the other walls 1 m) | 27,788 | `models/rooms/temple_coastal_approach.json`: 1 door (arch), 20 solids, 2 lights, sky `coast`, 3 waters |
+| `models/rooms/temple_temple_entrance.glb` | `Sunken Temple of Dariel/temple_entrance`, Flooded Entrance: columns, two statues of Dariel, the sea standing in the southern half, a hole in the roof | 14 x 6 x 16 m | 31,172 | `models/rooms/temple_temple_entrance.json`: 3 doors (2 arches, door), 18 solids, 3 lights, 3 waters |
+| `models/rooms/temple_side_chamber.glb` | `Sunken Temple of Dariel/side_chamber`, Priests' Quarters: cots, a writing desk, a shrine, a slab in the wall with light around it | 12 x 3.6 x 10 m | 12,650 | `models/rooms/temple_side_chamber.json`: 1 door, 16 solids, 4 lights, landmark slot |
+| `models/rooms/temple_prayer_hall.glb` | `Sunken Temple of Dariel/prayer_hall`, Great Prayer Hall: ten pillars, pews, the font, two 6 m statues, water on the east side, violet cracks at the sanctum door | 20 x 9 x 26 m | 37,506 | `models/rooms/temple_prayer_hall.json`: 3 doors (2 arches, stairs down), 32 solids, 5 lights, 2 waters |
+| `models/rooms/temple_underwater_passage.glb` | `Sunken Temple of Dariel/underwater_passage`, Submerged Corridor, under water: kelp, jellyfish, fish, a sunken boat, a fallen rib | 8 x 3.8 x 24 m | 25,812 | `models/rooms/temple_underwater_passage.json`: 2 doors (stairs up, arch), 6 solids, 5 lights, fog 4 to 26 m |
+| `models/rooms/temple_treasure_chamber.glb` | `Sunken Temple of Dariel/treasure_chamber`, Drowned Treasury, an underwater cave: the hoard, a giant clam with its pearl, crystals | 14 x 4.4 x 12 m | 28,240 | `models/rooms/temple_treasure_chamber.json`: 1 door (arch), 15 solids, 4 lights, landmark slot, fog 5 to 30 m |
+| `models/rooms/temple_inner_sanctum.glb` | `Sunken Temple of Dariel/inner_sanctum`, Sanctum of Dariel: the water shard over its basin on a dais, a channel of water around it, a ring of columns, the 7 m statue of Dariel cracked with violet | 18 x 8 x 18 m | 17,624 | `models/rooms/temple_inner_sanctum.json`: 1 door (arch), 21 solids, 4 lights, boss and landmark slots, 4 waters |
 
-The nine models are 7.9 MB together.
+The sixteen models are 22.0 MB together.
 
 | Sky picture | What it shows | Behind |
 |---|---|---|
 | `world/room_sky/watchtower.jpg` | the night sky from the ground of the Watchtower | the approach, the courtyard, the stables |
 | `world/room_sky/watchtower_peak.jpg` | the night sky from 28 m up, the land below | the Tower Peak |
+| `world/room_sky/coast.jpg` | the sky over the sea at the coast of the Sunken Temple | the Rocky Coastline |
 
-Both are equirectangular like the outdoor skies, rendered by `tools/world_pictures/sky.py`.
+All three are equirectangular like the outdoor skies, rendered by `tools/world_pictures/sky.py`.
 
 The data file is in the game's axes (x, y up, z; metres): `size`, `doors` (`to`, `x`, `z`, `width`, `height`,
-`inward`, and `kind`: `door`, `gate`, `stairs_up`, `stairs_down` or `ladder`, what the model shows there), `solids`
+`inward`, and `kind`: `door`, `gate`, `stairs_up`, `stairs_down`, `ladder` or `arch` (an open doorway, dark beyond), what the model shows there), `solids`
 (boxes on the floor), `lights` (point lights, `flicker` for flames), `rest` (null or missing: nobody rests there) and
 `spawn`. Optional: `open` (no roof) with `wallHeights` (m per wall), `sky` (a picture of `world/room_sky/`, by name) and
 `sun` (`colour`, `strength`, `from`); `ambient` (`colour`, `strength`); `slots` (`monster`, `event`, `search`, and
-`boss` and `landmark` where the area has them). `python3 tools/world_pictures/check_room.py` checks a data file where
+`boss` and `landmark` where the area has them); `fog` (`colour`, `near`, `far` in metres: the room is under water) and
+`water` (rectangles `x0`, `x1`, `z0`, `z1` with `level` in metres above the floor: where water stands; the model shows
+its surface). `python3 tools/world_pictures/check_room.py` checks a data file where
 it is built; `roomProblems` in `room.ts` checks it in the game's tests and before the room is used.
 
 ### How the game uses them
@@ -500,10 +510,16 @@ it is built; `roomProblems` in `room.ts` checks it in the game's tests and befor
   in; `buildRoomScene` in `areaScene.ts` draws the model, the lights and a sign above each door.
 - A room whose model does not load is the generated yard of before, and the model's key is in `modelErrors()`.
 - An open room has its sky picture as the scene's background and its `sun` as the one directional light; a sky that
-  does not load is in `modelErrors()` and leaves the dark background. No fog, hills or back rows.
+  does not load is in `modelErrors()` and leaves the dark background. No hills or back rows.
+- A room with `fog` (the Submerged Corridor and the Drowned Treasury) is drawn with that fog and with the fog's
+  colour as its background; the model, the creatures, the name plates, the signs and the effects of a fight fade into
+  it. A room without `fog` has none.
+- In a `water` rectangle the footstep is the splash `step_water` (`inWater` in `room.ts`, `stepSound` in
+  `sound/cues.ts`). Walking, creatures and props are the same in water as beside it.
 - A room with `slots` has its monsters, boss, event object, search spot and landmark on those points. No landmark or
-  arena model is placed: the model shows the chest behind the crates of the cellar and the parapet of the peak.
-- The approach of the Watchtower is where travel arrives: `room.ts` places the signpost
+  arena model is placed: the model shows the chest behind the crates of the cellar and the parapet of the peak, the
+  slab of the hidden passage, the hoard of the treasury and the water shard on its dais.
+- The approach of the Watchtower and the coast of the Sunken Temple are where travel arrives: `room.ts` places the signpost
   (`village/SM_PROP_signpost_02`, at the prop scale 0.9) beside the spawn, the one placement a room has.
 - The fireplace of the tavern and the hearth of the inn room reach 0.1 m and 0.05 m into their walls; `room.ts` allows
   a solid `WALL_DEPTH` (0.2 m, the thickness of the walls) past the edge of the floor.

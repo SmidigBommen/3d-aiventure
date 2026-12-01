@@ -176,8 +176,8 @@ tools/                           balance simulator, campaign playthrough, model 
 - **Rooms.** An area listed in `ROOMS` of `client/src/world/room.ts` (pure) is a room: one model under
   `client/public/models/rooms/` with a data file of the same name beside it (`size`, `doors`, `solids`, `lights`, `rest`,
   `spawn`; game axes, the origin in the middle of the floor), which `room.ts` imports. The Flowing Tankard
-  (`Rivermeet Town/tavern`), the Inn Rooms (`Rivermeet Town/inn_rooms`) and the seven areas of the Abandoned
-  Watchtower (`watchtower_<id>`) are rooms. `roomOf(location, id)` gives the
+  (`Rivermeet Town/tavern`), the Inn Rooms (`Rivermeet Town/inn_rooms`), the seven areas of the Abandoned
+  Watchtower (`watchtower_<id>`) and the seven of the Sunken Temple of Dariel (`temple_<id>`) are rooms. `roomOf(location, id)` gives the
   room or null; `roomLayout(room, exits)` the layout: the floor is the inner rectangle (its edge is the four walls),
   `ceiling` is the room's height, `solids` are the only obstacles, each door is the gate to the area it names (in the
   order of the exits, `width` the door's, `spawn` `DOOR_SPAWN_DISTANCE` 1.5 m inside it), `spawn` and `spawnYaw` are the
@@ -189,7 +189,7 @@ tools/                           balance simulator, campaign playthrough, model 
   `roomProblems(room, exits)` lists what is wrong with a data file (doors and exits not one to one, a door off its
   wall, a solid outside the floor, a rest spot or spawn off the floor); with a problem `roomLayout` and `dressRoom`
   give null. `room.test.ts` measures all of it on the data files and walks every room with `moveWithCollision`.
-  **Optional fields of a data file** (the Watchtower's have them, the inn's have none): `open` (true: no roof;
+  **Optional fields of a data file** (the Watchtower's and the temple's have them, the inn's have none): `open` (true: no roof;
   `layout.ceiling` is null, and `wallHeights` says how high each wall stands: the walls bound the floor however low),
   `sky` (a name of `ROOM_SKIES`: `client/public/world/room_sky/<name>.jpg`; `roomSky(room)` is its address, which is
   also the dressing's `mood.picture`) and `sun` (`colour`, `strength`, `from`; `roomSun(room)`), both for open rooms
@@ -197,31 +197,45 @@ tools/                           balance simulator, campaign playthrough, model 
   and `boss` and `landmark` where the area has them): used as given instead of the computed points, so monsters, the
   boss and a discovery stand, fight and are met there as in a yard, and no arena or landmark model is placed (the
   model shows the thing; a discovery gets its glow and name plate at `slots.landmark`); `kind` per door (`DOOR_KINDS`:
-  `door`, `gate`, `stairs_up`, `stairs_down`, `ladder`; what the model shows, walked through the same way); `rest`
-  may be null. `roomLayout(room, exits, type)` takes the location's type for the floor's sound and the search marker
+  `door`, `gate`, `stairs_up`, `stairs_down`, `ladder`, `arch`: an open doorway; what the model shows, walked through
+  the same way); `rest` may be null. **`fog`** (`colour`, `near`, `far` in metres; the Submerged Corridor and the
+  Drowned Treasury): the room is under water. `roomFog(room)` is it or null; it is the dressing's `mood.fog`,
+  `fogNear` and `fogFar` (0 and 0 without), and its colour is `mood.sky`, which is what lies behind the model.
+  **`water`** (rectangles `x0`, `x1`, `z0`, `z1`, `level` in metres above the floor): where water stands, which the
+  model shows. `roomWater(room)` is the list, `inWater(room, point)` whether one stands in it (edges included); a
+  footstep there is `stepSound(type, true)`: the cue `step_water`. Water changes nothing else: not the layout, the
+  walking speed, the creatures or the props. `roomLayout(room, exits, type)` takes the location's type for the floor's sound and the search marker
   (`dressRoom` passes it). `roomProblems(room, exits, area?)` also reports: an open room without a sky, a sky that is
   not in `ROOM_SKIES`, a door of an unknown kind, a slot missing, off the floor, inside a solid, nearer than
   `SLOT_CLEARANCE` to a wall, a solid or another slot, in a doorway or not reachable from the spawn, a door not
-  reachable, and with `area` (`dressRoom` gives it) a boss slot that is there without a boss in the area or the other
-  way round. **The signpost**: in the area travel arrives in (`spec.travel`; the approach) `dressRoom` places
+  reachable, a fog without a colour, beginning below 0 m or with a `far` not larger than its `near`, a water rectangle
+  without a size, off the floor or with a level below zero, and with `area` (`dressRoom` gives it) a boss slot that is
+  there without a boss in the area or the other way round. **The signpost**: in the area travel arrives in (`spec.travel`; the approach) `dressRoom` places
   `ROOM_SIGNPOST` as the one placement of a room, solid, near the spawn and off the ways to the doors, with
   `slots.travel` `SIGNPOST_REACH` in front of it; without a place for it the area is the yard. A fresh arrival more
   than `SPAWN_DOOR_RANGE` from every door looks at the middle of the floor (the approach: at the gatehouse).
   `watchtower.test.ts` measures the seven rooms: open or roofed, the sky files against `ROOM_SKIES`, the slots, the
   boss beside the beacon, the signpost, the way from the approach to the peak, and that every fight of the location
   fits (`battleStance` from every side: free floor, beyond the creature's reach, its body in no wall or solid).
+  `temple.test.ts` measures the same on the seven rooms of the Sunken Temple, and: the fog of the two rooms under
+  water, the water rectangles and the splash, the arches, the three landmarks (`hidden_passage`, `ancient_treasures`,
+  `water_shard_location`), the Corrupted High Priest between the door and the water shard, and that a creature fought
+  in fog stands nearer than a quarter of the way through it.
   `enterArea` in `main.ts` loads the room's model with `loadModel`; when it fails (recorded in `modelErrors()`) or the
   data has a problem, the area is the generated yard as before. `buildRoomScene` in `areaScene.ts` draws a room: the
   model as the file has it, the ambient light, the point lights (`flicker()` on the flames), the destination's sign above
-  each door, the signpost if the dressing has one, the background `ROOM_BACKGROUND`; no fog, surround, drift or
-  gateway. An open room has its sky picture as the background (`loadPicture`, from the same cache as the outdoor
+  each door, the signpost if the dressing has one, the background `ROOM_BACKGROUND`; no surround, drift or
+  gateway. A room with `fog` gets `scene.fog` from it and the fog's colour as the background; `main.ts` then builds
+  the contents and the fight with `fades` true (`buildContentScene`, `buildBattleScene`), so that name plates, the
+  "!", the glow of a discovery and the particles of a fight fade with the model. A room without `fog` has no fog. An open room has its sky picture as the background (`loadPicture`, from the same cache as the outdoor
   skies; one that fails is in `modelErrors()` and leaves `ROOM_BACKGROUND`) and its sun as a directional light; a
   roofed room has neither. `surroundFor` is not asked for a room. `__aiv.room` is null or `{model, lights, ambient,
-  ambientColour, fog, open, sun}` as the scene holds them, and `__aiv.sky` is the sky picture of an open room.
+  ambientColour, fog, background, open, sun}` as the scene holds them (`fog`: null or `{colour, near, far}`;
+  `background`: the colour behind the model, null when that is a sky picture), and `__aiv.sky` is the sky picture of an open room.
   **To add a room**: put `<name>.glb` and `<name>.json` into `client/public/models/rooms/` (check the data file with
   `python3 tools/world_pictures/check_room.py`), run `node tools/make_model_manifest.mjs`, add the area to `ROOMS`
   (import the data file in `room.ts`), put a new sky picture into `client/public/world/room_sky/` and its name into
-  `ROOM_SKIES`, and list the files in `MODELS.md`; `room.test.ts` then measures it. A room for an area with a boss
+  `ROOM_SKIES`, and list the files in `MODELS.md`; `room.test.ts` then measures it (its list of the rooms names the new one). A room for an area with a boss
   needs `slots` with `boss`; one for the area travel arrives in needs free floor near the spawn for the signpost. The generated yard of a room area stays what `dressArea` gives, and
   the tests of the dressing still measure it.
 - The gateway is `env/dungeon/arch_stone`, scaled so that its legs stand `gate.width` apart
@@ -277,10 +291,10 @@ tools/                           balance simulator, campaign playthrough, model 
   Continue lead back to the defeat), and after the first boss `act1-boss-defeated` (the journal lists it).
 - The smoke test checks the village pack with `villageStep(name, area, needs)` (the area on screen, no model
   failed, at least so many placements per kind of `VILLAGE_KINDS`): `village-start-1` and `-2`, `village-market`
-  and `village-revisit` (out through a gate and back: the same placements) in both modes, `village-start-4` to `-8`,
-  `village-dungeon-light` (the Coastal Approach of the Sunken Temple, a generated dungeon area: a fire) and
-  `village-camp` (the mining camp: palisade, watchtower, fire) with `--serve`. The Watchtower has no step of the pack:
-  its areas are rooms. `village-textures`: `watch` reports an image of the pack asked for
+  and `village-revisit` (out through a gate and back: the same placements) in both modes, `village-start-4` and `-6` to `-8`,
+  `village-dungeon-light` (the Outer Walls of The Convergence, a generated dungeon area: a fire) and
+  `village-camp` (the mining camp: palisade, watchtower, fire) with `--serve`. The Watchtower and the Sunken Temple
+  have no step of the pack: their areas are rooms. `village-textures`: `watch` reports an image of the pack asked for
   twice in one page load, and `__aiv.textures` has no address twice. `model-fallback` refuses
   `SM_PROP_well.gltf` and expects the box.
 - The smoke test checks the rooms in both modes: from the Town Square through the door into The Flowing Tankard
@@ -290,19 +304,26 @@ tools/                           balance simulator, campaign playthrough, model 
   (`room-back-to-tavern`, `room-back-to-square`: the sky again). `room-fallback` refuses `tavern.glb` and expects the
   yard with its rest landmark and the key in `modelErrors`. `roomStep` checks any room against its data file: open or
   roofed, the sky picture (the background, held once), the sun, the ambient light, the lights, the doors, the slots,
-  the signpost. `watchtowerWalk`, in both modes after travelling to the Abandoned Watchtower: `tower-approach` (a fresh
+  the fog and the background, the signpost. `watchtowerWalk`, in both modes after travelling to the Abandoned Watchtower: `tower-approach` (a fresh
   arrival facing the gatehouse), `tower-signpost` (the prompt to travel on), then through the doors `tower-courtyard`,
   `tower-stable`, `tower-ground-floor`, `tower-basement`, `tower-upper-floor`, `tower-top` and back down to
   `tower-back-on-approach`. With `--serve` a planted troll is fought in the barracks (`tower-fight-troll`) and Captain
   Aldric on the peak (`tower-fight-aldric`): the player on free floor 2.5 m or more from the creature, a screenshot
   after the first turn; the session file is put back afterwards (`readSession`, `writeSession`). `room-sky-fallback`
   refuses `room_sky/watchtower.jpg` and expects the approach still as its room, no sky picture and the address in
-  `modelErrors`. `walkTo` keeps 0.5 m from the walls and solids of a room (1.6 m from the edge and 0.65 m from solids in a yard).
+  `modelErrors`. `templeWalk`, with `--serve` after travelling to the Sunken Temple of Dariel: `temple-coast` (a fresh
+  arrival on the causeway facing the doorway, the sky `coast`), `temple-signpost`, then through the doorways
+  `temple-entrance`, `temple-splash` (a footstep in the standing water is `step_water`, on the dry floor
+  `step_dungeon`), `temple-priests-quarters`, `temple-prayer-hall`, `temple-sanctum`, `temple-fight-priest` (the
+  Corrupted High Priest at the boss slot, the water shard beyond him in the view), `temple-corridor` (the fog and its
+  colour behind the model), `temple-fight-serpent` (a planted sea serpent, nearer than a quarter of the way through
+  the fog), `temple-treasury` and back to `temple-back-on-coast`; the session file is put back afterwards.
+  `walkTo` keeps 0.5 m from the walls and solids of a room (1.6 m from the edge and 0.65 m from solids in a yard).
 - The smoke test checks the world around an area with `aroundStep(name, area, picture, ground)` (waits for the sky
   picture as the scene's background; the ground picture, each picture held once, at least 20 back-row models drawn on
   all four sides, none within 5 m of the boundary, the limits; a screenshot towards a corner): `around-town-square`
   and `around-forest-entrance` in both modes, `around-treacherous-pass` and `around-edge-of-the-plains` with `--serve`.
-  `around-dungeon` (`noAroundStep`, the Coastal Approach of the Sunken Temple, with `--serve`) expects neither. `sky-fallback` refuses
+  `around-dungeon` (`noAroundStep`, the Outer Walls of The Convergence, with `--serve`) expects neither. `sky-fallback` refuses
   `rivermeet.jpg` and expects no sky picture, the address in `modelErrors` and the back rows still drawn. `watch`
   reports a world picture asked for twice in one page load.
 - The smoke test makes its character in the creation panel (clicks and typed keys), reads the opening, changes the settings and reloads, saves into an
@@ -402,9 +423,10 @@ tools/                           balance simulator, campaign playthrough, model 
 - **No server part.** Nothing under `web/`, `engine/` or `json/` knows of it. The only randomness it adds is when
   the chirps and drips of the ambience fall (`audio.ts`).
 - **`client/src/sound/cues.ts`** (pure) says which cue sounds when: `SOUND_CUES` (the 12 of the original game
-  plus `step_stone`, `step_grass`, `step_dungeon`, `gate`, `prompt`, `notice`, `save`, `shard`),
+  plus `step_stone`, `step_grass`, `step_dungeon`, `gate`, `prompt`, `notice`, `save`, `shard`, and `step_water`),
   `turnEventSound(event)`, `turnSounds(events, timeline)` (one per event, at the time its effect shows),
-  `resultSounds(view)` (`victory`, `shard`, `levelup` or `defeat`), `groundOf`, `stepSound(type)`,
+  `resultSounds(view)` (`victory`, `shard`, `levelup` or `defeat`), `groundOf`, `stepSound(type, wet)` (`wet`: the
+  splash `step_water`, in the standing water of a room),
   `ambienceFor(type, fighting)` and `ACTION_SOUNDS`: every other action of the player by name, with its cue or
   `null` for "deliberately silent". A new action gets a key there and an `actionSound('key')` in `main.ts`.
 - **`client/src/sound/volume.ts`** (pure): `SoundSettings` (`effects`, `ambience`, `muted`), `DEFAULT_SOUND`,
@@ -760,7 +782,9 @@ tools/                           balance simulator, campaign playthrough, model 
   `battleStance(from, slot, layout, reach)`: `stanceDistance(reach)` in front of the monster (2.5 m,
   or 0.4 m beyond what reaches further) on the side the player came from, or the nearest free point
   around it. A side on which the creature's front or back would lie in a wall (`bodyClear`) is passed
-  over, and the player never stands within its reach while there is room. `Death` is played once and
+  over, and the player never stands within its reach while there is room. A point in a gate's trigger zone is passed
+  over too while there is another (the first try of `battleStance`): from there the end of the fight would be a walk
+  through the gate (the High Priest stands 3.4 m inside the Sanctum's door). `Death` is played once and
   held on its last frame; nothing sinks or fades.
 - **`client/src/battle/battleScene.ts`** draws the fight: the monster where the view's `place`
   puts it (`fightSlot`) with its clips, particles per effect key, what flies for a ranged hit, and
