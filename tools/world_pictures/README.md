@@ -42,3 +42,19 @@ the event, the search spot and the landmark go) and a `kind` per door (`door`, `
 `sky.py watchtower` and `sky.py watchtower_peak` render the night sky from the ground and from 28 m up, into
 `client/public/world/room_sky/` (the pictures in `world/sky/` belong to the moods of the outdoor locations).
 `check_room.py` checks a data file: doors on walls, slots and arrival points clear of solids, everything reachable.
+
+## The Sunken Temple of Dariel
+
+`client/public/models/rooms/temple_<area>.glb` and `.json`, one per area of the location, built by `temple.py`:
+
+```bash
+for a in coastal_approach temple_entrance side_chamber prayer_hall underwater_passage treasure_chamber inner_sanctum; do
+  blender -b --factory-startup --python tools/world_pictures/temple.py -- $PWD/client/public/models/rooms/temple_$a.glb $a
+done
+```
+
+New in their data files: the door kind `arch` (an open doorway), `fog` (`colour`, `near`, `far` in metres: the two rooms
+under water) and `water` (rectangles of standing water with their `level`; the model already shows the water).
+`sky.py coast` renders the sky of the coast into `client/public/world/room_sky/coast.jpg`.
+`aivprops.py` holds the props both locations use (torches, barrels, crates, rubble, bones, furniture); `watchtower.py`
+and `temple.py` import it.

@@ -1,0 +1,230 @@
+{
+ "name": "temple_side_chamber",
+ "size": {
+  "x": 12.0,
+  "y": 3.6,
+  "z": 10.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 3.6,
+  "south": 3.6,
+  "east": 3.6,
+  "west": 3.6
+ },
+ "doors": [
+  {
+   "to": "temple_entrance",
+   "kind": "door",
+   "wall": "west",
+   "x": -6.0,
+   "z": -0.0,
+   "width": 1.4,
+   "height": 2.4,
+   "inward": {
+    "x": 1.0,
+    "z": 0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "cot",
+   "x": -3.6,
+   "z": -3.85,
+   "halfX": 0.5,
+   "halfZ": 1.05,
+   "height": 0.6
+  },
+  {
+   "what": "footlocker",
+   "x": -3.6,
+   "z": -2.5,
+   "halfX": 0.4,
+   "halfZ": 0.28,
+   "height": 0.45
+  },
+  {
+   "what": "cot",
+   "x": -1.2,
+   "z": -3.85,
+   "halfX": 0.5,
+   "halfZ": 1.05,
+   "height": 0.6
+  },
+  {
+   "what": "footlocker",
+   "x": -1.2,
+   "z": -2.5,
+   "halfX": 0.4,
+   "halfZ": 0.28,
+   "height": 0.45
+  },
+  {
+   "what": "cot",
+   "x": 1.2,
+   "z": -3.85,
+   "halfX": 0.5,
+   "halfZ": 1.05,
+   "height": 0.6
+  },
+  {
+   "what": "cot",
+   "x": 3.6,
+   "z": -3.85,
+   "halfX": 0.5,
+   "halfZ": 1.05,
+   "height": 0.6
+  },
+  {
+   "what": "footlocker",
+   "x": 3.6,
+   "z": -2.5,
+   "halfX": 0.4,
+   "halfZ": 0.28,
+   "height": 0.45
+  },
+  {
+   "what": "table",
+   "x": 0.4,
+   "z": 3.7,
+   "halfX": 1.1,
+   "halfZ": 0.475,
+   "height": 0.85
+  },
+  {
+   "what": "stool",
+   "x": 0.4,
+   "z": 2.7,
+   "halfX": 0.28,
+   "halfZ": 0.28,
+   "height": 0.5
+  },
+  {
+   "what": "bookshelf",
+   "x": -4.2,
+   "z": 4.7,
+   "halfX": 1.2,
+   "halfZ": 0.3,
+   "height": 2.1
+  },
+  {
+   "what": "fallen shelf",
+   "x": -1.9,
+   "z": 4.3,
+   "halfX": 1.0,
+   "halfZ": 0.45,
+   "height": 0.9
+  },
+  {
+   "what": "shrine",
+   "x": 5.15,
+   "z": -0.2,
+   "halfX": 0.416,
+   "halfZ": 0.416,
+   "height": 1.9
+  },
+  {
+   "what": "washstand",
+   "x": -5.2,
+   "z": 3.2,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 1.0
+  },
+  {
+   "what": "fallen wardrobe",
+   "x": -5.0,
+   "z": -3.3,
+   "halfX": 0.9,
+   "halfZ": 0.7,
+   "height": 1.1
+  },
+  {
+   "what": "chest",
+   "x": 4.9,
+   "z": 2.2,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.6
+  },
+  {
+   "what": "urn",
+   "x": 5.3,
+   "z": -2.2,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  }
+ ],
+ "lights": [
+  {
+   "what": "candle",
+   "x": 0.9,
+   "y": 1.4,
+   "z": 3.4,
+   "colour": "#58e0d0",
+   "strength": 16,
+   "reach": 9,
+   "flicker": true
+  },
+  {
+   "what": "shrine candles",
+   "x": 4.15,
+   "y": 1.2,
+   "z": -0.2,
+   "colour": "#58e0d0",
+   "strength": 18,
+   "reach": 9,
+   "flicker": true
+  },
+  {
+   "what": "light around a slab in the wall",
+   "x": 4.0,
+   "y": 1.2,
+   "z": 3.9,
+   "colour": "#2f9bff",
+   "strength": 8,
+   "reach": 6,
+   "flicker": false
+  },
+  {
+   "what": "torch",
+   "x": 2.4,
+   "y": 3.0,
+   "z": -4.3,
+   "colour": "#ff9a3c",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -4.0,
+  "z": 0
+ },
+ "slots": {
+  "landmark": {
+   "x": 4.0,
+   "z": 3.9
+  },
+  "monster": {
+   "x": 1.6,
+   "z": -0.9
+  },
+  "event": {
+   "x": -3.2,
+   "z": 1.6
+  },
+  "search": {
+   "x": 2.6,
+   "z": 1.6
+  }
+ },
+ "ambient": {
+  "colour": "#b8d0d0",
+  "strength": 0.45
+ },
+ "triangles": 12650
+}

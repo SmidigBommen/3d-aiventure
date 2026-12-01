@@ -1,0 +1,281 @@
+{
+ "name": "temple_temple_entrance",
+ "size": {
+  "x": 14.0,
+  "y": 6.0,
+  "z": 16.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 6.0,
+  "south": 6.0,
+  "east": 6.0,
+  "west": 6.0
+ },
+ "doors": [
+  {
+   "to": "coastal_approach",
+   "kind": "arch",
+   "wall": "south",
+   "x": 0.0,
+   "z": 8.0,
+   "width": 2.6,
+   "height": 3.6,
+   "inward": {
+    "x": 0.0,
+    "z": -1.0
+   }
+  },
+  {
+   "to": "prayer_hall",
+   "kind": "arch",
+   "wall": "north",
+   "x": 0.0,
+   "z": -8.0,
+   "width": 2.4,
+   "height": 3.6,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "to": "side_chamber",
+   "kind": "door",
+   "wall": "east",
+   "x": 7.0,
+   "z": -3.0,
+   "width": 1.4,
+   "height": 2.4,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "column",
+   "x": -3.6,
+   "z": 5.2,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": 3.6,
+   "z": 5.2,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": -3.6,
+   "z": 1.6,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": 3.6,
+   "z": 1.6,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 1.4
+  },
+  {
+   "what": "column",
+   "x": -3.6,
+   "z": -2.0,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": 3.6,
+   "z": -2.0,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": -3.6,
+   "z": -5.6,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "column",
+   "x": 3.6,
+   "z": -5.6,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 6.0
+  },
+  {
+   "what": "fallen column",
+   "x": 5.1,
+   "z": 3.3,
+   "halfX": 1.204,
+   "halfZ": 1.291,
+   "height": 1.0
+  },
+  {
+   "what": "statue of Dariel",
+   "x": -2.7,
+   "z": -6.9,
+   "halfX": 0.919,
+   "halfZ": 0.919,
+   "height": 4.2
+  },
+  {
+   "what": "statue of Dariel",
+   "x": 2.7,
+   "z": -6.9,
+   "halfX": 0.919,
+   "halfZ": 0.919,
+   "height": 4.2
+  },
+  {
+   "what": "brazier",
+   "x": -5.9,
+   "z": -4.4,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 1.2
+  },
+  {
+   "what": "brazier",
+   "x": 5.6,
+   "z": -5.6,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 1.2
+  },
+  {
+   "what": "rubble",
+   "x": -1.2,
+   "z": 3.4,
+   "halfX": 0.88,
+   "halfZ": 0.88,
+   "height": 0.6
+  },
+  {
+   "what": "urn",
+   "x": -6.3,
+   "z": -7.2,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  },
+  {
+   "what": "urn",
+   "x": -5.5,
+   "z": -7.3,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.7
+  },
+  {
+   "what": "urn",
+   "x": 6.3,
+   "z": -7.3,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.9
+  },
+  {
+   "what": "urn",
+   "x": 6.3,
+   "z": 0.2,
+   "halfX": 0.32,
+   "halfZ": 0.32,
+   "height": 0.8
+  }
+ ],
+ "lights": [
+  {
+   "what": "sea-fire brazier",
+   "x": -5.9,
+   "y": 1.7,
+   "z": -4.4,
+   "colour": "#58e0d0",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "sea-fire brazier",
+   "x": 5.6,
+   "y": 1.7,
+   "z": -5.6,
+   "colour": "#58e0d0",
+   "strength": 30,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "daylight through the roof",
+   "x": -1.2,
+   "y": 4.6,
+   "z": 3.4,
+   "colour": "#bfe8f0",
+   "strength": 26,
+   "reach": 16,
+   "flicker": false
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0,
+  "z": 5.8
+ },
+ "slots": {
+  "monster": {
+   "x": 0.4,
+   "z": 0.4
+  },
+  "event": {
+   "x": -5.4,
+   "z": -6.0
+  },
+  "search": {
+   "x": 5.2,
+   "z": -4.3
+  }
+ },
+ "ambient": {
+  "colour": "#a8d0d8",
+  "strength": 0.5
+ },
+ "water": [
+  {
+   "x0": -7.0,
+   "x1": 7.0,
+   "z0": -0.8,
+   "z1": 8.0,
+   "level": 0.1
+  },
+  {
+   "x0": -7.0,
+   "x1": -2.4,
+   "z0": -2.6,
+   "z1": -0.8,
+   "level": 0.1
+  },
+  {
+   "x0": 3.2,
+   "x1": 7.0,
+   "z0": -1.7,
+   "z1": -0.8,
+   "level": 0.1
+  }
+ ],
+ "triangles": 31172
+}

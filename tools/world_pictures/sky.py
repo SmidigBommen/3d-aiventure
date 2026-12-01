@@ -1,6 +1,6 @@
 """Panoramic sky for an outdoor area: sun and atmosphere, clouds, a ring of mountains, wooded hills and,
 for towns, a far village. Rendered once by Cycles as an equirectangular picture the game shows as its background.
-Run: blender -b --factory-startup --python tools/world_pictures/sky.py -- OUT.jpg [rivermeet|woods|emberforge|plains|watchtower|watchtower_peak|day] [--width 4096]
+Run: blender -b --factory-startup --python tools/world_pictures/sky.py -- OUT.jpg [rivermeet|woods|emberforge|plains|watchtower|watchtower_peak|coast|day] [--width 4096]
 The viewer stands at the origin with eyes at 1.7 m; the horizon is the middle row of the picture."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -36,6 +36,10 @@ LOOKS = {
     "watchtower_peak": dict(sun_el=32, sun_rot=215, strength=0.02, dust=1.5, tint="#aebcff", haze="#2f3850", ground="#232b26", cloud="#7f8ab0", mountain="#3a4466",
                             hill="#2a3a30", tree="#1c2c24", snow="#aab4d8", snowline=0.8, mountains=26, peak=(380, 800), hills=26, hill_h=(70, 150), trees=70,
                             clouds=26, cloud_alt=(600, 1600), cloud_size=1.4, stars=700, forest=2600, eye=28.0),
+    # Sunken Temple of Dariel: the open sea under a heavy late sky, a few islands, no land behind
+    "coast": dict(sun_el=11, sun_rot=250, strength=0.3, dust=3.0, tint="#cfdde8", haze="#7f9aaa", ground="#1f5a6a", cloud="#d8dde4", mountain="#56687a",
+                  hill="#4f5a58", tree="#3a4a44", snow="#8a98a4", snowline=0.95, mountains=7, peak=(150, 420), hills=6, hill_h=(40, 110), hill_r=(900, 1500), trees=6,
+                  clouds=38, cloud_alt=(700, 1700), cloud_size=1.3),
     "day": dict(sun_el=40),
 }
 LOOK = {**BASE, **LOOKS[variant]}

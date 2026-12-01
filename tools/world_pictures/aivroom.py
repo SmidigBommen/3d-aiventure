@@ -1,6 +1,6 @@
 """A room as one mesh plus a data file the game can read: plank floor, timber and plaster walls, ceiling beams,
 windows and doors, and a record of what is solid, where the lights are and where the doors lead.
-Used by tavern.py, inn_room.py and watchtower.py:
+Used by assets/tavern.py and assets/inn_room.py:
 
     room = Room("tavern", 12, 9, 3.4); room.window("east", 1.6); room.door("south", 2.5, to="town_square")
     room.add(box(...)); room.solid(x, y, half_x, half_y); room.light(x, y, z, "#ff8a3c", 70); room.save("out/town/tavern.glb")
@@ -18,11 +18,12 @@ YAW = {"north": 0, "south": 180, "east": -90, "west": 90}
 
 class Room:
     def __init__(self, name, W, D, H, seed=5, plaster=PLASTER, beams=True, style="timber", roof=True, heights=None, floor=None,
-                 stone=STONES, missing=0.0, earth="#5a4a38"):
+                 stone=STONES, missing=0.0, earth="#5a4a38", skip=(), frame=None, ceiling=None):
         """style "timber" (planks, plaster, posts) or "stone" (flagstones or earth, block walls). roof=False leaves the room
-        open to the sky; heights gives a wall its own height, e.g. {"north": 12}."""
+        open to the sky; heights gives a wall its own height, e.g. {"north": 12}. skip names walls that are not built
+        (the script puts cliffs or rocks there; the floor still ends at them). frame is the colour of stone door frames."""
         self.name, self.W, self.D, self.H, self.style = name, W, D, H, style
-        self.rnd = random.Random(seed); self.P = []
+        self.rnd = random.Random(seed); self.P = []; self.stone = stone; self.frame = frame
         self.heights = {w: (heights or {}).get(w, H) for w in YAW}
         self.meta = dict(name=name, size=dict(x=W, y=H, z=D), open=not roof, wallHeights=self.heights, doors=[], solids=[], lights=[], rest=None, spawn=None, slots={})
         self.at = {"north": (0, D / 2), "south": (0, -D / 2), "east": (W / 2, 0), "west": (-W / 2, 0)}
@@ -36,7 +37,7 @@ class Room:
             if floor != "earth":
                 self.flags(-W / 2, W / 2, -D / 2, D / 2, stone, missing)
         if roof:
-            self.add(box("ceiling", (W, D, 0.1), "#5e452e" if style == "timber" else "#4a4038", loc=(0, 0, H + 0.05), vary=0.03))
+            self.add(box("ceiling", (W, D, 0.1), ceiling or ("#5e452e" if style == "timber" else "#4a4038"), loc=(0, 0, H + 0.05), vary=0.03))
             if beams:
                 n = int(D / 1.5)
                 for i in range(n):
@@ -45,6 +46,8 @@ class Room:
                     self.add(box("long_beam", (0.3, D, 0.3), BEAM, loc=(sx * W * 0.29, 0, H - 0.42), vary=0.08))
         for wall in YAW:
             L, h = self.length[wall], self.heights[wall]
+            if wall in skip:
+                continue
             if style == "timber":
                 self.on(wall, (L, 0.2, H), 0, H / 2, 0.1, plaster, vary=0.03)
                 self.on(wall, (L, 0.08, 1.0), 0, 0.5, -0.03, WOOD2, vary=0.06)
@@ -97,8 +100,8 @@ class Room:
 
     def door(self, wall, along, to, width=1.2, height=2.2, kind="door"):
         """A way out on a wall; the game puts the exit to area `to` on the floor in front of it.
-        kind: "door" (closed, wooden), "gate" (portcullis), "stairs_up", "stairs_down", "ladder"."""
-        frame = BEAM if self.style == "timber" else STONES[4]
+        kind: "door" (closed, wooden), "gate" (portcullis), "arch" (open, dark beyond), "stairs_up", "stairs_down", "ladder"."""
+        frame = self.frame or (BEAM if self.style == "timber" else STONES[4])
         if kind == "door":
             self.on(wall, (width, 0.1, height), along, height / 2, -0.08, "#5a3d2a", vary=0.08)
             self.on(wall, (0.06, 0.08, 0.06), along + width * 0.36, 1.05, -0.15, "#b59a52")
@@ -143,6 +146,14 @@ class Room:
 
     def ambient(self, colour, strength):
         self.meta["ambient"] = dict(colour=colour, strength=strength)
+
+    def fog(self, colour, near, far):
+        """Air (or water) that swallows what is far away: nothing is seen beyond `far` metres."""
+        self.meta["fog"] = dict(colour=colour, near=near, far=far)
+
+    def water(self, x0, x1, y0, y1, level):
+        """Record a rectangle of standing water, `level` metres deep; the script draws it."""
+        self.meta.setdefault("water", []).append(dict(x0=round(min(x0, x1), 3), x1=round(max(x0, x1), 3), z0=round(min(-y0, -y1), 3), z1=round(max(-y0, -y1), 3), level=level))
 
     def solid(self, x, y, half_x, half_y, what, height=1.0):
         self.meta["solids"].append(dict(what=what, x=round(x, 3), z=round(-y, 3), halfX=round(half_x, 3), halfZ=round(half_y, 3), height=height))

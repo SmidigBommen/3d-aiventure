@@ -1,0 +1,227 @@
+{
+ "name": "temple_treasure_chamber",
+ "size": {
+  "x": 14.0,
+  "y": 4.4,
+  "z": 12.0
+ },
+ "open": false,
+ "wallHeights": {
+  "north": 4.4,
+  "south": 4.4,
+  "east": 4.4,
+  "west": 4.4
+ },
+ "doors": [
+  {
+   "to": "underwater_passage",
+   "kind": "arch",
+   "wall": "west",
+   "x": -7.0,
+   "z": 2.0,
+   "width": 2.0,
+   "height": 2.8,
+   "inward": {
+    "x": 1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "stalagmite",
+   "x": -2.6,
+   "z": -4.6,
+   "halfX": 0.33,
+   "halfZ": 0.33,
+   "height": 1.5
+  },
+  {
+   "what": "stalagmite",
+   "x": 6.0,
+   "z": 1.6,
+   "halfX": 0.264,
+   "halfZ": 0.264,
+   "height": 1.2
+  },
+  {
+   "what": "stalagmite",
+   "x": -5.9,
+   "z": -2.4,
+   "halfX": 0.22,
+   "halfZ": 0.22,
+   "height": 1.0
+  },
+  {
+   "what": "stalagmite",
+   "x": 0.6,
+   "z": 5.3,
+   "halfX": 0.198,
+   "halfZ": 0.198,
+   "height": 0.9
+  },
+  {
+   "what": "treasure",
+   "x": 3.4,
+   "z": -3.4,
+   "halfX": 1.9,
+   "halfZ": 1.7,
+   "height": 1.4
+  },
+  {
+   "what": "treasure",
+   "x": 1.2,
+   "z": -4.4,
+   "halfX": 0.9,
+   "halfZ": 0.8,
+   "height": 0.7
+  },
+  {
+   "what": "treasure",
+   "x": 5.4,
+   "z": -2.2,
+   "halfX": 0.8,
+   "halfZ": 0.8,
+   "height": 0.6
+  },
+  {
+   "what": "amphorae",
+   "x": 6.3,
+   "z": -0.4,
+   "halfX": 0.45,
+   "halfZ": 0.8,
+   "height": 1.0
+  },
+  {
+   "what": "giant clam",
+   "x": -3.6,
+   "z": -3.8,
+   "halfX": 1.1,
+   "halfZ": 1.1,
+   "height": 1.5
+  },
+  {
+   "what": "treasure",
+   "x": 5.4,
+   "z": 3.9,
+   "halfX": 0.855,
+   "halfZ": 0.765,
+   "height": 0.63
+  },
+  {
+   "what": "treasure",
+   "x": -1.4,
+   "z": 4.7,
+   "halfX": 0.665,
+   "halfZ": 0.595,
+   "height": 0.48999999999999994
+  },
+  {
+   "what": "chest",
+   "x": 3.4,
+   "z": 4.6,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.6
+  },
+  {
+   "what": "chest",
+   "x": -5.6,
+   "z": -0.6,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.6
+  },
+  {
+   "what": "chest",
+   "x": 0.8,
+   "z": -4.9,
+   "halfX": 0.5,
+   "halfZ": 0.5,
+   "height": 0.6
+  },
+  {
+   "what": "crystals",
+   "x": 6.1,
+   "z": -0.8,
+   "halfX": 0.5,
+   "halfZ": 0.6,
+   "height": 1.4
+  }
+ ],
+ "lights": [
+  {
+   "what": "the pearl",
+   "x": -3.6,
+   "y": 1.2,
+   "z": -3.0,
+   "colour": "#e8f4ff",
+   "strength": 16,
+   "reach": 10,
+   "flicker": false
+  },
+  {
+   "what": "crystals",
+   "x": 5.2,
+   "y": 1.2,
+   "z": -0.8,
+   "colour": "#2f9bff",
+   "strength": 16,
+   "reach": 10,
+   "flicker": false
+  },
+  {
+   "what": "jellyfish",
+   "x": 0.2,
+   "y": 3.2,
+   "z": -0.8,
+   "colour": "#9fc8ff",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  },
+  {
+   "what": "jellyfish",
+   "x": -2.8,
+   "y": 3.4,
+   "z": 1.8,
+   "colour": "#58e0d0",
+   "strength": 9,
+   "reach": 8,
+   "flicker": false
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": -5.1,
+  "z": 2.0
+ },
+ "slots": {
+  "landmark": {
+   "x": 0.8,
+   "z": -1.2
+  },
+  "monster": {
+   "x": -0.4,
+   "z": 0.6
+  },
+  "event": {
+   "x": -3.0,
+   "z": -0.8
+  },
+  "search": {
+   "x": 2.4,
+   "z": 2.6
+  }
+ },
+ "ambient": {
+  "colour": "#5fb0c0",
+  "strength": 0.75
+ },
+ "fog": {
+  "colour": "#0f3a4a",
+  "near": 5.0,
+  "far": 30.0
+ },
+ "triangles": 28240
+}
