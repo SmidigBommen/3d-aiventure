@@ -1,0 +1,298 @@
+{
+ "name": "rivermeet_bridge",
+ "size": {
+  "x": 16.0,
+  "y": 1.0,
+  "z": 36.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 1.0,
+  "south": 1.0,
+  "east": 1.0,
+  "west": 1.0
+ },
+ "doors": [
+  {
+   "to": "docks",
+   "kind": "road",
+   "wall": "east",
+   "x": 8.0,
+   "z": -12.6,
+   "width": 3.4,
+   "height": 3.3,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "water",
+   "x": -5.6,
+   "z": 6.0,
+   "halfX": 2.4,
+   "halfZ": 12.0,
+   "height": 0.2
+  },
+  {
+   "what": "water",
+   "x": 5.6,
+   "z": 6.0,
+   "halfX": 2.4,
+   "halfZ": 12.0,
+   "height": 0.2
+  },
+  {
+   "what": "toll post",
+   "x": -3.1,
+   "z": -6.9,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 1.3
+  },
+  {
+   "what": "waystone",
+   "x": 5.6,
+   "z": -8.6,
+   "halfX": 0.6,
+   "halfZ": 0.6,
+   "height": 2.8
+  },
+  {
+   "what": "lantern post",
+   "x": -4.1,
+   "z": -7.5,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "lantern post",
+   "x": 4.1,
+   "z": -7.5,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "cart",
+   "x": -5.2,
+   "z": -12.8,
+   "halfX": 1.4,
+   "halfZ": 0.95,
+   "height": 1.6
+  },
+  {
+   "what": "crate",
+   "x": -6.9,
+   "z": -8.4,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "barrel",
+   "x": -6.8,
+   "z": -9.5,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "sacks",
+   "x": 2.85,
+   "z": -16.65,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 0.8
+  },
+  {
+   "what": "fallen stones",
+   "x": -2.1,
+   "z": 8.2,
+   "halfX": 0.8,
+   "halfZ": 1.1,
+   "height": 0.4
+  },
+  {
+   "what": "crate",
+   "x": -2.4,
+   "z": 16.6,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "person",
+   "x": -3.6,
+   "z": -8.4,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": 2.7,
+   "z": 1.2,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": 4.6,
+   "z": -10.2,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": -3.6,
+   "z": -11.2,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  }
+ ],
+ "lights": [
+  {
+   "what": "the runes of the bridge",
+   "x": 5.2,
+   "y": -3.0,
+   "z": 3.0,
+   "colour": "#8fe8ff",
+   "strength": 20,
+   "reach": 14,
+   "flicker": false
+  },
+  {
+   "what": "the runes of the bridge",
+   "x": -5.2,
+   "y": -3.0,
+   "z": 12.0,
+   "colour": "#8fe8ff",
+   "strength": 20,
+   "reach": 14,
+   "flicker": false
+  },
+  {
+   "what": "rune stones",
+   "x": 0,
+   "y": 2.2,
+   "z": 3.0,
+   "colour": "#8fe8ff",
+   "strength": 12,
+   "reach": 9,
+   "flicker": false
+  },
+  {
+   "what": "gate torches",
+   "x": 0,
+   "y": 3.0,
+   "z": 16.8,
+   "colour": "#ff9a3c",
+   "strength": 24,
+   "reach": 12,
+   "flicker": true
+  },
+  {
+   "what": "the waystone",
+   "x": 5.0,
+   "y": 1.6,
+   "z": -7.8,
+   "colour": "#8fe8ff",
+   "strength": 10,
+   "reach": 7,
+   "flicker": false
+  },
+  {
+   "what": "street lantern",
+   "x": -3.55,
+   "y": 2.8,
+   "z": -7.5,
+   "colour": "#ffb060",
+   "strength": 22,
+   "reach": 13,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 6.0,
+  "z": -12.6
+ },
+ "slots": {
+  "landmark": {
+   "x": 5.6,
+   "z": -7.3
+  },
+  "monster": {
+   "x": 0.0,
+   "z": 8.6
+  },
+  "event": {
+   "x": -4.6,
+   "z": -15.6
+  },
+  "search": {
+   "x": 1.4,
+   "z": 14.4
+  }
+ },
+ "sky": "rivermeet",
+ "sun": {
+  "colour": "#ffd2a0",
+  "strength": 1.15,
+  "from": {
+   "x": 12,
+   "y": 5,
+   "z": -6
+  }
+ },
+ "ambient": {
+  "colour": "#c8bcc8",
+  "strength": 1.05
+ },
+ "people": [
+  {
+   "model": "people/guard",
+   "x": -3.6,
+   "z": -8.4,
+   "facing": {
+    "x": 0.514,
+    "z": 0.857
+   }
+  },
+  {
+   "model": "people/fisher",
+   "x": 2.7,
+   "z": 1.2,
+   "facing": {
+    "x": 1.0,
+    "z": 0.0
+   }
+  },
+  {
+   "model": "people/elder",
+   "x": 4.6,
+   "z": -10.2,
+   "facing": {
+    "x": 0.514,
+    "z": 0.857
+   }
+  },
+  {
+   "model": "people/dockhand",
+   "x": -3.6,
+   "z": -11.2,
+   "facing": {
+    "x": 0.981,
+    "z": -0.196
+   }
+  }
+ ],
+ "triangles": 43378
+}

@@ -58,3 +58,23 @@ under water) and `water` (rectangles of standing water with their `level`; the m
 `sky.py coast` renders the sky of the coast into `client/public/world/room_sky/coast.jpg`.
 `aivprops.py` holds the props both locations use (torches, barrels, crates, rubble, bones, furniture); `watchtower.py`
 and `temple.py` import it.
+
+## Rivermeet Town out of doors
+
+`client/public/models/rooms/rivermeet_<area>.glb` and `.json` for `town_square`, `market`, `docks` and `bridge`, built by
+`rivermeet.py`, and the people who stand in them, `client/public/models/people/<role>.glb`, built by `townsfolk.py`
+(on `aivbiped.py`):
+
+```bash
+for a in town_square market docks bridge; do
+  blender -b --factory-startup --python tools/world_pictures/rivermeet.py -- $PWD/client/public/models/rooms/rivermeet_$a.glb $a
+done
+for r in merchant fisher dockhand guard townswoman elder child; do
+  blender -b --factory-startup --python tools/world_pictures/townsfolk.py -- $PWD/client/public/models/people/$r.glb $r
+done
+```
+
+New in their data files: the door kind `road` (a street that leads on; the model shows the street and a timber gateway),
+`people` (`model`, `x`, `z`, `facing`: someone who stands there and plays the clip `Idle`), the slot `shop` (where the
+shopkeeper stands, inside the solid of her stall) and solids named `water` (river the floor rectangle covers but nobody
+walks on). The sky is `room_sky/rivermeet.jpg`, a copy of `sky/rivermeet.jpg`.

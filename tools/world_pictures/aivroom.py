@@ -19,7 +19,8 @@ YAW = {"north": 0, "south": 180, "east": -90, "west": 90}
 class Room:
     def __init__(self, name, W, D, H, seed=5, plaster=PLASTER, beams=True, style="timber", roof=True, heights=None, floor=None,
                  stone=STONES, missing=0.0, earth="#5a4a38", skip=(), frame=None, ceiling=None):
-        """style "timber" (planks, plaster, posts) or "stone" (flagstones or earth, block walls). roof=False leaves the room
+        """style "timber" (planks, plaster, posts) or "stone" (flagstones or earth, block walls; floor="earth" bare earth,
+        floor="none" no floor at all: the script lays it). roof=False leaves the room
         open to the sky; heights gives a wall its own height, e.g. {"north": 12}. skip names walls that are not built
         (the script puts cliffs or rocks there; the floor still ends at them). frame is the colour of stone door frames."""
         self.name, self.W, self.D, self.H, self.style = name, W, D, H, style
@@ -32,7 +33,7 @@ class Room:
         if style == "timber":
             for i in range(int(W / 0.3)):
                 self.add(box("plank", (0.285, D, 0.06), rnd.choice([WOOD, WOOD2, "#94734f", "#7d5f40"]), loc=(-W / 2 + 0.15 + i * 0.3, 0, -0.03), vary=0.04, seed=i))
-        else:
+        elif floor != "none":
             self.add(box("earth", (W + 1, D + 1, 0.06), earth, loc=(0, 0, -0.08 if floor != "earth" else -0.03), vary=0.08))
             if floor != "earth":
                 self.flags(-W / 2, W / 2, -D / 2, D / 2, stone, missing)
@@ -100,7 +101,12 @@ class Room:
 
     def door(self, wall, along, to, width=1.2, height=2.2, kind="door"):
         """A way out on a wall; the game puts the exit to area `to` on the floor in front of it.
-        kind: "door" (closed, wooden), "gate" (portcullis), "arch" (open, dark beyond), "stairs_up", "stairs_down", "ladder"."""
+        kind: "door" (closed, wooden), "gate" (portcullis), "arch" (open, dark beyond), "stairs_up", "stairs_down", "ladder",
+        "road" (a street that leads on; nothing is drawn here, the script builds the street and its gateway)."""
+        if kind == "road":
+            x, y = self.spot(wall, along, 0.0); ix, iy = self.spot(wall, along, -1.0)
+            self.meta["doors"].append(dict(to=to, kind=kind, wall=wall, x=round(x, 3), z=round(-y, 3), width=width, height=height, inward=dict(x=round(ix - x, 3), z=round(-(iy - y), 3))))
+            return
         frame = self.frame or (BEAM if self.style == "timber" else STONES[4])
         if kind == "door":
             self.on(wall, (width, 0.1, height), along, height / 2, -0.08, "#5a3d2a", vary=0.08)
@@ -154,6 +160,12 @@ class Room:
     def water(self, x0, x1, y0, y1, level):
         """Record a rectangle of standing water, `level` metres deep; the script draws it."""
         self.meta.setdefault("water", []).append(dict(x0=round(min(x0, x1), 3), x1=round(max(x0, x1), 3), z0=round(min(-y0, -y1), 3), z1=round(max(-y0, -y1), 3), level=level))
+
+    def person(self, model, x, y, face=(0, -1)):
+        """Someone who stands here and plays the idle clip of `model`; face is the direction looked in (Blender x, y)."""
+        ln = math.hypot(*face) or 1.0
+        self.meta.setdefault("people", []).append(dict(model=model, x=round(x, 3), z=round(-y, 3), facing=dict(x=round(face[0] / ln, 3), z=round(-face[1] / ln, 3))))
+        self.solid(x, y, 0.3, 0.3, "person", 1.8)
 
     def solid(self, x, y, half_x, half_y, what, height=1.0):
         self.meta["solids"].append(dict(what=what, x=round(x, 3), z=round(-y, 3), halfX=round(half_x, 3), halfZ=round(half_y, 3), height=height))
