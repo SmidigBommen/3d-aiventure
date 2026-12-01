@@ -101,9 +101,9 @@ describe('resultSounds', () => {
 });
 
 describe('the tables', () => {
-  it('names twenty cues', () => {
-    expect(SOUND_CUES).toHaveLength(20);
-    expect(new Set(SOUND_CUES).size).toBe(20);
+  it('names twenty-one cues', () => {
+    expect(SOUND_CUES).toHaveLength(21);
+    expect(new Set(SOUND_CUES).size).toBe(21);
     expect(SOUND_CUES.slice(0, 12)).toEqual(['hit', 'crit', 'miss', 'heal', 'defend', 'spell', 'victory', 'defeat', 'levelup', 'coin', 'click', 'save']);
   });
 
@@ -117,6 +117,9 @@ describe('the tables', () => {
   it('knows the ground and the ambience of a location type', () => {
     expect([groundOf('town'), groundOf('wilderness'), groundOf('dungeon'), groundOf('swamp')]).toEqual(['stone', 'grass', 'dungeon', 'grass']);
     expect([stepSound('town'), stepSound('dungeon'), stepSound('other')]).toEqual(['step_stone', 'step_dungeon', 'step_grass']);
+    // In standing water every ground splashes; dry, the ground decides as before.
+    expect([stepSound('town', true), stepSound('dungeon', true), stepSound('other', true)]).toEqual(['step_water', 'step_water', 'step_water']);
+    expect(stepSound('dungeon', false)).toBe('step_dungeon');
     expect(ambienceFor(null, true)).toBeNull();
     expect(ambienceFor('town', false)).toEqual({ bed: 'town', tense: false });
     expect(ambienceFor('dungeon', true)).toEqual({ bed: 'dungeon', tense: true });

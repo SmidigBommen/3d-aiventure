@@ -58,7 +58,7 @@ export function contentModels(layout: AreaLayout, contents: AreaContents | null,
 }
 
 /** Lines of text on a dark plate, the first one in gold. */
-function label(lines: string[]): THREE.Sprite {
+function label(lines: string[], fades: boolean): THREE.Sprite {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
   canvas.height = 40 + lines.length * 84;
@@ -78,13 +78,13 @@ function label(lines: string[]): THREE.Sprite {
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, fog: false, transparent: true, depthWrite: false }));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, fog: fades, transparent: true, depthWrite: false }));
   sprite.scale.set(LABEL_WIDTH, (LABEL_WIDTH * canvas.height) / canvas.width, 1);
   return sprite;
 }
 
 /** The gold "!" above Elara while a quest is ready to be turned in. */
-function questMark(): THREE.Sprite {
+function questMark(fades: boolean): THREE.Sprite {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
@@ -99,7 +99,7 @@ function questMark(): THREE.Sprite {
   g.fillText('!', 64, 70);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, fog: false, transparent: true, depthWrite: false, depthTest: false }));
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, fog: fades, transparent: true, depthWrite: false, depthTest: false }));
   sprite.renderOrder = 11;
   sprite.scale.set(0.7, 0.7, 1);
   return sprite;
@@ -200,7 +200,7 @@ export function standModel(look: Look, figure: Figure | null): Standing {
 
 export function buildContentScene(
   layout: AreaLayout, contents: AreaContents | null, figures: Map<string, Figure | null>, landmark: Placement | null = null,
-  stall: Placement | null = null,
+  stall: Placement | null = null, fades = false,
 ): ContentScene {
   const group = new THREE.Group();
   const owned: { dispose: () => void }[] = []; // made here; what belongs to the loader stays
@@ -232,7 +232,7 @@ export function buildContentScene(
 
   /** A name plate above (x, z). `through`: it shows through what stands in front of it (a landmark one stands beside). */
   const name = (lines: string[], x: number, z: number, top: number, through = false): void => {
-    const sprite = label(lines);
+    const sprite = label(lines, fades);
     if (through) {
       sprite.material.depthTest = false;
       sprite.renderOrder = 10;
@@ -262,7 +262,7 @@ export function buildContentScene(
     // The bounds of a skinned figure can come out taller than it stands: the file's height decides.
     const tall = Math.min(top, modelSize(ELARA.model)[1] * ELARA.scale);
     name(['Elara'], x, z, tall, true);
-    mark = questMark();
+    mark = questMark(fades);
     own(mark.material);
     own(mark.material.map as THREE.Texture);
     markY = tall + 1.0;
@@ -280,14 +280,14 @@ export function buildContentScene(
       const holder = new THREE.Group();
       holder.position.set(slots.monster.x, 0, slots.monster.z);
       holder.add(standing.root);
-      const plate = label([contents.monster.name, `${contents.monster.race} · Level ${contents.monster.level}`]);
+      const plate = label([contents.monster.name, `${contents.monster.race} · Level ${contents.monster.level}`], fades);
       own(plate.material);
       own(plate.material.map as THREE.Texture);
       const half = plate.scale.y / 2;
       const plateY = standing.top + 0.25 + half;
       plate.position.y = layout.ceiling === null ? plateY : Math.min(plateY, layout.ceiling - half - 0.02);
       holder.add(plate);
-      const bang = questMark();
+      const bang = questMark(fades);
       own(bang.material);
       own(bang.material.map as THREE.Texture);
       bang.material.color.set('#ff8a5a');
@@ -325,7 +325,7 @@ export function buildContentScene(
       const figure = figures.get(landmark.model) ?? null;
       const size = footprint(landmark.model, landmark.scale, landmark.rotation);
       const shellMaterial = own(new THREE.MeshBasicMaterial({
-        color: GOLD, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+        color: GOLD, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: fades,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       }));
       shell = shellMaterial;

@@ -1,14 +1,21 @@
 // A room: an area that is one model with a data file beside it (client/public/models/rooms/<name>.glb and .json)
 // instead of a generated yard. The floor is the room's inner rectangle, its doors are the gates, its solids are
 // what blocks, its lights are the only lights. A room may be open to the sky (`open`: no ceiling, the picture named
-// by `sky` behind it, the far light `sun`), have a weak light of its own (`ambient`) and say where its contents stand
-// (`slots`). Pure and deterministic: no rendering, no browser, nothing random.
+// by `sky` behind it, the far light `sun`), have a weak light of its own (`ambient`), say where its contents stand
+// (`slots`), lie under water (`fog`) and have water standing on parts of its floor (`water`). Pure and deterministic: no rendering, no browser, nothing random.
 // To add a room: put the model and its data file into client/public/models/rooms/, run
 // `node tools/make_model_manifest.mjs`, and add a line to ROOMS (a new sky picture goes into
 // client/public/world/room_sky/ and ROOM_SKIES); room.test.ts then measures the new room too.
 
 import innRoomsData from '../../public/models/rooms/inn_rooms.json';
 import tavernData from '../../public/models/rooms/tavern.json';
+import coastalApproachData from '../../public/models/rooms/temple_coastal_approach.json';
+import innerSanctumData from '../../public/models/rooms/temple_inner_sanctum.json';
+import prayerHallData from '../../public/models/rooms/temple_prayer_hall.json';
+import sideChamberData from '../../public/models/rooms/temple_side_chamber.json';
+import templeEntranceData from '../../public/models/rooms/temple_temple_entrance.json';
+import treasureChamberData from '../../public/models/rooms/temple_treasure_chamber.json';
+import underwaterPassageData from '../../public/models/rooms/temple_underwater_passage.json';
 import approachData from '../../public/models/rooms/watchtower_approach.json';
 import basementData from '../../public/models/rooms/watchtower_basement.json';
 import courtyardData from '../../public/models/rooms/watchtower_courtyard.json';
@@ -33,7 +40,7 @@ export interface RoomDoor {
   kind?: string; // one of DOOR_KINDS: what the model shows there. Every kind is walked through the same way.
 }
 /** What a door can be in the model. */
-export const DOOR_KINDS = ['door', 'gate', 'stairs_up', 'stairs_down', 'ladder'] as const;
+export const DOOR_KINDS = ['door', 'gate', 'stairs_up', 'stairs_down', 'ladder', 'arch'] as const;
 /** Where the contents of the area stand, when the data file says so. */
 export interface RoomSlots {
   monster: Vec2;
@@ -46,6 +53,20 @@ export interface RoomSun {
   colour: string;
   strength: number;
   from: { x: number; y: number; z: number }; // the light comes from there, towards the middle of the floor
+}
+/** The fog of a room under water: nothing is seen beyond `far`, and what lies behind the model has its colour. */
+export interface RoomFog {
+  colour: string;
+  near: number; // m: nothing fades nearer than this
+  far: number; // m
+}
+/** A rectangle of the floor on which water stands, `level` m above the floor. */
+export interface RoomWater {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  level: number;
 }
 export interface RoomSolid extends Box {
   what: string;
@@ -74,6 +95,8 @@ export interface RoomData {
   sky?: string; // one of ROOM_SKIES: the picture behind an open room
   sun?: RoomSun; // the one far light that falls into an open room
   ambient?: { colour: string; strength: number }; // the room's own weak light everywhere; missing: ROOM_AMBIENT
+  fog?: RoomFog; // the room is under water; missing: no fog
+  water?: RoomWater[]; // where water stands on the floor (the model shows its surface); missing: nowhere
 }
 export interface Room {
   area: string; // "location/id"
@@ -92,6 +115,13 @@ export const ROOMS: Record<string, { model: string; data: RoomData }> = {
   'Abandoned Watchtower/basement': { model: 'rooms/watchtower_basement', data: basementData },
   'Abandoned Watchtower/upper_floor': { model: 'rooms/watchtower_upper_floor', data: upperFloorData },
   'Abandoned Watchtower/tower_top': { model: 'rooms/watchtower_tower_top', data: towerTopData },
+  'Sunken Temple of Dariel/coastal_approach': { model: 'rooms/temple_coastal_approach', data: coastalApproachData },
+  'Sunken Temple of Dariel/temple_entrance': { model: 'rooms/temple_temple_entrance', data: templeEntranceData },
+  'Sunken Temple of Dariel/side_chamber': { model: 'rooms/temple_side_chamber', data: sideChamberData },
+  'Sunken Temple of Dariel/prayer_hall': { model: 'rooms/temple_prayer_hall', data: prayerHallData },
+  'Sunken Temple of Dariel/underwater_passage': { model: 'rooms/temple_underwater_passage', data: underwaterPassageData },
+  'Sunken Temple of Dariel/treasure_chamber': { model: 'rooms/temple_treasure_chamber', data: treasureChamberData },
+  'Sunken Temple of Dariel/inner_sanctum': { model: 'rooms/temple_inner_sanctum', data: innerSanctumData },
 };
 
 /** The sky pictures of the open rooms: the files client/public/world/room_sky/<name>.jpg (room.test.ts compares with the folder). */
@@ -132,6 +162,21 @@ export function roomSun(room: Room): RoomSun | null {
 /** The weak light that is everywhere in the room: its own, or the fixed one. */
 export function roomAmbient(room: Room): { colour: string; strength: number } {
   return room.data.ambient ? { ...room.data.ambient } : { ...ROOM_AMBIENT };
+}
+
+/** The fog the room is drawn with (it is under water); null for a room without fog. */
+export function roomFog(room: Room): RoomFog | null {
+  return room.data.fog ? { ...room.data.fog } : null;
+}
+
+/** The rectangles of the floor on which water stands; empty for a dry room. */
+export function roomWater(room: Room): RoomWater[] {
+  return (room.data.water ?? []).map((w) => ({ ...w }));
+}
+
+/** Whether `p` stands in water: inside one of the room's water rectangles, the edges included. */
+export function inWater(room: Room, p: Vec2): boolean {
+  return (room.data.water ?? []).some((w) => p.x >= w.x0 && p.x <= w.x1 && p.z >= w.z0 && p.z <= w.z1);
 }
 
 /** How high the wall on `side` stands: under a roof the room's height, in an open room what the data file says. */
@@ -197,6 +242,16 @@ export function roomProblems(room: Room, exits: string[], area: { boss: boolean 
   if (data.sky !== undefined && !ROOM_SKIES.includes(data.sky)) problems.push(`there is no sky picture "${data.sky}"`);
   if (data.sun && !(COLOUR.test(data.sun.colour) && data.sun.strength > 0 && data.sun.from.y > 0)) problems.push('the sun has no colour or strength, or does not stand above the floor');
   if (data.ambient && !(COLOUR.test(data.ambient.colour) && data.ambient.strength > 0)) problems.push('the ambient light has no colour or strength');
+  if (data.fog) {
+    if (!COLOUR.test(data.fog.colour)) problems.push('the fog has no colour');
+    if (!(data.fog.near >= 0)) problems.push('the fog begins nearer than 0 m');
+    if (!(data.fog.far > data.fog.near)) problems.push('the fog ends no further than it begins');
+  }
+  (data.water ?? []).forEach((w, i) => {
+    if (!(w.x1 > w.x0 && w.z1 > w.z0)) problems.push(`the water ${i + 1} has no size`);
+    else if (w.x0 < -halfX - EPS || w.x1 > halfX + EPS || w.z0 < -halfZ - EPS || w.z1 > halfZ + EPS) problems.push(`the water ${i + 1} is off the floor`);
+    if (!(w.level >= 0)) problems.push(`the water ${i + 1} stands below the floor`);
+  });
   for (const exit of exits) {
     const n = data.doors.filter((d) => d.to === exit).length;
     if (n !== 1) problems.push(`${n} doors lead to the exit ${exit}`);
@@ -451,8 +506,9 @@ function signpost(layout: AreaLayout): { post: Vec2; stand: Vec2 } | null {
 
 /**
  * A room as a dressing: the room's layout to walk in (`room.model` is the one model of the area), and a mood whose
- * light is the room's ambient light and whose picture is the sky behind an open room (null under a roof); a room has
- * no fog, so the fog distances are 0. No placements, with one exception: in the area travel arrives in (`spec.travel`)
+ * light is the room's ambient light and whose picture is the sky behind an open room (null under a roof). The fog is
+ * the room's (`roomFog`: its colour is also the mood's sky, which is what lies behind the model); a room without fog
+ * has the fog distances 0. No placements, with one exception: in the area travel arrives in (`spec.travel`)
  * the signpost stands as the one placement, solid, with `slots.travel` in front of it. Null when the data has a
  * problem for this area (`roomProblems`, which here also asks for a boss slot exactly where the area has a boss) or
  * the signpost finds no place: the area is then the generated yard.
@@ -463,7 +519,8 @@ export function dressRoom(room: Room, spec: DressSpec): Dressing | null {
   const layout = roomLayout(room, spec.exits, type);
   if (!layout || !layout.slots) return null;
   const ambient = roomAmbient(room);
-  const mood: Mood = { sky: ROOM_BACKGROUND, fog: ROOM_BACKGROUND, fogNear: 0, fogFar: 0, light: ambient.colour, intensity: ambient.strength, ground: '#5a4632', picture: roomSky(room) };
+  const fog = roomFog(room);
+  const mood: Mood = { sky: fog?.colour ?? ROOM_BACKGROUND, fog: fog?.colour ?? ROOM_BACKGROUND, fogNear: fog?.near ?? 0, fogFar: fog?.far ?? 0, light: ambient.colour, intensity: ambient.strength, ground: '#5a4632', picture: roomSky(room) };
   if (spec.travel !== true) return { mood, placements: [], layout, room };
   const place = signpost(layout);
   if (!place) return null;

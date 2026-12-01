@@ -3,7 +3,7 @@ import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from '
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
 import type { Model } from './modelLoader';
-import { ROOM_BACKGROUND, ROOM_SIGN, isOpen, roomAmbient, roomLights, roomSun, type RoomLight } from './room';
+import { ROOM_BACKGROUND, ROOM_SIGN, isOpen, roomAmbient, roomFog, roomLights, roomSun, type RoomFog, type RoomLight } from './room';
 import { HILLS_REACH, ROAD_HALF, type BackPlacement, type GroundPicture, type Surround } from './surround';
 
 // Draws an area from its dressing: every placement where the dressing put it, the light, fog and
@@ -41,13 +41,17 @@ export interface World {
   path: THREE.Texture | null;
 }
 
-/** A room as its scene holds it. `open`: no roof; `sun`: the far light of an open room, or null; `ambientColour`: '#rrggbb'. */
+/**
+ * A room as its scene holds it. `open`: no roof; `sun`: the far light of an open room, or null; `ambientColour`: '#rrggbb';
+ * `fog`: the scene's fog (a room under water), or null; `background`: the colour behind the model, null when that is a sky picture.
+ */
 export interface RoomView {
   model: string;
   lights: RoomLight[];
   ambient: number;
   ambientColour: string;
-  fog: boolean;
+  fog: RoomFog | null;
+  background: string | null;
   open: boolean;
   sun: { colour: string; strength: number } | null;
 }
@@ -497,9 +501,11 @@ const FLAME_DECAY = 1.8; // as the flames of the yards
 
 /**
  * Draws a room (room.ts): its one model where the file has it (the origin is the middle of the floor), the room's
- * weak ambient light, the point lights of the data file and the destination's sign above each door. No fog and
- * nothing outside: the model holds its own surroundings. Under a roof there is no sky and no sun, and the background
- * is near black. An open room has its sky picture as the background (`sky`; null when it did not load: near black
+ * weak ambient light, the point lights of the data file and the destination's sign above each door. Nothing
+ * outside: the model holds its own surroundings. Under a roof there is no sky and no sun, and the background
+ * is near black. A room with fog (`roomFog`: it is under water) is drawn with that fog, which the model, the signs
+ * and whatever else is added to the scene fade into, and has the fog's colour as its background; without, no fog.
+ * An open room has its sky picture as the background (`sky`; null when it did not load: near black
  * again) and its sun. `model` is the room's model, loaded; `models` those of the dressing's placements (the signpost
  * of an area travel arrives in), a missing one drawn as a box.
  */
@@ -513,7 +519,10 @@ export function buildRoomScene(
   const owned: { dispose: () => void }[] = []; // made here; the model's geometry and materials are the loader's and stay
   const open = isOpen(room);
   const picture = open ? sky : null;
-  scene.background = picture ?? new THREE.Color(ROOM_BACKGROUND);
+  const fog = roomFog(room);
+  const behind = new THREE.Color(fog?.colour ?? ROOM_BACKGROUND);
+  scene.background = picture ?? behind;
+  if (fog) scene.fog = new THREE.Fog(fog.colour, fog.near, fog.far);
   const light = roomAmbient(room);
   const ambient = new THREE.AmbientLight(light.colour, light.strength);
   scene.add(ambient);
@@ -578,7 +587,8 @@ export function buildRoomScene(
     backRows: () => 0,
     room: () => ({
       model: room.model, lights: lights.map((l) => ({ ...(l.userData.spec as RoomLight) })), ambient: ambient.intensity, ambientColour: `#${ambient.color.getHexString(THREE.SRGBColorSpace)}`,
-      fog: scene.fog !== null, open, sun: sun ? { colour: `#${sun.color.getHexString(THREE.SRGBColorSpace)}`, strength: sun.intensity } : null,
+      fog: scene.fog instanceof THREE.Fog ? { colour: `#${scene.fog.color.getHexString(THREE.SRGBColorSpace)}`, near: scene.fog.near, far: scene.fog.far } : null,
+      background: scene.background instanceof THREE.Color ? `#${scene.background.getHexString(THREE.SRGBColorSpace)}` : null, open, sun: sun ? { colour: `#${sun.color.getHexString(THREE.SRGBColorSpace)}`, strength: sun.intensity } : null,
     }),
     update(_x, _z, time) {
       for (const light of lights) {

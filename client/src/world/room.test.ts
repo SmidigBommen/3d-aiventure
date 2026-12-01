@@ -11,7 +11,10 @@ import { interactionAt, contentSolids, type AreaContents } from './contents';
 import { campaignDressSpecs } from './dressingkit';
 import { PLAYER_RADIUS, boxDistance, spawnPoint, type AreaLayout } from './layout';
 import manifest from './models.json';
-import { DOOR_SPAWN_DISTANCE, ROOMS, ROOM_AMBIENT, SLOT_CLEARANCE, dressRoom, doorSide, isOpen, roomAmbient, roomLayout, roomLights, roomOf, roomProblems, roomSky, type Room, type RoomData } from './room';
+import {
+  DOOR_SPAWN_DISTANCE, ROOMS, ROOM_AMBIENT, ROOM_BACKGROUND, SLOT_CLEARANCE, dressRoom, doorSide, inWater, isOpen, roomAmbient, roomFog, roomLayout, roomLights, roomOf, roomProblems,
+  roomSky, roomWater, type Room, type RoomData,
+} from './room';
 
 const SPECS = campaignDressSpecs();
 const rooms = Object.keys(ROOMS).map((key) => {
@@ -45,10 +48,11 @@ function walked(layout: AreaLayout, from: Vec2): Vec2[] {
 }
 
 describe('the rooms of the game', () => {
-  it('are The Flowing Tankard, the Inn Rooms and the seven areas of the Abandoned Watchtower, each an area of the campaign with a model of the manifest', () => {
+  it('are The Flowing Tankard, the Inn Rooms, the seven areas of the Abandoned Watchtower and the seven of the Sunken Temple of Dariel, each an area of the campaign with a model of the manifest', () => {
     expect(Object.keys(ROOMS).sort()).toEqual([
       ...['approach', 'basement', 'courtyard', 'ground_floor', 'stable', 'tower_top', 'upper_floor'].map((id) => `Abandoned Watchtower/${id}`),
       'Rivermeet Town/inn_rooms', 'Rivermeet Town/tavern',
+      ...['coastal_approach', 'inner_sanctum', 'prayer_hall', 'side_chamber', 'temple_entrance', 'treasure_chamber', 'underwater_passage'].map((id) => `Sunken Temple of Dariel/${id}`),
     ]);
     for (const r of rooms) {
       expect(r.spec, r.key).toBeDefined();
@@ -85,7 +89,11 @@ describe('the rooms of the game', () => {
       .toEqual([...data.solids, ...dressed.placements.map((p) => p.solid!)].map(({ x, z, halfX, halfZ, height }) => ({ x, z, halfX, halfZ, height })));
     expect(dressed.room).toEqual(r.room);
     expect(dressed.mood.picture).toBe(roomSky(r.room!));
-    expect(dressed.mood.fogFar).toBe(0);
+    // The fog is the data file's, and its colour is what lies behind the model; without, there is none.
+    const fog = data.fog ?? null;
+    expect(roomFog(r.room!)).toEqual(fog);
+    expect([dressed.mood.fogNear, dressed.mood.fogFar]).toEqual([fog?.near ?? 0, fog?.far ?? 0]);
+    expect([dressed.mood.fog, dressed.mood.sky]).toEqual([fog?.colour ?? ROOM_BACKGROUND, fog?.colour ?? ROOM_BACKGROUND]);
     expect(layout.type).toBe(r.spec!.type);
     // The four walls: nobody stands nearer to the edge of the floor than the player's radius.
     for (const p of walked(layout, layout.spawn)) {
@@ -200,7 +208,8 @@ describe('the rooms of the game', () => {
 describe('the rooms of the inn', () => {
   it.each(each.filter(([key]) => key.startsWith('Rivermeet Town/')))('%s has none of the new fields and is what it was: roofed, the fixed ambient light, slots chosen from the free floor', (_, r) => {
     const { data } = r.room!;
-    expect([data.open, data.sky, data.sun, data.ambient, data.slots, data.wallHeights]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined]);
+    expect([data.open, data.sky, data.sun, data.ambient, data.slots, data.wallHeights, data.fog, data.water]).toEqual([undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
+    expect([roomFog(r.room!), roomWater(r.room!), inWater(r.room!, data.spawn)]).toEqual([null, [], false]);
     const dressed = dressRoom(r.room!, r.spec!)!;
     expect(isOpen(r.room!)).toBe(false);
     expect(dressed.layout.ceiling).toBe(data.size.y);
@@ -252,7 +261,27 @@ describe('a room with a bad data file', () => {
       d.slots = { ...FREE };
     })],
     ['an ambient light without a colour', changed((d) => { d.ambient = { colour: 'warm', strength: 0.5 }; })],
+    ['a fog that ends where it begins', changed((d) => { d.fog = { colour: '#0f3a4a', near: 6, far: 6 }; })],
+    ['a fog that ends before it begins', changed((d) => { d.fog = { colour: '#0f3a4a', near: 6, far: 4 }; })],
+    ['a fog without a colour', changed((d) => { d.fog = { colour: 'teal', near: 4, far: 26 }; })],
+    ['water off the floor', changed((d) => { d.water = [{ x0: 0, x1: d.size.x / 2 + 0.5, z0: 0, z1: 1, level: 0.1 }]; })],
+    ['water beyond the far wall', changed((d) => { d.water = [{ x0: 0, x1: 1, z0: -d.size.z / 2 - 0.5, z1: 1, level: 0.1 }]; })],
+    ['water below the floor', changed((d) => { d.water = [{ x0: 0, x1: 1, z0: 0, z1: 1, level: -0.1 }]; })],
+    ['water without a size', changed((d) => { d.water = [{ x0: 1, x1: 1, z0: 0, z1: 1, level: 0.1 }]; })],
   ];
+  it('a well-formed fog and water are no problem: the fog is the room\'s, and one stands in the water inside its rectangle only', () => {
+    const wet = changed((d) => {
+      d.fog = { colour: '#0f3a4a', near: 4, far: 26 };
+      d.water = [{ x0: -d.size.x / 2, x1: 0, z0: 0, z1: d.size.z / 2, level: 0 }];
+    });
+    expect(roomProblems(wet, exits)).toEqual([]);
+    expect(roomFog(wet)).toEqual({ colour: '#0f3a4a', near: 4, far: 26 });
+    const mood = dressRoom(wet, tavern.spec!)!.mood;
+    expect([mood.fog, mood.sky, mood.fogNear, mood.fogFar]).toEqual(['#0f3a4a', '#0f3a4a', 4, 26]);
+    expect([inWater(wet, { x: -1, z: 1 }), inWater(wet, { x: 0, z: 0 }), inWater(wet, { x: 0.1, z: 1 }), inWater(wet, { x: -1, z: -0.1 })]).toEqual([true, true, false, false]);
+    // The water changes nothing about where one walks.
+    expect(dressRoom(wet, tavern.spec!)!.layout).toEqual(dressRoom(tavern.room!, tavern.spec!)!.layout);
+  });
   it('the slots these cases start from are no problem themselves', () => {
     expect(roomProblems(changed((d) => { d.slots = { ...FREE }; }), exits)).toEqual([]);
   });

@@ -7,12 +7,12 @@ import type { BattleRewards } from '../battle/view';
 
 export type SoundCue =
   | 'hit' | 'crit' | 'miss' | 'heal' | 'defend' | 'spell' | 'victory' | 'defeat' | 'levelup' | 'coin' | 'click' | 'save'
-  | 'step_stone' | 'step_grass' | 'step_dungeon' | 'gate' | 'prompt' | 'notice' | 'enrage' | 'shard';
+  | 'step_stone' | 'step_grass' | 'step_dungeon' | 'gate' | 'prompt' | 'notice' | 'enrage' | 'shard' | 'step_water';
 
-/** The twelve effects of menus and fights, then the eight of walking and the world. */
+/** The twelve effects of menus and fights, then the nine of walking and the world. */
 export const SOUND_CUES: readonly SoundCue[] = [
   'hit', 'crit', 'miss', 'heal', 'defend', 'spell', 'victory', 'defeat', 'levelup', 'coin', 'click', 'save',
-  'step_stone', 'step_grass', 'step_dungeon', 'gate', 'prompt', 'notice', 'enrage', 'shard',
+  'step_stone', 'step_grass', 'step_dungeon', 'gate', 'prompt', 'notice', 'enrage', 'shard', 'step_water',
 ];
 
 // Kinds and outcomes are read as timeline.ts reads them.
@@ -73,8 +73,9 @@ export function groundOf(type: string): Ground {
   return type === 'town' ? 'stone' : type === 'dungeon' ? 'dungeon' : 'grass';
 }
 
-export function stepSound(type: string): SoundCue {
-  return `step_${groundOf(type)}`;
+/** The footstep on the ground of a location type; `wet` (the foot comes down in standing water): a splash, whatever the ground. */
+export function stepSound(type: string, wet = false): SoundCue {
+  return wet ? 'step_water' : `step_${groundOf(type)}`;
 }
 
 export type AmbienceBed = 'town' | 'wilderness' | 'dungeon';

@@ -132,7 +132,7 @@ function place(pattern: FxPattern, i: number, n: number, t: number, r: number, h
   }
 }
 
-export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, stance: Vec2): BattleScene {
+export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, stance: Vec2, fades = false): BattleScene {
   const group = new THREE.Group();
   const standing = standModel(look, figure);
   const base = new THREE.Vector3(slot.x, 0, slot.z);
@@ -214,7 +214,7 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PARTICLES * 3), 3));
     const material = new THREE.PointsMaterial({
-      color: key.color, size: 0.16, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+      color: key.color, size: 0.16, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: fades,
     });
     const points = new THREE.Points(geometry, material);
     points.position.copy(centre);
@@ -228,7 +228,7 @@ export function buildBattleScene(look: Look, figure: Figure | null, slot: Vec2, 
   };
 
   const fly = (key: FxLook, from: THREE.Vector3, to: THREE.Vector3, then: () => void): void => {
-    const ball = new THREE.Mesh(ballGeometry, new THREE.MeshBasicMaterial({ color: key.color, fog: false }));
+    const ball = new THREE.Mesh(ballGeometry, new THREE.MeshBasicMaterial({ color: key.color, fog: fades }));
     ball.position.copy(from);
     group.add(ball);
     flights.push({ ball, from, to, t: 0, then });
