@@ -44,8 +44,8 @@ implementer builds the change, and it is merged and deployed when every gate pas
    see `licenses/fantastic-village-pack.txt`). The second: the creature models in
    `client/public/models/creatures/` are made for this game by its owner and belong to the project;
    they are not CC0 pack files, and every monster and boss has one of its own. The room models in
-   `client/public/models/rooms/` and the sky pictures of the open rooms in `client/public/world/room_sky/`
-   are the project's own work as well. No other licences.
+   `client/public/models/rooms/`, the people in `client/public/models/people/` and the sky pictures of the open
+   rooms in `client/public/world/room_sky/` are the project's own work as well. No other licences.
 8. **The smoke test grows with the game.** `execution/smoke.mjs` walks through what exists in a
    real browser and saves a screenshot per step. Each work item extends it to cover what it adds.
    The page exposes `window.__aiv` for it: read-only state plus actions that go through the same
@@ -81,7 +81,8 @@ volume), otherwise under `web/sessions` and `web/saves`.
 client/index.html, client/src/   the 3D client (TypeScript, Three.js, Vite); world/ the areas, battle/ the fight;
                                  creation.ts, saves.ts, settings.ts, help.ts (pure) and startPanel.ts for what comes before the world;
                                  sound/ the cues and volumes (pure) and the synthesizer
-client/public/                   files served as they are (models, favicon, preview.png); models/rooms/ the rooms and their data files
+client/public/                   files served as they are (models, favicon, preview.png); models/rooms/ the rooms and their data files,
+                                 models/people/ the townsfolk who stand in them
 web/app.py                       FastAPI app: the API, the redirects of the retired addresses, and client/dist mounted at /
 web/api/                         JSON API routers, thin: they call the modules below
 web/fight.py, web/world.py       the fight and the world as functions of a session
@@ -176,8 +177,10 @@ tools/                           balance simulator, campaign playthrough, model 
 - **Rooms.** An area listed in `ROOMS` of `client/src/world/room.ts` (pure) is a room: one model under
   `client/public/models/rooms/` with a data file of the same name beside it (`size`, `doors`, `solids`, `lights`, `rest`,
   `spawn`; game axes, the origin in the middle of the floor), which `room.ts` imports. The Flowing Tankard
-  (`Rivermeet Town/tavern`), the Inn Rooms (`Rivermeet Town/inn_rooms`), the seven areas of the Abandoned
-  Watchtower (`watchtower_<id>`) and the seven of the Sunken Temple of Dariel (`temple_<id>`) are rooms. `roomOf(location, id)` gives the
+  (`Rivermeet Town/tavern`), the Inn Rooms (`Rivermeet Town/inn_rooms`), the four outdoor areas of Rivermeet Town
+  (`rivermeet_<id>`: `town_square`, `market`, `docks`, `bridge`), the seven areas of the Abandoned
+  Watchtower (`watchtower_<id>`) and the seven of the Sunken Temple of Dariel (`temple_<id>`) are rooms. All of
+  Rivermeet is rooms: its generated yards are only what an area is when its model does not load. `roomOf(location, id)` gives the
   room or null; `roomLayout(room, exits)` the layout: the floor is the inner rectangle (its edge is the four walls),
   `ceiling` is the room's height, `solids` are the only obstacles, each door is the gate to the area it names (in the
   order of the exits, `width` the door's, `spawn` `DOOR_SPAWN_DISTANCE` 1.5 m inside it), `spawn` and `spawnYaw` are the
@@ -197,8 +200,8 @@ tools/                           balance simulator, campaign playthrough, model 
   and `boss` and `landmark` where the area has them): used as given instead of the computed points, so monsters, the
   boss and a discovery stand, fight and are met there as in a yard, and no arena or landmark model is placed (the
   model shows the thing; a discovery gets its glow and name plate at `slots.landmark`); `kind` per door (`DOOR_KINDS`:
-  `door`, `gate`, `stairs_up`, `stairs_down`, `ladder`, `arch`: an open doorway; what the model shows, walked through
-  the same way); `rest` may be null. **`fog`** (`colour`, `near`, `far` in metres; the Submerged Corridor and the
+  `door`, `gate`, `stairs_up`, `stairs_down`, `ladder`, `arch`: an open doorway, `road`: a street that leads on under
+  a timber gateway; what the model shows, walked through the same way); `rest` may be null. **`fog`** (`colour`, `near`, `far` in metres; the Submerged Corridor and the
   Drowned Treasury): the room is under water. `roomFog(room)` is it or null; it is the dressing's `mood.fog`,
   `fogNear` and `fogFar` (0 and 0 without), and its colour is `mood.sky`, which is what lies behind the model.
   **`water`** (rectangles `x0`, `x1`, `z0`, `z1`, `level` in metres above the floor): where water stands, which the
@@ -221,6 +224,25 @@ tools/                           balance simulator, campaign playthrough, model 
   water, the water rectangles and the splash, the arches, the three landmarks (`hidden_passage`, `ancient_treasures`,
   `water_shard_location`), the Corrupted High Priest between the door and the water shard, and that a creature fought
   in fog stands nearer than a quarter of the way through it.
+  **The outdoor scenes of Rivermeet** (the Town Square, the Riverside Market, the River Docks, the Stone Bridge) are
+  open rooms under the sky `rivermeet` with three more fields. **`people`** (`model`: a key of the manifest under
+  `people/`, `x`, `z`, `facing`): who stands there. `roomPeople(room)` is the list as it is drawn: the point, `yaw`
+  (the models face +z) and `phase`, the share of the clip `PERSON_CLIP` (`Idle`) each starts at, another one per
+  person, the same on every visit. Each has a solid named `person` in `solids`; they are in no slot and
+  `interactionAt` knows nothing of them. **`slots.shop`** (the market): where the shopkeeper stands, inside the solid
+  of the stall the model shows; it becomes `layout.slots.shop`, and no stall is placed. `roomShop(room, layout)` gives
+  `at`, `front` (the way the counter faces: the side of the stall with free floor before it that is nearest to her)
+  and `stand` (`SHOP_STAND` 0.6 m before that side), or null. **Solids named `water`** are the river inside the
+  floor rectangle (beside the piers and the bridge deck) and block like every solid. A light of an open room may hang
+  below the floor, within its reach of it (the runes on the supports of the bridge). `roomProblems` also reports: a
+  person off the floor, with a model the manifest does not have or with no facing; a shop slot off the floor, in no
+  solid, with no free floor before its stall within `SHOP_RANGE` (3 m) or with a front nobody can walk to; and with
+  `area.shop` (`dressRoom` gives it) a shop slot in an area without a shop or the other way round. The square is
+  where the game starts and travel arrives: its signpost stands by the rule above. `rivermeet.test.ts` measures the
+  four: the doors against the campaign (streets, and the tavern's door both ways), the slots, the shop, the people,
+  the signpost and the view of a fresh arrival (the fountain ahead, the tavern door beyond it), the piers and the
+  deck with water on both sides, the way through all six areas, and that the goblin of the docks and of the bridge
+  is fought on free floor wherever it has wandered to.
   `enterArea` in `main.ts` loads the room's model with `loadModel`; when it fails (recorded in `modelErrors()`) or the
   data has a problem, the area is the generated yard as before. `buildRoomScene` in `areaScene.ts` draws a room: the
   model as the file has it, the ambient light, the point lights (`flicker()` on the flames), the destination's sign above
@@ -229,9 +251,14 @@ tools/                           balance simulator, campaign playthrough, model 
   the contents and the fight with `fades` true (`buildContentScene`, `buildBattleScene`), so that name plates, the
   "!", the glow of a discovery and the particles of a fight fade with the model. A room without `fog` has no fog. An open room has its sky picture as the background (`loadPicture`, from the same cache as the outdoor
   skies; one that fails is in `modelErrors()` and leaves `ROOM_BACKGROUND`) and its sun as a directional light; a
-  roofed room has neither. `surroundFor` is not asked for a room. `__aiv.room` is null or `{model, lights, ambient,
-  ambientColour, fog, background, open, sun}` as the scene holds them (`fog`: null or `{colour, near, far}`;
-  `background`: the colour behind the model, null when that is a sky picture), and `__aiv.sky` is the sky picture of an open room.
+  roofed room has neither. The people of the room are drawn by `buildRoomScene(..., figures)` from the figures
+  `enterArea` loads with `loadFigures` (one that fails is in `modelErrors()` and is left out): each a copy of its
+  file, its `Idle` in a loop from its `phase`, advanced in `update`. They belong to the area's scene, so a fight and a
+  change of the contents leave them as they are. `buildContentScene(..., shopFront)` turns Elara along `roomShop(...).front`.
+  `surroundFor` is not asked for a room. `__aiv.room` is null or `{model, lights, ambient,
+  ambientColour, fog, background, open, sun, people}` as the scene holds them (`fog`: null or `{colour, near, far}`;
+  `background`: the colour behind the model, null when that is a sky picture; `people`: those drawn, each with
+  `model`, `x`, `z`, `yaw`, `phase`, the `clip` it plays and `at`, the seconds into it), and `__aiv.sky` is the sky picture of an open room.
   **To add a room**: put `<name>.glb` and `<name>.json` into `client/public/models/rooms/` (check the data file with
   `python3 tools/world_pictures/check_room.py`), run `node tools/make_model_manifest.mjs`, add the area to `ROOMS`
   (import the data file in `room.ts`), put a new sky picture into `client/public/world/room_sky/` and its name into
@@ -290,20 +317,29 @@ tools/                           balance simulator, campaign playthrough, model 
   leads into the world) and `defeat-start-over` (`#battle-restart` opens creation and sends nothing; Esc and
   Continue lead back to the defeat), and after the first boss `act1-boss-defeated` (the journal lists it).
 - The smoke test checks the village pack with `villageStep(name, area, needs)` (the area on screen, no model
-  failed, at least so many placements per kind of `VILLAGE_KINDS`): `village-start-1` and `-2`, `village-market`
-  and `village-revisit` (out through a gate and back: the same placements) in both modes, `village-start-4` and `-6` to `-8`,
+  failed, at least so many placements per kind of `VILLAGE_KINDS`): `village-start-2` (the Forest Entrance) in both
+  modes, `village-start-4` and `-6` to `-8`,
   `village-dungeon-light` (the Outer Walls of The Convergence, a generated dungeon area: a fire) and
-  `village-camp` (the mining camp: palisade, watchtower, fire) with `--serve`. The Watchtower and the Sunken Temple
+  `village-camp` (the mining camp: palisade, watchtower, fire) with `--serve`. Rivermeet, the Watchtower and the Sunken Temple
   have no step of the pack: their areas are rooms. `village-textures`: `watch` reports an image of the pack asked for
   twice in one page load, and `__aiv.textures` has no address twice. `model-fallback` refuses
-  `SM_PROP_well.gltf` and expects the box.
+  the signpost of the Forest Entrance and expects the box.
 - The smoke test checks the rooms in both modes: from the Town Square through the door into The Flowing Tankard
   (`roomStep`: `room-tavern`, the view from 1.5 m inside the door; the model, a ceiling, no sky picture, no placements,
   no fog, the lights and doors of the data file, the doors on the compass), a rest at the fire (`restInRoom`:
   `room-tavern-rest`), through the far door into the Inn Rooms (`room-inn-rooms`, `room-inn-rooms-rest`) and back
-  (`room-back-to-tavern`, `room-back-to-square`: the sky again). `room-fallback` refuses `tavern.glb` and expects the
+  (`room-back-to-tavern`, `room-back-to-square`: the scene of the square again).
+  `rivermeetWalk`, in both modes: `rivermeet-start` (a new game stands on the square in front of the fountain, the
+  scene with its people) comes first; then from a fresh arrival `rivermeet-square`, through the streets
+  `rivermeet-market`, `rivermeet-elara` (her prompt at the counter, no stall placed), `rivermeet-docks`,
+  `rivermeet-pier` (out on the eastern pier, water on both sides), `rivermeet-bridge`, `rivermeet-bridge-deck` (across
+  to the shut gatehouse) and back to `rivermeet-back-on-square` (the same people and signpost as before). With
+  `--serve` `rivermeet-fight-docks`: the first goblin of the quest at the docks is fought on free floor, the people
+  stay and go on moving, and it falls in `Death`. `people-fallback` refuses `people/guard.glb` and expects the square
+  still as its scene, without the guard and with the key in `modelErrors`. `room-fallback` refuses `tavern.glb` and expects the
   yard with its rest landmark and the key in `modelErrors`. `roomStep` checks any room against its data file: open or
-  roofed, the sky picture (the background, held once), the sun, the ambient light, the lights, the doors, the slots,
+  roofed, the sky picture (the background, held once), the sun, the ambient light, the lights, the doors, the slots
+  (`shop` too), the people (at their points, turned along their facing, in `Idle`, no two in step, moving),
   the fog and the background, the signpost. `watchtowerWalk`, in both modes after travelling to the Abandoned Watchtower: `tower-approach` (a fresh
   arrival facing the gatehouse), `tower-signpost` (the prompt to travel on), then through the doors `tower-courtyard`,
   `tower-stable`, `tower-ground-floor`, `tower-basement`, `tower-upper-floor`, `tower-top` and back down to
@@ -321,10 +357,10 @@ tools/                           balance simulator, campaign playthrough, model 
   `walkTo` keeps 0.5 m from the walls and solids of a room (1.6 m from the edge and 0.65 m from solids in a yard).
 - The smoke test checks the world around an area with `aroundStep(name, area, picture, ground)` (waits for the sky
   picture as the scene's background; the ground picture, each picture held once, at least 20 back-row models drawn on
-  all four sides, none within 5 m of the boundary, the limits; a screenshot towards a corner): `around-town-square`
-  and `around-forest-entrance` in both modes, `around-treacherous-pass` and `around-edge-of-the-plains` with `--serve`.
+  all four sides, none within 5 m of the boundary, the limits; a screenshot towards a corner):
+  `around-forest-entrance` in both modes, `around-treacherous-pass` and `around-edge-of-the-plains` with `--serve`.
   `around-dungeon` (`noAroundStep`, the Outer Walls of The Convergence, with `--serve`) expects neither. `sky-fallback` refuses
-  `rivermeet.jpg` and expects no sky picture, the address in `modelErrors` and the back rows still drawn. `watch`
+  `woods.jpg` at the Forest Entrance and expects no sky picture, the address in `modelErrors` and the back rows still drawn. `watch`
   reports a world picture asked for twice in one page load.
 - The smoke test makes its character in the creation panel (clicks and typed keys), reads the opening, changes the settings and reloads, saves into an
   empty slot, walks through a gate (with `--serve` it also edits its gold), backs away from overwriting, loads
@@ -656,7 +692,8 @@ tools/                           balance simulator, campaign playthrough, model 
   `haggle` and is stored nowhere.
 - **State**: `world_state` has the top-level `quests`: the active quests in the order of
   `active_quests` (`id`, `name`, `type`, `target_monster`, `target_count`, `progress`, `status`).
-- **Shop slot**: `slots.shop` is where Elara stands, non-null exactly when the dressing placed the
+- **Shop slot**: `slots.shop` is where Elara stands. In the market's scene it is the data file's (`roomShop` in
+  `room.ts`, "Rooms" above). In a generated yard it is non-null exactly when the dressing placed the
   `shop` landmark: inside the stall's solid box, 0.85 m behind the middle of its table on the side
   away from the default spawn (`keeperPoint`, `stallFront` in `dressing.ts`). She adds no obstacle.
   `interactionAt` offers `{kind: 'shop', prompt: 'E: talk to Elara'}` within 3 m, last in a tie.

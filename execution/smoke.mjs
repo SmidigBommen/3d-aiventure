@@ -35,14 +35,20 @@
 // (creature-<slug>: its model, no model error, Idle playing), every boss as its fight opens (boss-<slug>-start), and
 // for the Stone Golem, the Blighted Dryad and Khal Toruun the blow (-attack: caught while Attack plays) and the fall
 // (-death: Death has ended and is held).
-// The world around the outdoor areas, in both modes: the sky picture as the scene's background, the ground picture
-// and the back rows in the Town Square and the Forest Entrance (around-town-square, around-forest-entrance), neither
+// The world around the generated outdoor areas, in both modes: the sky picture as the scene's background, the ground
+// picture and the back rows at the Forest Entrance (around-forest-entrance), neither
 // under a ceiling (around-dungeon), and the gradient when the picture does not load (sky-fallback). With --serve also
 // the Treacherous Pass and the Edge of the Plains (around-treacherous-pass, around-edge-of-the-plains).
 // The rooms, in both modes: from the Town Square through the door into The Flowing Tankard (room-tavern: the area is
 // the room of its data file, with its lights, a ceiling and no sky; the view from just inside the door), a rest at the
 // fire (room-tavern-rest), through the far door into the Inn Rooms (room-inn-rooms, room-inn-rooms-rest) and back out
 // to the square (room-back-to-tavern, room-back-to-square); the yard when the room's model does not load (room-fallback).
+// The outdoor areas of Rivermeet Town, in both modes: a new game starts on the Town Square, a hand-built scene with its
+// people (rivermeet-start); the square, the market with Elara at her counter, the docks with a walk out on a pier,
+// the Stone Bridge with a walk across its deck, and back to the square, all through the streets (rivermeet-square,
+// rivermeet-market, rivermeet-elara, rivermeet-docks, rivermeet-pier, rivermeet-bridge, rivermeet-bridge-deck,
+// rivermeet-back-on-square). With --serve the goblin of the docks is fought on the quay (rivermeet-fight-docks). A
+// person whose model does not load is left out (people-fallback).
 // The Abandoned Watchtower, in both modes: its seven rooms walked through the doors from the approach to the peak and
 // back (tower-approach, tower-signpost, tower-courtyard, tower-stable, tower-ground-floor, tower-basement,
 // tower-upper-floor, tower-top, tower-back-on-approach: open or roofed, the sky picture, the lights, the sun and the
@@ -345,7 +351,8 @@ async function noAroundStep(name, area) {
 
 const TOWER = ['approach', 'courtyard', 'stable', 'ground_floor', 'basement', 'upper_floor', 'tower_top'];
 const TEMPLE = ['coastal_approach', 'temple_entrance', 'side_chamber', 'prayer_hall', 'underwater_passage', 'treasure_chamber', 'inner_sanctum'];
-const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms', ...Object.fromEntries(TOWER.map((id) => [id, `watchtower_${id}`])), ...Object.fromEntries(TEMPLE.map((id) => [id, `temple_${id}`])) };
+const RIVERMEET = ['town_square', 'market', 'docks', 'bridge']; // the outdoor areas of Rivermeet Town: hand-built scenes
+const ROOM_FILES = { tavern: 'tavern', inn_rooms: 'inn_rooms', ...Object.fromEntries(RIVERMEET.map((id) => [id, `rivermeet_${id}`])), ...Object.fromEntries(TOWER.map((id) => [id, `watchtower_${id}`])), ...Object.fromEntries(TEMPLE.map((id) => [id, `temple_${id}`])) };
 const roomData = (areaId) => JSON.parse(readFileSync(join(repo, 'client/public/models/rooms', `${ROOM_FILES[areaId]}.json`), 'utf8'));
 const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // of a room whose data file names none
 const ROOM_BACKGROUND = '#050408'; // behind a roofed room without fog
@@ -377,7 +384,7 @@ async function roomStep(name, areaId, from) {
     const drawn = seen.room.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
     const wanted = data.lights.map((l) => [l.x, l.y, l.z, l.colour, l.strength, l.reach, l.flicker]);
     if (!same(drawn, wanted)) errors.push(`${name}: the lights are ${JSON.stringify(drawn)}, the data file has ${JSON.stringify(wanted)}`);
-    if (!(seen.room.ambient > 0 && seen.room.ambient < 1)) errors.push(`${name}: ambient light ${seen.room.ambient}`);
+    if (!(seen.room.ambient > 0 && seen.room.ambient < (open ? 2 : 1))) errors.push(`${name}: ambient light ${seen.room.ambient}`);
     const fog = data.fog ? { colour: data.fog.colour.toLowerCase(), near: data.fog.near, far: data.fog.far } : null;
     if (!same(seen.room.fog, fog)) errors.push(`${name}: the fog is ${JSON.stringify(seen.room.fog)}, the data file says ${JSON.stringify(fog)}`);
     // Behind the model: the sky picture of an open room, else the fog's colour, else near black.
@@ -388,6 +395,22 @@ async function roomStep(name, areaId, from) {
     if (seen.room.open !== open) errors.push(`${name}: the room is ${seen.room.open ? 'open' : 'roofed'}, the data file says ${open ? 'open' : 'roofed'}`);
     const sun = open && data.sun ? { colour: data.sun.colour.toLowerCase(), strength: data.sun.strength } : null;
     if (!same(seen.room.sun, sun)) errors.push(`${name}: the sun is ${JSON.stringify(seen.room.sun)}, expected ${JSON.stringify(sun)}`);
+    // The people of the data file: each at their point, turned along their facing, in the clip Idle, no two at the
+    // same point of it, and moving (the clip is further on a moment later).
+    const people = data.people ?? [];
+    const stand = (list) => list.map((p) => [p.model, p.x, p.z]);
+    if (!same(stand(seen.room.people), stand(people))) errors.push(`${name}: the people are ${JSON.stringify(stand(seen.room.people))}, the data file has ${JSON.stringify(stand(people))}`);
+    else if (people.length) {
+      seen.room.people.forEach((p, i) => {
+        const f = people[i].facing;
+        if (Math.hypot(Math.sin(p.yaw) - f.x / Math.hypot(f.x, f.z), Math.cos(p.yaw) - f.z / Math.hypot(f.x, f.z)) > 1e-6) errors.push(`${name}: person ${i + 1} is turned ${p.yaw}, the facing is ${JSON.stringify(f)}`);
+        if (p.clip !== 'Idle') errors.push(`${name}: person ${i + 1} (${p.model}) plays ${JSON.stringify(p.clip)}, not Idle`);
+      });
+      if (new Set(seen.room.people.map((p) => p.phase)).size !== people.length) errors.push(`${name}: the people start their clip in step: ${JSON.stringify(seen.room.people.map((p) => p.phase))}`);
+      await page.waitForTimeout(400);
+      const later = await page.evaluate(() => window.__aiv.room?.people ?? []);
+      if (!later.length || later.some((p, i) => p.at === seen.room.people[i].at)) errors.push(`${name}: the people do not move: ${JSON.stringify(later.map((p) => p.at))}`);
+    }
   }
   if (seen.ceiling !== (open ? null : data.size.y) || seen.floor.halfX !== data.size.x / 2 || seen.floor.halfZ !== data.size.z / 2) errors.push(`${name}: the floor is ${JSON.stringify(seen.floor)} under ${seen.ceiling}`);
   if (seen.sky !== picture || seen.picture !== picture) errors.push(`${name}: the scene's background is ${JSON.stringify(seen.sky)} and the mood names ${JSON.stringify(seen.picture)}, expected ${JSON.stringify(picture)}`);
@@ -407,7 +430,7 @@ async function roomStep(name, areaId, from) {
   const point = (p) => (p ? { x: p.x, z: p.z } : null);
   if (!seen.slots || !same(point(seen.slots.rest), point(data.rest))) errors.push(`${name}: the rest slot is ${JSON.stringify(seen.slots?.rest)}, the data file says ${JSON.stringify(data.rest)}`);
   if (data.slots && seen.slots) {
-    for (const kind of ['monster', 'event', 'search', 'boss', 'landmark']) {
+    for (const kind of ['monster', 'event', 'search', 'boss', 'landmark', 'shop']) {
       if (!same(point(seen.slots[kind]), point(data.slots[kind]))) errors.push(`${name}: the ${kind} slot is ${JSON.stringify(seen.slots[kind])}, the data file says ${JSON.stringify(data.slots[kind] ?? null)}`);
     }
   }
@@ -425,6 +448,56 @@ async function roomStep(name, areaId, from) {
     if (on < -0.01 || on > 0.5 || beside > 0.01 || Math.hypot(look.x - door.inward.x, look.z - door.inward.z) > 0.01) errors.push(`${name}: after the door from ${from} the player stands at ${JSON.stringify(seen.player)}`);
   }
   await worldShot(name);
+  return { people: seen.room?.people.map((p) => [p.model, p.x, p.z, p.yaw, p.phase]) ?? [], placements: seen.placements };
+}
+
+/**
+ * The outdoor areas of Rivermeet Town, from a fresh arrival on the Town Square: each is the room of its data file
+ * with its people (rivermeet-<area>), entered through the streets: the market with Elara behind her counter
+ * (rivermeet-elara), the docks with a walk out on a pier (rivermeet-pier), the Stone Bridge with a walk across its
+ * deck (rivermeet-bridge-deck), and back to the square, which is as it was (rivermeet-back-on-square: the same
+ * people, the same signpost). The tavern is entered from the square in the steps room-tavern and after.
+ */
+async function rivermeetWalk() {
+  const first = await roomStep('rivermeet-square', 'town_square', null);
+  if (!(await page.evaluate(() => window.__aiv.state.area.is_start === true && window.__aiv.layout.slots.travel !== null))) errors.push('rivermeet-square: travel does not arrive on the square, or it has no signpost');
+  await throughGate('market', 'rivermeet-market');
+  await roomStep('rivermeet-market', 'market', 'town_square');
+  // Elara behind the counter of her stall: no stall is placed, the scene has its own.
+  {
+    const seen = await page.evaluate(() => ({ shop: window.__aiv.layout.slots.shop, marks: (window.__aiv.compass ?? []).map((m) => m.kind), stalls: window.__aiv.dressing.placements.filter((p) => p.landmark === 'shop').length }));
+    if (!seen.shop || !seen.marks.includes('shop') || seen.stalls !== 0) errors.push(`rivermeet-elara: ${JSON.stringify(seen)}`);
+    await walkTo('shop', 2.5);
+    await promptShot('E: talk to Elara', 'rivermeet-elara');
+  }
+  await throughGate('docks', 'rivermeet-docks');
+  await roomStep('rivermeet-docks', 'docks', 'market');
+  // Out on the eastern pier: water on both sides.
+  {
+    const water = roomData('docks').solids.filter((solid) => solid.what === 'water');
+    const pier = { x: 5.75, z: 7, name: 'the end of the eastern pier' };
+    await walkTo(pier, 0.4);
+    const me = await page.evaluate(() => window.__aiv.player);
+    const wet = (q) => water.some((w) => Math.abs(q.x - w.x) <= w.halfX && Math.abs(q.z - w.z) <= w.halfZ);
+    if (Math.hypot(me.x - pier.x, me.z - pier.z) > 0.6 || wet(me) || !wet({ x: me.x - 3, z: me.z }) || !wet({ x: me.x + 3, z: me.z })) errors.push(`rivermeet-pier: the player stands at ${JSON.stringify(me)}`);
+    await page.evaluate(() => window.__aiv.lookAt(-6, 9));
+    await worldShot('rivermeet-pier');
+  }
+  await throughGate('bridge', 'rivermeet-bridge');
+  await roomStep('rivermeet-bridge', 'bridge', 'docks');
+  // Across the deck to the shut gatehouse, and a look back along the bridge.
+  {
+    const end = { x: 0, z: 14, name: 'the far end of the bridge' };
+    await walkTo(end, 0.5);
+    const me = await page.evaluate(() => window.__aiv.player);
+    if (Math.hypot(me.x - end.x, me.z - end.z) > 0.8) errors.push(`rivermeet-bridge-deck: the player stands at ${JSON.stringify(me)}`);
+    await page.evaluate(() => window.__aiv.lookAt(0.5, -10));
+    await worldShot('rivermeet-bridge-deck');
+  }
+  await throughGate('docks', 'rivermeet-back-docks');
+  await throughGate('town_square', 'rivermeet-back-on-square');
+  const again = await roomStep('rivermeet-back-on-square', 'town_square', 'docks');
+  if (!same(again, first)) errors.push('rivermeet-back-on-square: the town square is not as it was before the player left it');
 }
 
 /** In a fight inside a room: the player stands on free floor (0.4 m from every wall and solid), `least` m or more from where the creature stood. */
@@ -1446,14 +1519,8 @@ async function saveSteps() {
   await page.click('#menu-back');
 
   // Something changes: through the first gate into the next area, and with --serve the purse.
-  const gate = await page.evaluate(() => {
-    const g = window.__aiv.layout.gates[0];
-    window.__aiv.lookAt(g.x, g.z);
-    return g;
-  });
-  await page.keyboard.down('KeyW');
-  await page.waitForFunction((id) => window.__aiv.state.area.id === id && window.__aiv.screen === 'world' && !window.__aiv.loading && window.__aiv.player !== null, gate.exitId, { timeout: 60000 });
-  await page.keyboard.up('KeyW');
+  const gate = await page.evaluate(() => window.__aiv.layout.gates[0]);
+  await throughGate(gate.exitId, 'save-panel');
   if (serve) {
     editSession((session) => {
       session.character.gold += 500;
@@ -2047,6 +2114,17 @@ async function walk() {
   const begun = await page.evaluate(() => ({ area: window.__aiv.state.area.id, location: window.__aiv.state.location.name, opening: window.__aiv.opening, panel: !document.getElementById('opening-panel').hidden, player: window.__aiv.player }));
   if (begun.area !== 'town_square' || begun.location !== 'Rivermeet Town') errors.push(`a new character starts in ${begun.area} of ${begun.location}, not in the town square of Rivermeet Town`);
   if (begun.opening !== null || begun.panel) errors.push('the opening stays after Continue');
+  // The square is its hand-built scene: one stands in front of the fountain, the tavern and the bell tower behind
+  // it, townsfolk around.
+  {
+    const seen = await roomStep('rivermeet-start', 'town_square', null);
+    const fountain = roomData('town_square').solids.find((solid) => solid.what === 'fountain');
+    const look = { x: -Math.sin(begun.player.yaw), z: -Math.cos(begun.player.yaw) };
+    const ahead = look.x * (fountain.x - begun.player.x) + look.z * (fountain.z - begun.player.z);
+    const aside = Math.abs(look.x * (fountain.z - begun.player.z) - look.z * (fountain.x - begun.player.x));
+    if (!(ahead > 4 && aside < fountain.halfX)) errors.push(`rivermeet-start: the fountain is ${ahead.toFixed(1)} m ahead and ${aside.toFixed(1)} m aside of the view`);
+    if (seen.people.length < 4) errors.push(`rivermeet-start: ${seen.people.length} people on the square`);
+  }
   await page.keyboard.down('KeyW');
   await page.waitForFunction((from) => window.__aiv.player && Math.hypot(window.__aiv.player.x - from.x, window.__aiv.player.z - from.z) > 0.5, begun.player, { timeout: 10000 })
     .catch(() => errors.push('after the opening the player does not walk'));
@@ -2063,7 +2141,14 @@ async function walk() {
       const me = window.__aiv.player;
       const far = window.__aiv.layout.gates.reduce((a, b) => (Math.hypot(b.x - me.x, b.z - me.z) > Math.hypot(a.x - me.x, a.z - me.z) ? b : a));
       const d = Math.hypot(far.x - me.x, far.z - me.z);
-      const reach = Math.max(1.5, Math.min(6, d - 5));
+      // As far towards it as nothing stands in the way (the fountain is in the middle of the square).
+      const boxes = window.__aiv.layout.props;
+      const open = (r) => {
+        const p = { x: me.x + ((far.x - me.x) / d) * r, z: me.z + ((far.z - me.z) / d) * r };
+        return boxes.every((b) => Math.hypot(Math.max(Math.abs(p.x - b.x) - b.halfX, 0), Math.max(Math.abs(p.z - b.z) - b.halfZ, 0)) >= 0.8);
+      };
+      let reach = 0;
+      while (reach < Math.max(1.5, Math.min(6, d - 5)) && open(reach + 0.25)) reach += 0.25;
       return [{ x: me.x + ((far.x - me.x) / d) * reach, z: me.z + ((far.z - me.z) / d) * reach }, { x: me.x, z: me.z }];
     });
     const before = (await soundNow()).count;
@@ -2105,18 +2190,9 @@ async function walk() {
   if (start.area.id !== 'town_square') errors.push(`after the load and Continue the character is in ${start.area.id}, not in town_square`);
   await worldShot('loc-rivermeet-town');
 
-  // 5·. The town square built from the village pack, and the same again after leaving through a gate and coming back.
-  // (Through the last gate: the first one is walked through below, into an area whose models are not loaded yet.)
-  {
-    const first = await villageStep('village-start-1', 'Rivermeet Town/town_square', { house: 4, well: 1, lamp: 1, sign: 1 });
-    // 5··. The world around the square: the evening sky, grass outside the wall, streets of houses and the hills behind them.
-    await aroundStep('around-town-square', 'Rivermeet Town/town_square', '/world/sky/rivermeet.jpg', '/world/ground/grass.jpg');
-    const away = await page.evaluate(() => window.__aiv.layout.gates[window.__aiv.layout.gates.length - 1].exitId);
-    await throughGate(away, 'village-revisit');
-    await throughGate('town_square', 'village-revisit');
-    const again = await villageStep('village-revisit', 'Rivermeet Town/town_square', { house: 4, well: 1 });
-    if (!same(again, first)) errors.push('village-revisit: the town square is not dressed as it was before the player left it');
-  }
+  // 5·. The four outdoor areas of Rivermeet are hand-built scenes: walked through their streets from the square to
+  // the bridge and back.
+  await rivermeetWalk();
 
   // 5a. The signpost of the town square: the prompt, the map of the realm, a locked act.
   await openMap('signpost');
@@ -2284,11 +2360,11 @@ async function walk() {
   await enterWorld();
 
   // 6. Walk through the first gate with the W key held down.
-  const gate = await page.evaluate(() => {
-    const g = window.__aiv.layout.gates[0];
-    window.__aiv.lookAt(g.x, g.z);
-    return g;
-  });
+  // (To where one arrives through it first, around the fountain; from there the door is straight ahead.)
+  const gate = await page.evaluate(() => window.__aiv.layout.gates[0]);
+  await walkTo({ x: gate.spawn.x, z: gate.spawn.z, name: `gate to ${gate.exitId}` }, 0.6);
+  await page.evaluate((g) => window.__aiv.lookAt(g.x, g.z), gate);
+  await page.waitForTimeout(100);
   // The next area (the tavern) needs a model the square has not loaded; it is held back, so that the
   // state on the way from gate to gate can be looked at: loading, and no player or layout to report.
   let letGo;
@@ -2342,18 +2418,9 @@ async function walk() {
   await page.waitForSelector('#btn-continue', { state: 'visible', timeout: 10000 });
   await shot('title-return');
 
-  // 10. The landmarks of the town: the market stall and the inn front.
+  // 10. Elara's stall in the market, seen from where one arrives.
   await moveAndEnter('market');
-  await landmarkShot('shop', 'area-shop');
-  await villageStep('village-market', 'Rivermeet Town/market', { stall: 3, goods: 8, house: 4 });
-  {
-    const held = await page.evaluate(() => window.__aiv.textures);
-    const strange = held.filter((t) => !t.startsWith('/models/village/textures/') && !t.startsWith('/world/sky/') && !t.startsWith('/world/ground/'));
-    const textures = held.filter((t) => t.startsWith('/models/village/textures/'));
-    if (textures.length < 5 || textures.length > 36 || new Set(held).size !== held.length || strange.length > 0) {
-      errors.push(`village-textures: after the market the page holds ${textures.length} textures: ${JSON.stringify(textures).slice(0, 300)}`);
-    }
-  }
+  await slotShot('shop', 'area-shop');
   // 10b. The rooms: from the square through the door into The Flowing Tankard, a rest at the fire, through the far
   // door into the Inn Rooms, a rest there, and back out to the square.
   await moveAndEnter('town_square');
@@ -2366,11 +2433,7 @@ async function walk() {
   await throughGate('tavern', 'room-back-to-tavern');
   await roomStep('room-back-to-tavern', 'tavern', 'inn_rooms');
   await throughGate('town_square', 'room-back-to-square');
-  {
-    const out = await page.evaluate(() => ({ area: window.__aiv.state.area.id, room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, sky: window.__aiv.sky }));
-    if (out.area !== 'town_square' || out.room !== null || out.ceiling !== null || out.sky !== '/world/sky/rivermeet.jpg') errors.push(`room-back-to-square: ${JSON.stringify(out)}`);
-    await worldShot('room-back-to-square');
-  }
+  await roomStep('room-back-to-square', 'town_square', 'tavern'); // under the sky again
   await moveAndEnter('tavern');
 
   // 11. The loading indicator, with the model requests held back until the screenshot is taken.
@@ -2773,15 +2836,16 @@ async function walk() {
     await openTitle();
     await enterWorld();
     const runes = await page.evaluate(() => ({
-      event: window.__aiv.contents?.event ?? null, point: window.__aiv.layout.slots.landmark,
-      mark: window.__aiv.dressing.placements.find((p) => p.landmark === 'special') ?? null,
+      event: window.__aiv.contents?.event ?? null, point: window.__aiv.layout.slots.landmark, room: window.__aiv.room?.model ?? null,
+      marks: window.__aiv.dressing.placements.filter((p) => p.landmark === 'special').length,
     }));
-    if (runes.event?.id !== 'bridge_runes' || runes.event.landmark !== true || !runes.point || !runes.mark) errors.push(`discovery: ${JSON.stringify(runes).slice(0, 300)}`);
+    // The bridge is its scene: the waystone of the model is the landmark, and none is placed.
+    if (runes.event?.id !== 'bridge_runes' || runes.event.landmark !== true || !runes.point || runes.room !== 'rooms/rivermeet_bridge' || runes.marks !== 0) errors.push(`discovery: ${JSON.stringify(runes).slice(0, 300)}`);
     await walkTo('landmark', 1.5);
-    await page.evaluate(() => {
-      const mark = window.__aiv.dressing.placements.find((p) => p.landmark === 'special');
-      window.__aiv.lookAt(mark.x, mark.z);
-    });
+    {
+      const stone = roomData('bridge').solids.find((solid) => solid.what === 'waystone');
+      await page.evaluate((mark) => window.__aiv.lookAt(mark.x, mark.z), stone);
+    }
     await promptShot('E: look at the carved runes', 'discovery');
     await openEventPanel('discovery-panel', 2);
     await shot('discovery-panel');
@@ -3197,7 +3261,7 @@ async function walk() {
   await closeShop('shop-quests');
   if (new URL(page.url()).pathname !== '/') errors.push(`the shop left / for ${page.url()}`);
 
-  const shopSteps = ['shop-haggle-success', 'shop-haggle-failure', 'shop-bought', 'shop-sold', 'quest-accepted', 'quest-tracker', 'quest-ready', 'quest-turned-in'];
+  const shopSteps = ['rivermeet-fight-docks', 'shop-haggle-success', 'shop-haggle-failure', 'shop-bought', 'shop-sold', 'quest-accepted', 'quest-tracker', 'quest-ready', 'quest-turned-in'];
   if (serve) {
     const questName = JSON.parse(readFileSync(join(repo, 'json/quests.json'), 'utf8')).goblin_menace.name;
     const gold = () => page.evaluate(() => window.__aiv.state.character.gold);
@@ -3282,9 +3346,27 @@ async function walk() {
       plant({ id, race: 'Goblin', class_name: 'Rogue', level: 1, name: 'Snik', weapon: 'Club' }, null);
       await openTitle();
       await enterWorld();
+      // It was met on the quay: on its slot or where it has wandered to from there.
+      const met = await page.evaluate(() => ({ monster: window.__aiv.monster, home: window.__aiv.layout.slots.monster, people: window.__aiv.room?.people ?? [] }));
+      if (!met.monster || Math.hypot(met.monster.x - met.home.x, met.monster.z - met.home.z) > 4 + 1e-6 || met.monster.model !== 'creatures/greenskin_goblin') errors.push(`${name}: the goblin of the docks: ${JSON.stringify(met.monster)}, its slot ${JSON.stringify(met.home)}`);
       await walkTo('monster', 2.6);
+      const foe = await page.evaluate(() => window.__aiv.monster);
       const stance = await startFight(name);
+      if (name === 'quest-tracker') {
+        // rivermeet-fight-docks: the fight fits the quay (the player on free floor, not in a stall or the river),
+        // and the people stay where they are and go on moving.
+        await fightFits('rivermeet-fight-docks', foe, 1.5);
+        const during = await page.evaluate(() => ({ people: window.__aiv.room?.people ?? [], creature: window.__aiv.creature }));
+        if (!same(during.people.map((q) => [q.model, q.x, q.z]), met.people.map((q) => [q.model, q.x, q.z])) || during.people.length < 4) errors.push(`rivermeet-fight-docks: the people during the fight: ${JSON.stringify(during.people.map((q) => q.model))}`);
+        if (during.people.some((q, i) => q.at === met.people[i]?.at)) errors.push('rivermeet-fight-docks: the people stand still during the fight');
+        if (during.creature?.model !== 'creatures/greenskin_goblin') errors.push(`rivermeet-fight-docks: the fight draws ${JSON.stringify(during.creature)}`);
+        if ((await canvasVariety()) < 0.05) errors.push('rivermeet-fight-docks: the 3D view is blank');
+        await shot('rivermeet-fight-docks');
+      }
       await fightUntil('KeyA', 'victory', name);
+      // It falls where it stood: the Death clip, held.
+      await page.waitForFunction(() => window.__aiv.creature?.clip === 'Death', null, { timeout: 10000 })
+        .catch(async () => errors.push(`${name}: the goblin does not fall: ${JSON.stringify(await page.evaluate(() => window.__aiv.creature))}`));
       const result = await page.textContent('#battle-result');
       await page.keyboard.press('Enter');
       await backToWalking(stance, name);
@@ -3498,19 +3580,46 @@ async function walk() {
     if (new Set(textures).size !== textures.length || textures.filter((t) => t.startsWith('/models/village/textures/')).length > 36) errors.push(`village-textures: the page holds ${textures.length} textures, ${new Set(textures).size} distinct`);
   }
 
-  // 17. A model that does not load: a fresh page in the town square, with the request for the well refused.
-  // That one failed request and its console message are let through; a box stands in for the well.
-  await journey(page, 'Rivermeet Town');
+  // 17. A model that does not load: a fresh page at the entrance of the Whispering Woods (a generated area), with the
+  // request for its signpost refused. That one failed request and its console message are let through; a box stands
+  // in for the signpost.
+  await journey(page, 'Whispering Woods');
+  await openTitle();
+  await enterWorld();
+  const postModel = await page.evaluate(() => window.__aiv.dressing.placements.find((p) => p.landmark === 'travel')?.model ?? null);
+  if (!postModel?.startsWith('village/')) throw new Error(`model-fallback: the signpost of the Forest Entrance is ${JSON.stringify(postModel)}`);
+  const postFile = `/models/${postModel}.gltf`;
   await page.close();
   mainPage = await context.newPage();
   const let_through = [];
-  watch(page, (line) => line.includes('/models/village/SM_PROP_well.gltf') && let_through.push(line) <= 2);
-  await page.route('**/models/village/SM_PROP_well.gltf', (route) => route.abort());
+  watch(page, (line) => line.includes(postFile) && let_through.push(line) <= 2);
+  await page.route(`**${postFile}`, (route) => route.abort());
+  await openTitle();
+  const entrance = await enterWorld();
+  if (entrance.area.id !== 'entrance') errors.push(`the fallback step is in ${entrance.area.id}, not at the Forest Entrance`);
+  await landmarkShot('travel', 'model-fallback', [postModel]);
+  if (!let_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the signpost was not refused');
+
+  // 17a. A person whose model does not load: a fresh page on the Town Square with the request for the guard refused.
+  // The failure is recorded, the guard is left out, and the square is still its scene with the other people.
+  await journey(page, 'Rivermeet Town');
+  await page.close();
+  mainPage = await context.newPage();
+  const person_through = [];
+  watch(page, (line) => line.includes('/models/people/guard.glb') && person_through.push(line) <= 2);
+  await page.route('**/models/people/guard.glb', (route) => route.abort());
   await openTitle();
   const square = await enterWorld();
-  if (square.area.id !== 'town_square') errors.push(`the fallback step is in ${square.area.id}, not in town_square`);
-  await landmarkShot('special', 'model-fallback', ['village/SM_PROP_well']);
-  if (!let_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the well was not refused');
+  if (square.area.id !== 'town_square') errors.push(`the people fallback step is in ${square.area.id}, not in town_square`);
+  await worldShot('people-fallback', ['people/guard']);
+  {
+    const left = await page.evaluate(() => ({ room: window.__aiv.room?.model ?? null, people: (window.__aiv.room?.people ?? []).map((p) => p.model), solids: window.__aiv.layout.props.length, post: window.__aiv.layout.slots.travel }));
+    const all = roomData('town_square').people.map((p) => p.model);
+    const others = all.filter((model) => model !== 'people/guard');
+    if (others.length === all.length) errors.push('people-fallback: the square has no guard to refuse');
+    if (left.room !== 'rooms/rivermeet_town_square' || !same(left.people, others) || left.solids !== roomData('town_square').solids.length + 1 || !left.post) errors.push(`people-fallback: with the guard refused the square is ${JSON.stringify(left)}`);
+    if (!person_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the guard was not refused');
+  }
 
   // 17b. A room whose model does not load: a fresh page in The Flowing Tankard with the request for it refused. The
   // failure is recorded and the area is the generated yard, under the sky.
@@ -3527,20 +3636,21 @@ async function walk() {
   const fallen = await page.evaluate(() => ({ room: window.__aiv.room, ceiling: window.__aiv.layout.ceiling, sky: window.__aiv.sky, placements: window.__aiv.dressing.placements.length, gates: window.__aiv.layout.gates.length }));
   if (fallen.room !== null || fallen.ceiling !== null || fallen.sky === null || !(fallen.placements > 10) || fallen.gates !== 2) errors.push(`room-fallback: with the model refused the area is ${JSON.stringify(fallen)}`);
   if (!room_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the room model was not refused');
-  await journey(page, 'Rivermeet Town');
 
-  // 18. A sky picture that does not load: a fresh page in the town square with the request for it refused. The
-  // failure is recorded as a failed model image is, the area keeps the gradient, and the rest of the world is there.
+  // 18. A sky picture that does not load: a fresh page at the entrance of the Whispering Woods with the request for
+  // it refused. The failure is recorded as a failed model image is, the area keeps the gradient, and the rest of the
+  // world is there.
+  await journey(page, 'Whispering Woods');
   await page.close();
   mainPage = await context.newPage();
   const sky_through = [];
-  watch(page, (line) => line.includes('/world/sky/rivermeet.jpg') && sky_through.push(line) <= 2);
-  await page.route('**/world/sky/rivermeet.jpg', (route) => route.abort());
+  watch(page, (line) => line.includes('/world/sky/woods.jpg') && sky_through.push(line) <= 2);
+  await page.route('**/world/sky/woods.jpg', (route) => route.abort());
   await openTitle();
   await enterWorld();
-  await worldShot('sky-fallback', ['/world/sky/rivermeet.jpg']);
+  await worldShot('sky-fallback', ['/world/sky/woods.jpg']);
   const plain = await page.evaluate(() => ({ sky: window.__aiv.sky, picture: window.__aiv.dressing.mood.picture, drawn: window.__aiv.backRows }));
-  if (plain.sky !== null || plain.picture !== '/world/sky/rivermeet.jpg') errors.push(`sky-fallback: with the picture refused the background is ${JSON.stringify(plain.sky)} and the mood names ${JSON.stringify(plain.picture)}`);
+  if (plain.sky !== null || plain.picture !== '/world/sky/woods.jpg') errors.push(`sky-fallback: with the picture refused the background is ${JSON.stringify(plain.sky)} and the mood names ${JSON.stringify(plain.picture)}`);
   if (!(plain.drawn >= 20)) errors.push(`sky-fallback: ${plain.drawn} models of the back rows without the sky picture`);
   if (!sky_through.some((line) => line.startsWith('request failed'))) errors.push('the request for the sky picture was not refused');
 

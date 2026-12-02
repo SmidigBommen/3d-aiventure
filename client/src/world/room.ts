@@ -2,12 +2,17 @@
 // instead of a generated yard. The floor is the room's inner rectangle, its doors are the gates, its solids are
 // what blocks, its lights are the only lights. A room may be open to the sky (`open`: no ceiling, the picture named
 // by `sky` behind it, the far light `sun`), have a weak light of its own (`ambient`), say where its contents stand
-// (`slots`), lie under water (`fog`) and have water standing on parts of its floor (`water`). Pure and deterministic: no rendering, no browser, nothing random.
+// (`slots`, with `shop` for the keeper of a stall), lie under water (`fog`), have water standing on parts of its
+// floor (`water`) and people standing in it (`people`). Pure and deterministic: no rendering, no browser, nothing random.
 // To add a room: put the model and its data file into client/public/models/rooms/, run
 // `node tools/make_model_manifest.mjs`, and add a line to ROOMS (a new sky picture goes into
 // client/public/world/room_sky/ and ROOM_SKIES); room.test.ts then measures the new room too.
 
 import innRoomsData from '../../public/models/rooms/inn_rooms.json';
+import rivermeetBridgeData from '../../public/models/rooms/rivermeet_bridge.json';
+import rivermeetDocksData from '../../public/models/rooms/rivermeet_docks.json';
+import rivermeetMarketData from '../../public/models/rooms/rivermeet_market.json';
+import rivermeetSquareData from '../../public/models/rooms/rivermeet_town_square.json';
 import tavernData from '../../public/models/rooms/tavern.json';
 import coastalApproachData from '../../public/models/rooms/temple_coastal_approach.json';
 import innerSanctumData from '../../public/models/rooms/temple_inner_sanctum.json';
@@ -27,6 +32,7 @@ import type { Vec2 } from '../input/movement';
 import { MAX_FLAMES } from './atmosphere';
 import { gateAt, isFree } from './collision';
 import { footprint, type DressSpec, type Dressing, type Mood, type Placement } from './dressing';
+import manifest from './models.json';
 import { GATE_DEPTH, boxDistance, triggerRect, type AreaLayout, type Box, type ContentSlots, type Gate, type LocationType, type Side } from './layout';
 import { VILLAGE_PROP_SCALE } from './village';
 
@@ -40,7 +46,7 @@ export interface RoomDoor {
   kind?: string; // one of DOOR_KINDS: what the model shows there. Every kind is walked through the same way.
 }
 /** What a door can be in the model. */
-export const DOOR_KINDS = ['door', 'gate', 'stairs_up', 'stairs_down', 'ladder', 'arch'] as const;
+export const DOOR_KINDS = ['door', 'gate', 'stairs_up', 'stairs_down', 'ladder', 'arch', 'road'] as const;
 /** Where the contents of the area stand, when the data file says so. */
 export interface RoomSlots {
   monster: Vec2;
@@ -48,6 +54,22 @@ export interface RoomSlots {
   search: Vec2;
   boss?: Vec2; // in an area the campaign places a boss in
   landmark?: Vec2; // where one stands at the area's special landmark, which the model shows
+  shop?: Vec2; // in an area with a shop: where the shopkeeper stands, inside the solid of the stall the model shows
+}
+/** Somebody who stands in the room: part of the place, like a solid. Nobody talks to them or fights them. */
+export interface RoomPerson {
+  model: string; // a key of models.json
+  x: number;
+  z: number;
+  facing: Vec2; // they look along it
+}
+/** A person as the scene draws them. */
+export interface PersonStanding {
+  model: string;
+  x: number;
+  z: number;
+  yaw: number; // radians about the y axis; the models face +z at 0
+  phase: number; // 0 to 1: how far into the clip PERSON_CLIP they start, another one for each person of a room
 }
 export interface RoomSun {
   colour: string;
@@ -97,6 +119,7 @@ export interface RoomData {
   ambient?: { colour: string; strength: number }; // the room's own weak light everywhere; missing: ROOM_AMBIENT
   fog?: RoomFog; // the room is under water; missing: no fog
   water?: RoomWater[]; // where water stands on the floor (the model shows its surface); missing: nowhere
+  people?: RoomPerson[]; // who stands in the room (each has a solid of their own in `solids`); missing: nobody
 }
 export interface Room {
   area: string; // "location/id"
@@ -108,6 +131,10 @@ export interface Room {
 export const ROOMS: Record<string, { model: string; data: RoomData }> = {
   'Rivermeet Town/tavern': { model: 'rooms/tavern', data: tavernData },
   'Rivermeet Town/inn_rooms': { model: 'rooms/inn_rooms', data: innRoomsData },
+  'Rivermeet Town/town_square': { model: 'rooms/rivermeet_town_square', data: rivermeetSquareData },
+  'Rivermeet Town/market': { model: 'rooms/rivermeet_market', data: rivermeetMarketData },
+  'Rivermeet Town/docks': { model: 'rooms/rivermeet_docks', data: rivermeetDocksData },
+  'Rivermeet Town/bridge': { model: 'rooms/rivermeet_bridge', data: rivermeetBridgeData },
   'Abandoned Watchtower/approach': { model: 'rooms/watchtower_approach', data: approachData },
   'Abandoned Watchtower/courtyard': { model: 'rooms/watchtower_courtyard', data: courtyardData },
   'Abandoned Watchtower/stable': { model: 'rooms/watchtower_stable', data: stableData },
@@ -135,6 +162,9 @@ export const ROOM_BACKGROUND = '#050408'; // near black: what a gap in the model
 export const ROOM_AMBIENT = { colour: '#ffd2a0', strength: 0.55 }; // the weak warm light that is everywhere in a room without `ambient`
 export const ROOM_SIGNPOST = 'village/SM_PROP_signpost_02'; // the signpost of a room travel arrives in
 export const SIGNPOST_REACH = 1.1; // m from the signpost to where one stands at it
+export const PERSON_CLIP = 'Idle'; // the clip a person of a room plays in a loop
+export const SHOP_STAND = 0.6; // m from the front of the stall to where one stands at it
+export const SHOP_RANGE = 3; // m: the shopkeeper is talked to from this near (PROMPT_RANGE of contents.ts)
 export const ROOM_SIGN = { width: 1.7, height: 0.36, gap: 0.08 }; // m: the destination's sign above a door
 
 /** The room of an area, or null: the area is a generated yard. */
@@ -177,6 +207,43 @@ export function roomWater(room: Room): RoomWater[] {
 /** Whether `p` stands in water: inside one of the room's water rectangles, the edges included. */
 export function inWater(room: Room, p: Vec2): boolean {
   return (room.data.water ?? []).some((w) => p.x >= w.x0 && p.x <= w.x1 && p.z >= w.z0 && p.z <= w.z1);
+}
+
+const MODELS = manifest as unknown as Record<string, unknown>;
+const GOLDEN = 0.6180339887498949;
+
+/**
+ * The people of the room as they are drawn: at their point, turned along `facing`, each beginning PERSON_CLIP at
+ * another point of it (the golden ratio spreads them), so that no two move in step. The same every time.
+ */
+export function roomPeople(room: Room): PersonStanding[] {
+  return (room.data.people ?? []).map((p, i) => ({ model: p.model, x: p.x, z: p.z, yaw: Math.atan2(p.facing.x, p.facing.z), phase: ((i + 1) * GOLDEN) % 1 }));
+}
+
+/**
+ * The shop of a room: where the keeper stands (`slots.shop`, inside the solid of the stall), the way the counter
+ * faces (`front`, a unit vector along an axis) and where one stands before it (`stand`: SHOP_STAND beyond the edge
+ * of the stall's solid). The front is the side with free floor before it that is nearest to the keeper. Null when
+ * the room has no shop slot, the slot is in no solid or no side has free floor within SHOP_RANGE.
+ */
+export function roomShop(room: Room, layout: AreaLayout): { at: Vec2; front: Vec2; stand: Vec2 } | null {
+  const at = room.data.slots?.shop;
+  const stall = at ? room.data.solids.find((s) => s.what !== 'person' && boxDistance(at, s) === 0) : undefined;
+  if (!at || !stall) return null;
+  let best: { at: Vec2; front: Vec2; stand: Vec2 } | null = null;
+  let nearest = Infinity;
+  for (const front of [{ x: 0, z: 1 }, { x: 0, z: -1 }, { x: 1, z: 0 }, { x: -1, z: 0 }]) {
+    const stand = {
+      x: front.x === 0 ? at.x : stall.x + front.x * (stall.halfX + SHOP_STAND),
+      z: front.z === 0 ? at.z : stall.z + front.z * (stall.halfZ + SHOP_STAND),
+    };
+    const d = Math.hypot(stand.x - at.x, stand.z - at.z);
+    if (d < nearest - EPS && d <= SHOP_RANGE && isFree(stand, layout)) {
+      nearest = d;
+      best = { at: { x: at.x, z: at.z }, front, stand };
+    }
+  }
+  return best;
 }
 
 /** How high the wall on `side` stands: under a roof the room's height, in an open room what the data file says. */
@@ -229,7 +296,7 @@ function plan(data: RoomData, exits: string[], type: LocationType = 'town'): Are
  * What is wrong with a room for an area with these exits; empty when nothing is. room.test.ts expects it empty for
  * every room of ROOMS, so a bad data file fails a test. At run time a room with problems is not used (dressRoom).
  */
-export function roomProblems(room: Room, exits: string[], area: { boss: boolean } | null = null): string[] {
+export function roomProblems(room: Room, exits: string[], area: { boss: boolean; shop?: boolean } | null = null): string[] {
   const { data } = room;
   const problems: string[] = [];
   const halfX = data.size.x / 2;
@@ -279,22 +346,31 @@ export function roomProblems(room: Room, exits: string[], area: { boss: boolean 
     }
   }
   for (const l of data.lights) {
-    if (Math.abs(l.x) > halfX || Math.abs(l.z) > halfZ || l.y < 0 || l.y > top) problems.push(`the light "${l.what}" is outside the room`);
+    // An open room shows what lies below its floor (the river under a bridge): a light may hang there, within its reach of the floor.
+    const lowest = open ? -l.reach : 0;
+    if (Math.abs(l.x) > halfX || Math.abs(l.z) > halfZ || l.y < lowest || l.y > top) problems.push(`the light "${l.what}" is outside the room`);
     if (!COLOUR.test(l.colour) || !(l.strength > 0 && l.reach > 0)) problems.push(`the light "${l.what}" has no colour, strength or reach`);
   }
   const floor = plan(data, exits);
   const inside = (p: Vec2): boolean => Math.abs(p.x) < halfX && Math.abs(p.z) < halfZ && data.solids.every((box) => boxDistance(p, box) > 0);
   if (data.rest && !inside(data.rest)) problems.push('the rest spot is not on the floor');
+  (data.people ?? []).forEach((p, i) => {
+    if (!(Math.abs(p.x) < halfX && Math.abs(p.z) < halfZ)) problems.push(`the person ${i + 1} stands off the floor`);
+    if (!Object.prototype.hasOwnProperty.call(MODELS, p.model)) problems.push(`the person ${i + 1} has the model "${p.model}", which the manifest does not have`);
+    if (!(Math.hypot(p.facing?.x, p.facing?.z) > EPS)) problems.push(`the person ${i + 1} faces nowhere`);
+  });
+  if (area && area.shop !== undefined && area.shop !== Boolean(data.slots?.shop)) problems.push(area.shop ? 'the area has a shop and the room no shop slot' : 'the room has a shop slot and the area no shop');
   if (!isFree(data.spawn, floor)) problems.push('the spawn is not on free floor');
   for (const gate of floor.gates) if (!isFree(gate.spawn, floor)) problems.push(`one cannot stand ${DOOR_SPAWN_DISTANCE} m inside the door to ${gate.exitId}`);
   if (data.slots) {
     // The slots of the data file are used as they are, so each must be a place to stand at and to walk to.
     const given = Object.entries(data.slots) as [string, Vec2 | undefined][];
     for (const name of ['monster', 'event', 'search']) if (!given.some(([key, p]) => key === name && p)) problems.push(`there is no ${name} slot`);
-    for (const [name] of given) if (!['monster', 'event', 'search', 'boss', 'landmark'].includes(name)) problems.push(`"${name}" is no slot`);
+    for (const [name] of given) if (!['monster', 'event', 'search', 'boss', 'landmark', 'shop'].includes(name)) problems.push(`"${name}" is no slot`);
     if (area && area.boss !== Boolean(data.slots.boss)) problems.push(area.boss ? 'the area has a boss and the room no boss slot' : 'the room has a boss slot and the area no boss');
     const walked = problems.length === 0 ? reachable(floor, onGrid(data.spawn, floor)) : null;
-    const standing = given.filter((slot): slot is [string, Vec2] => Boolean(slot[1]));
+    // The shopkeeper stands inside the stall, where nobody walks: that slot has rules of its own, below.
+    const standing = given.filter((slot): slot is [string, Vec2] => Boolean(slot[1]) && slot[0] !== 'shop');
     standing.forEach(([name, p], i) => {
       const wall = Math.min(halfX - Math.abs(p.x), halfZ - Math.abs(p.z));
       const solid = Math.min(Infinity, ...data.solids.map((box) => boxDistance(p, box)));
@@ -307,6 +383,14 @@ export function roomProblems(room: Room, exits: string[], area: { boss: boolean 
         if (Math.hypot(p.x - q.x, p.z - q.z) < SLOT_CLEARANCE - EPS) problems.push(`the ${name} slot and the ${other} slot are less than ${SLOT_CLEARANCE} m apart`);
       }
     });
+    if (data.slots.shop) {
+      const keeper = data.slots.shop;
+      const shop = roomShop(room, floor);
+      if (!(Math.abs(keeper.x) < halfX && Math.abs(keeper.z) < halfZ)) problems.push('the shop slot is off the floor');
+      else if (!data.solids.some((s) => s.what !== 'person' && boxDistance(keeper, s) === 0)) problems.push('the shop slot is not inside a solid');
+      else if (!shop) problems.push('the shop slot has no free floor in front of its stall');
+      else if (walked && !walked(onGrid(shop.stand, floor))) problems.push('the front of the shop cannot be walked to from the spawn');
+    }
     if (walked) {
       for (const gate of floor.gates) {
         if (!walked(onGrid(gate.spawn, floor)) || !doorReached(floor, gate, walked)) problems.push(`the door to ${gate.exitId} cannot be walked to from the spawn`);
@@ -433,7 +517,7 @@ function givenSlots(data: RoomData, slots: RoomSlots): ContentSlots {
   return {
     monster: at(slots.monster), event: at(slots.event), search: at(slots.search),
     boss: slots.boss ? at(slots.boss) : null, landmark: slots.landmark ? at(slots.landmark) : null,
-    rest: data.rest ? at(data.rest) : null, shop: null, travel: null,
+    rest: data.rest ? at(data.rest) : null, shop: slots.shop ? at(slots.shop) : null, travel: null,
   };
 }
 
@@ -514,7 +598,7 @@ function signpost(layout: AreaLayout): { post: Vec2; stand: Vec2 } | null {
  * the signpost finds no place: the area is then the generated yard.
  */
 export function dressRoom(room: Room, spec: DressSpec): Dressing | null {
-  if (roomProblems(room, spec.exits, { boss: spec.boss }).length > 0) return null;
+  if (roomProblems(room, spec.exits, { boss: spec.boss, shop: spec.shop }).length > 0) return null;
   const type: LocationType = spec.type === 'town' || spec.type === 'dungeon' ? spec.type : 'wilderness';
   const layout = roomLayout(room, spec.exits, type);
   if (!layout || !layout.slots) return null;

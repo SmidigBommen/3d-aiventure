@@ -3,9 +3,9 @@
 The 3D models are CC0, with two exceptions. The Fantastic Village Pack in `client/public/models/village/` is
 under the Fab Standard License (`licenses/fantastic-village-pack.txt`; its section is at the end of this file).
 The 21 creature models in `client/public/models/creatures/` are made for this game by its owner and belong to
-the project; they come from no pack. The nine room models in `client/public/models/rooms/` and the two sky pictures
-of the open rooms in `client/public/world/room_sky/` are the project's own work too (their section is at the end of
-this file).
+the project; they come from no pack. The twenty room models in `client/public/models/rooms/`, the seven people in
+`client/public/models/people/` and the four sky pictures of the open rooms in `client/public/world/room_sky/` are the
+project's own work too (their sections are at the end of this file).
 The CC0 files are binary glTF (.glb) with embedded textures under `client/public/`, so
 `models/props/chest.glb` below is served at `/models/props/chest.glb`: 83 files, 8.2 MB.
 The creature models are binary glTF without textures: 21 files, 11.4 MB.
@@ -16,7 +16,7 @@ The licence text of each pack is in `licenses/`.
 bounds, skin and clip names (needs `@gltf-transform/core` as a dev dependency).
 `node tools/make_model_manifest.mjs` measures the same bounds and triangle counts without any
 package and writes them to `client/src/world/models.json`, which the area dressing reads. It measures the
-`.gltf` files of the village pack too (key `village/<NAME>`); `--check` compares all 530 entries.
+`.gltf` files of the village pack too (key `village/<NAME>`); `--check` compares all 557 entries.
 `tools/check_creatures.py client/public/models/creatures` checks the creature files: one skinned mesh, vertex
 colours, the four clips, and no pose under the floor.
 
@@ -319,6 +319,25 @@ Checks not done
 - Environment and prop descriptions are from file names and bounds.
 - Scale factors of the pack files come from rest-pose bounds.
 
+## People (`client/public/models/people/`)
+
+Seven townsfolk who stand in the outdoor scenes of Rivermeet Town. The project's own work, built with Blender by
+`tools/world_pictures/townsfolk.py` (on `aivbiped.py`). Vertex colours, no textures, the origin on the ground, facing
++z like the creatures, scale 1. Each has the clips `Idle`, `Attack`, `Hurt` and `Death`; the game plays `Idle` only.
+The seven files are 3.3 MB together.
+
+| File | Who | Height | Triangles | Stands in |
+|---|---|---|---|---|
+| `models/people/merchant.glb` | a merchant | 1.83 m | 2,526 | Town Square, Riverside Market, River Docks |
+| `models/people/fisher.glb` | a fisher with a rod | 1.94 m | 2,476 | Riverside Market, River Docks, Stone Bridge |
+| `models/people/dockhand.glb` | a dockhand | 1.89 m | 2,704 | Riverside Market, River Docks, Stone Bridge |
+| `models/people/guard.glb` | a town guard with a halberd | 2.53 m with the halberd | 2,502 | Town Square, River Docks, Stone Bridge |
+| `models/people/townswoman.glb` | a townswoman | 1.73 m | 2,796 | Town Square, Riverside Market |
+| `models/people/elder.glb` | an elder | 1.71 m | 2,648 | all four |
+| `models/people/child.glb` | a child | 1.18 m | 2,742 | Town Square, Riverside Market |
+
+Where each stands is in the `people` list of the room's data file.
+
 ## Fantastic Village Pack (`client/public/models/village/`)
 
 426 models of a stylised medieval village with hand-painted textures: 14 houses (`SM_BLD_body_*`),
@@ -361,7 +380,7 @@ on a stall, pots over a fire, laundry over a fence) have the role `detail` and n
 
 | Location | Edge of the floor | Backdrop | Landmarks | Props and details |
 |---|---|---|---|---|
-| Rivermeet Town | low stone walls (`wall_stone_small_01` to `_04`), plank fences (`fence_v01_*`) and rail fences in single areas, `fence_door_gate` as filler | the 14 houses (`BLD_body_*`), at most five kinds per area, the same kind never side by side; `ENV_TREE_village` | well (`PROP_well`, town_center), stall with goods (`market_v0n_01`, shop), a house as the inn front (`BLD_body_v02_*`, `v03_*`), stone bridge (`bridge_stone_01`, mysterious_runes), signpost | street lamp, barrels, crates, boxes, sacks, baskets, benches, flags, potted plants, carts, hay, market stalls and shelves with goods, clotheslines, rowboat at the docks |
+| Rivermeet Town (the generated yards: what an area is when its room model does not load) | low stone walls (`wall_stone_small_01` to `_04`), plank fences (`fence_v01_*`) and rail fences in single areas, `fence_door_gate` as filler | the 14 houses (`BLD_body_*`), at most five kinds per area, the same kind never side by side; `ENV_TREE_village` | well (`PROP_well`, town_center), stall with goods (`market_v0n_01`, shop), a house as the inn front (`BLD_body_v02_*`, `v03_*`), stone bridge (`bridge_stone_01`, mysterious_runes), signpost | street lamp, barrels, crates, boxes, sacks, baskets, benches, flags, potted plants, carts, hay, market stalls and shelves with goods, clotheslines, rowboat at the docks |
 | Whispering Woods | (old trees) | (old trees) | signpost | fire pit with wood pile, tree trunks, a cart, hay, fence pieces, spikes |
 | Abandoned Watchtower | (old dungeon walls) with lanterns `lantern_01` to `_04` on them | none | signpost | braziers, lanterns, barrels, crates, boxes, tables, chairs, benches, hay, troughs, a horse station, spikes |
 | Emberforge Mountains | palisade (`wall_wood_post_04`, filler `_02`) and a watchtower (`watchtower_wood_01`) around the mining camp | (old rocks) | signpost | camp fire with poles and pot, braziers, lanterns, carts, barrels, crates, boxes |
@@ -459,7 +478,7 @@ for the hills' vertex colours and the tint of the Plains.
 
 A room is a whole area as one mesh: floor, four walls, ceiling with beams, windows, closed doors and all furniture.
 The rooms are the project's own work, built with Blender by the scripts in `tools/world_pictures/` (`tavern.py`,
-`inn_room.py`, `watchtower.py`, `temple.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the
+`inn_room.py`, `watchtower.py`, `temple.py`, `rivermeet.py`, `aivroom.py`; its README has the commands). No pack and no licence other than the
 repository's. A room can be open to the sky: then it has no ceiling, its walls are as high as the story has them, and
 the model holds what lies around it (the keep behind the gate, the forest, the wall-walks).
 Vertex colours, no textures; flames and windows are emissive materials. The origin is the middle of the floor, the
@@ -483,23 +502,30 @@ floor is at y = 0, the scale is 1.
 | `models/rooms/temple_underwater_passage.glb` | `Sunken Temple of Dariel/underwater_passage`, Submerged Corridor, under water: kelp, jellyfish, fish, a sunken boat, a fallen rib | 8 x 3.8 x 24 m | 25,812 | `models/rooms/temple_underwater_passage.json`: 2 doors (stairs up, arch), 6 solids, 5 lights, fog 4 to 26 m |
 | `models/rooms/temple_treasure_chamber.glb` | `Sunken Temple of Dariel/treasure_chamber`, Drowned Treasury, an underwater cave: the hoard, a giant clam with its pearl, crystals | 14 x 4.4 x 12 m | 28,240 | `models/rooms/temple_treasure_chamber.json`: 1 door (arch), 15 solids, 4 lights, landmark slot, fog 5 to 30 m |
 | `models/rooms/temple_inner_sanctum.glb` | `Sunken Temple of Dariel/inner_sanctum`, Sanctum of Dariel: the water shard over its basin on a dais, a channel of water around it, a ring of columns, the 7 m statue of Dariel cracked with violet | 18 x 8 x 18 m | 17,624 | `models/rooms/temple_inner_sanctum.json`: 1 door (arch), 21 solids, 4 lights, boss and landmark slots, 4 waters |
+| `models/rooms/rivermeet_town_square.glb` | `Rivermeet Town/town_square`, Town Square: a fountain in the middle, The Flowing Tankard and the bell tower on the north side, a smithy, two stalls, a notice board, house fronts all around | 26 x 24 m, open (walls 1 m) | 36,828 | `models/rooms/rivermeet_town_square.json`: 3 doors (door, 2 roads), 28 solids, 3 lights, 5 people, sky `rivermeet` |
+| `models/rooms/rivermeet_market.glb` | `Rivermeet Town/market`, Riverside Market: rows of stalls, Elara's stall under the north houses, a market cross, the river wall with boats below it | 22 x 26 m, open (walls 1 m) | 48,740 | `models/rooms/rivermeet_market.json`: 2 doors (roads), 29 solids, 3 lights, 6 people, shop slot, sky `rivermeet` |
+| `models/rooms/rivermeet_docks.glb` | `Rivermeet Town/docks`, River Docks: a cobbled quay and two wooden piers over the river, a barge, fishing boats, a crane, drying nets | 28 x 22 m, open (walls 1 m) | 29,496 | `models/rooms/rivermeet_docks.json`: 3 doors (roads), 30 solids (5 of them water), 3 lights, 5 people, sky `rivermeet` |
+| `models/rooms/rivermeet_bridge.glb` | `Rivermeet Town/bridge`, Stone Bridge: the north bank with a toll house and a waystone, the bridge deck over the confluence, runes glowing on the supports, a shut gatehouse at the far end | 16 x 36 m, open (walls 1 m) | 43,378 | `models/rooms/rivermeet_bridge.json`: 1 door (road), 16 solids (2 of them water), 6 lights, 4 people, landmark slot, sky `rivermeet` |
 
-The sixteen models are 22.0 MB together.
+The twenty models are 34 MB together.
 
 | Sky picture | What it shows | Behind |
 |---|---|---|
 | `world/room_sky/watchtower.jpg` | the night sky from the ground of the Watchtower | the approach, the courtyard, the stables |
 | `world/room_sky/watchtower_peak.jpg` | the night sky from 28 m up, the land below | the Tower Peak |
 | `world/room_sky/coast.jpg` | the sky over the sea at the coast of the Sunken Temple | the Rocky Coastline |
+| `world/room_sky/rivermeet.jpg` | the evening sky of Rivermeet (a copy of `world/sky/rivermeet.jpg`) | the Town Square, the Riverside Market, the River Docks, the Stone Bridge |
 
-All three are equirectangular like the outdoor skies, rendered by `tools/world_pictures/sky.py`.
+All four are equirectangular like the outdoor skies, rendered by `tools/world_pictures/sky.py`.
 
 The data file is in the game's axes (x, y up, z; metres): `size`, `doors` (`to`, `x`, `z`, `width`, `height`,
-`inward`, and `kind`: `door`, `gate`, `stairs_up`, `stairs_down`, `ladder` or `arch` (an open doorway, dark beyond), what the model shows there), `solids`
-(boxes on the floor), `lights` (point lights, `flicker` for flames), `rest` (null or missing: nobody rests there) and
+`inward`, and `kind`: `door`, `gate`, `stairs_up`, `stairs_down`, `ladder`, `arch` (an open doorway, dark beyond) or `road` (a street that
+leads on, under a timber gateway 3.3 m high), what the model shows there), `solids`
+(boxes on the floor; one named `water` is river inside the floor rectangle, one named `person` is somebody of `people`), `lights` (point lights, `flicker` for flames), `rest` (null or missing: nobody rests there) and
 `spawn`. Optional: `open` (no roof) with `wallHeights` (m per wall), `sky` (a picture of `world/room_sky/`, by name) and
 `sun` (`colour`, `strength`, `from`); `ambient` (`colour`, `strength`); `slots` (`monster`, `event`, `search`, and
-`boss` and `landmark` where the area has them); `fog` (`colour`, `near`, `far` in metres: the room is under water) and
+`boss` and `landmark` where the area has them, and `shop` in an area with a shop: where the shopkeeper stands, inside the
+solid of her stall); `people` (`model`, `x`, `z`, `facing`: who stands in the room); `fog` (`colour`, `near`, `far` in metres: the room is under water) and
 `water` (rectangles `x0`, `x1`, `z0`, `z1` with `level` in metres above the floor: where water stands; the model shows
 its surface). `python3 tools/world_pictures/check_room.py` checks a data file where
 it is built; `roomProblems` in `room.ts` checks it in the game's tests and before the room is used.
@@ -521,6 +547,15 @@ it is built; `roomProblems` in `room.ts` checks it in the game's tests and befor
   slab of the hidden passage, the hoard of the treasury and the water shard on its dais.
 - The approach of the Watchtower and the coast of the Sunken Temple are where travel arrives: `room.ts` places the signpost
   (`village/SM_PROP_signpost_02`, at the prop scale 0.9) beside the spawn, the one placement a room has.
+- The four outdoor areas of Rivermeet Town are open rooms whose exits are streets (`road`) and the door of The
+  Flowing Tankard. The Town Square is where the game starts and travel arrives: the signpost stands beside the spawn.
+- A room with `people` shows each of them at their point, turned along `facing`, playing `Idle` in a loop from a
+  point of the clip of their own (`roomPeople` in `room.ts`). They are scenery: nobody talks to, fights or selects
+  them, and they stay during a fight. One whose model does not load is left out; its key is in `modelErrors()`.
+- In the market Elara stands on `slots.shop`, inside the solid of the stall the model shows, and looks over its
+  counter (`roomShop`: the side of the stall with free floor before it that is nearest to her). No stall is placed.
+- A light of an open room may hang below the floor, within its reach of it: the runes on the supports of the Stone
+  Bridge are 3 m under the deck.
 - The fireplace of the tavern and the hearth of the inn room reach 0.1 m and 0.05 m into their walls; `room.ts` allows
   a solid `WALL_DEPTH` (0.2 m, the thickness of the walls) past the edge of the floor.
 - The rest spot of the inn room (0, -0.3) lies 0.25 m from the chest at the foot of the middle bed, nearer than the
