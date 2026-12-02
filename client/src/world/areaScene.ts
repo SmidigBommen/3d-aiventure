@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { SIGN_HEIGHT, footprint, isPaved, type Dressing, type Placement } from './dressing';
 import { BURNING, GLOW_COLOURS, GLOW_MODELS, MAX_FLAMES, MAX_GLOWS, MAX_PARTICLES, flicker, glowPulse, type Air, type Drift } from './atmosphere';
 import { INWARD, boundaryBlocks, generator, hash, type AreaLayout, type Gate, type Side } from './layout';
-import type { Model } from './modelLoader';
-import { ROOM_BACKGROUND, ROOM_SIGN, isOpen, roomAmbient, roomFog, roomLights, roomSun, type RoomFog, type RoomLight } from './room';
+import { standModel } from './contentScene';
+import type { Figure, Model } from './modelLoader';
+import { PERSON_CLIP, ROOM_BACKGROUND, ROOM_SIGN, isOpen, roomAmbient, roomFog, roomLights, roomPeople, roomSun, type PersonStanding, type RoomFog, type RoomLight } from './room';
 import { HILLS_REACH, ROAD_HALF, type BackPlacement, type GroundPicture, type Surround } from './surround';
 
 // Draws an area from its dressing: every placement where the dressing put it, the light, fog and
@@ -54,6 +55,8 @@ export interface RoomView {
   background: string | null;
   open: boolean;
   sun: { colour: string; strength: number } | null;
+  /** The people drawn (one whose model failed is not among them): the clip each plays and how many seconds into it they are. */
+  people: (PersonStanding & { clip: string | null; at: number })[];
 }
 
 export interface AreaScene {
@@ -507,11 +510,14 @@ const FLAME_DECAY = 1.8; // as the flames of the yards
  * and whatever else is added to the scene fade into, and has the fog's colour as its background; without, no fog.
  * An open room has its sky picture as the background (`sky`; null when it did not load: near black
  * again) and its sun. `model` is the room's model, loaded; `models` those of the dressing's placements (the signpost
- * of an area travel arrives in), a missing one drawn as a box.
+ * of an area travel arrives in), a missing one drawn as a box. `figures` are the models of the room's people
+ * (`roomPeople`): each stands at their point, turned along their facing, and plays PERSON_CLIP in a loop from
+ * their own point of it. A person whose model did not load is left out. They are scenery: nothing here can be
+ * talked to or fought, and a fight leaves them where they are.
  */
 export function buildRoomScene(
   dressing: Dressing, exits: { id: string; name: string }[], model: Model,
-  models: Map<string, Model | null> = new Map(), sky: THREE.Texture | null = null,
+  models: Map<string, Model | null> = new Map(), sky: THREE.Texture | null = null, figures: Map<string, Figure | null> = new Map(),
 ): AreaScene {
   const room = dressing.room;
   if (!room) throw new Error('buildRoomScene: the dressing is no room');
@@ -567,6 +573,29 @@ export function buildRoomScene(
     return light;
   });
 
+  const people: { spec: PersonStanding; mixer: THREE.AnimationMixer | null; action: THREE.AnimationAction | null }[] = [];
+  for (const spec of roomPeople(room)) {
+    const figure = figures.get(spec.model) ?? null;
+    if (!figure) continue;
+    const standing = standModel({ model: spec.model, scale: 1, tint: null, opacity: 1, emissive: null }, figure);
+    owned.push(standing);
+    standing.root.position.set(spec.x, 0, spec.z);
+    standing.root.rotation.y = spec.yaw;
+    scene.add(standing.root);
+    const clip = standing.clips.find((c) => c.name === PERSON_CLIP) ?? null;
+    let mixer: THREE.AnimationMixer | null = null;
+    let action: THREE.AnimationAction | null = null;
+    if (clip && standing.body) {
+      mixer = new THREE.AnimationMixer(standing.body);
+      action = mixer.clipAction(clip);
+      action.play(); // in a loop
+      action.time = spec.phase * clip.duration;
+      mixer.update(0);
+    }
+    people.push({ spec, mixer, action });
+  }
+  let last: number | null = null; // the time of the frame before, for the people's clips
+
   // The sign of each door: on the wall above it, facing into the room, lit by nothing.
   const names = new Map(exits.map((e) => [e.id, e.name]));
   for (const gate of dressing.layout.gates) {
@@ -589,8 +618,12 @@ export function buildRoomScene(
       model: room.model, lights: lights.map((l) => ({ ...(l.userData.spec as RoomLight) })), ambient: ambient.intensity, ambientColour: `#${ambient.color.getHexString(THREE.SRGBColorSpace)}`,
       fog: scene.fog instanceof THREE.Fog ? { colour: `#${scene.fog.color.getHexString(THREE.SRGBColorSpace)}`, near: scene.fog.near, far: scene.fog.far } : null,
       background: scene.background instanceof THREE.Color ? `#${scene.background.getHexString(THREE.SRGBColorSpace)}` : null, open, sun: sun ? { colour: `#${sun.color.getHexString(THREE.SRGBColorSpace)}`, strength: sun.intensity } : null,
+      people: people.map((p) => ({ ...p.spec, clip: p.action ? p.action.getClip().name : null, at: p.action ? p.action.time : 0 })),
     }),
     update(_x, _z, time) {
+      const dt = last === null ? 0 : Math.max(0, Math.min(0.1, time - last));
+      last = time;
+      for (const person of people) person.mixer?.update(dt);
       for (const light of lights) {
         const spec = light.userData.spec as RoomLight;
         if (spec.flicker) light.intensity = spec.strength * flicker(time, light.userData.seed as number);

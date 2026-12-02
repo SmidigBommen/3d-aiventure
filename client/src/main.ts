@@ -50,7 +50,7 @@ import { choiceForKey, type EventResult, type EventView } from './world/event';
 import { bindBossIntro, bindEventPanel, renderEvent, renderEventResult, showBossIntro, showEventPanel } from './world/eventPanel';
 import { EYE_HEIGHT, buildLayout, hash, spawnPoint, type AreaLayout, type Gate } from './world/layout';
 import { loadFigures, loadModel, loadModels, loadPicture, modelErrors, textureKeys, type Figure, type Model } from './world/modelLoader';
-import { dressRoom, inWater, roomFog, roomOf } from './world/room';
+import { dressRoom, inWater, roomFog, roomOf, roomPeople, roomShop } from './world/room';
 import { surroundFor, type Surround } from './world/surround';
 import { panelForKey, type InventoryView, type PanelKind, type SheetView } from './world/sheet';
 import { bindSheetPanels, renderInventory, renderSheet, showSheetPanel, type PanelMessage } from './world/sheetPanel';
@@ -353,6 +353,8 @@ const turn = (dYaw: number, dPitch: number): void => {
 const shown = (): boolean => (inWorld() || inFight() || inPanel()) && !loading;
 const landmarkOf = (d: Dressing | null): Placement | null => d?.placements.find((p) => p.landmark === 'special') ?? null;
 const stallOf = (d: Dressing | null): Placement | null => d?.placements.find((p) => p.landmark === 'shop') ?? null;
+/** The way the counter of a room's stall faces; null in a yard, whose stall is a placement. */
+const shopFrontOf = (d: Dressing | null): Vec2 | null => (d?.room ? roomShop(d.room, d.layout)?.front ?? null : null);
 const signpostOf = (d: Dressing | null): Placement | null => d?.placements.find((p) => p.landmark === 'travel') ?? null;
 // On the road of an ambush the state is already the destination's; nothing of what that area holds is here.
 const contentsOf = (s: WorldState | null): AreaContents | null => (road ? null : (s?.contents ?? null));
@@ -534,7 +536,7 @@ function placeContents(contents: AreaContents | null, figures: Map<string, Figur
     area.scene.remove(things.group);
     things.dispose();
   }
-  things = buildContentScene(layout, drawn(contents), figures, landmarkOf(dressing), stallOf(dressing), fades());
+  things = buildContentScene(layout, drawn(contents), figures, landmarkOf(dressing), stallOf(dressing), fades(), shopFrontOf(dressing));
   area.scene.add(things.group);
   const solids = layout.slots ? contentSolids(layout.slots, contents) : [];
   walkLayout = { ...layout, props: [...layout.props, ...solids.map((box) => ({ ...box, kind: 'model' as const }))] };
@@ -583,17 +585,19 @@ async function enterArea(next: WorldState, cameFrom: string | null, at: { x: num
   // A room holds its own surroundings: nothing lies around it, also when it is open to the sky.
   const around = inRoom ? null : surroundFor(dressed.layout, spec);
   // A model that fails to load comes back as null and is drawn as a box; a sky that fails (recorded too) leaves the dark background.
-  const [[models, world], roomSky, figures] = await Promise.all([
+  // A person whose model fails is recorded too and left out.
+  const [[models, world], roomSky, figures, people] = await Promise.all([
     loadScenery(dressed, around),
     inRoom && dressed.mood.picture ? loadPicture(dressed.mood.picture) : null,
     loadFigures(contentModels(dressed.layout, contentsOf(next), landmarkOf(dressed))),
+    inRoom && dressed.room ? loadFigures(roomPeople(dressed.room).map((p) => p.model)) : undefined,
     shownCard ? wait(LOADING_CARD_SECONDS * 1000) : null,
   ]);
   if (mine !== entry) return;
   things?.dispose();
   things = null;
   area?.dispose();
-  area = inRoom ? buildRoomScene(dressed, next.exits, roomModel, models, roomSky) : buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type), world);
+  area = inRoom ? buildRoomScene(dressed, next.exits, roomModel, models, roomSky, people) : buildAreaScene(dressed, next.exits, models, null, airFor(next.location.name, next.location.type), world);
   layout = dressed.layout;
   dressing = dressed;
   surround = around;

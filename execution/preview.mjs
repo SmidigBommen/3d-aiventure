@@ -57,7 +57,8 @@ try {
   await page.waitForSelector('#btn-continue', { state: 'visible', timeout: 30000 });
   await page.click('#btn-continue');
   await page.waitForFunction(() => window.__aiv.screen === 'world' && window.__aiv.loading === false && window.__aiv.layout !== null && window.__aiv.player !== null, null, { timeout: 60000 });
-  // Towards the well in the middle of the square; then the veil and the loading card are gone.
+  // A fresh arrival looks at the fountain in the middle of the square, the tavern and the bell tower behind it.
+  // (Only when the scene did not load and the square is its generated yard: towards the well.)
   await page.evaluate(() => {
     const well = window.__aiv.dressing.placements.find((p) => p.landmark === 'special');
     if (well) window.__aiv.lookAt(well.x, well.z);

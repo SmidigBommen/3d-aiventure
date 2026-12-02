@@ -4,6 +4,7 @@ import {
 } from './contents';
 import { NOTICE_SECONDS, type Wanderer } from './wander';
 import { footprint, modelSize, stallFront, type Placement } from './dressing';
+import type { Vec2 } from '../input/movement';
 import type { AreaLayout } from './layout';
 import type { Figure } from './modelLoader';
 
@@ -200,7 +201,7 @@ export function standModel(look: Look, figure: Figure | null): Standing {
 
 export function buildContentScene(
   layout: AreaLayout, contents: AreaContents | null, figures: Map<string, Figure | null>, landmark: Placement | null = null,
-  stall: Placement | null = null, fades = false,
+  stall: Placement | null = null, fades = false, shopFront: Vec2 | null = null,
 ): ContentScene {
   const group = new THREE.Group();
   const owned: { dispose: () => void }[] = []; // made here; what belongs to the loader stays
@@ -256,7 +257,8 @@ export function buildContentScene(
     // Elara, behind the table of her stall, looking out of the side the player comes from.
     const { x, z } = slots.shop;
     const { root, top } = stand(ELARA, x, z, ELARA_IDLE);
-    const front = stall ? stallFront(stall, layout.spawn) : { x: layout.spawn.x - x, z: layout.spawn.z - z };
+    // In a room the stall is part of the model and `shopFront` is the way its counter faces.
+    const front = shopFront ?? (stall ? stallFront(stall, layout.spawn) : { x: layout.spawn.x - x, z: layout.spawn.z - z });
     root.rotation.y = Math.atan2(front.x, front.z);
     // Her plate and the mark above it hang under the roof and show through the posts of the stall.
     // The bounds of a skinned figure can come out taller than it stands: the file's height decides.
