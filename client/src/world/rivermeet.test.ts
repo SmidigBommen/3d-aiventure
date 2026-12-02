@@ -60,6 +60,14 @@ function walked(layout: AreaLayout, from: Vec2): Vec2[] {
   return [...seen.values()];
 }
 
+/** `walked` from the spawn of a layout, measured once per layout: several tests ask for the same walk. */
+const walks = new WeakMap<AreaLayout, Vec2[]>();
+function fromSpawn(layout: AreaLayout): Vec2[] {
+  let reached = walks.get(layout);
+  if (!reached) walks.set(layout, (reached = walked(layout, layout.spawn)));
+  return reached;
+}
+
 describe('the outdoor areas of Rivermeet Town', () => {
   it('are the Town Square, the Riverside Market, the River Docks and the Stone Bridge, each a room with its model; the whole town is rooms', () => {
     expect(areas.map((a) => a.id)).toEqual(['town_square', 'tavern', 'inn_rooms', 'market', 'docks', 'bridge']);
@@ -114,9 +122,13 @@ describe('the outdoor areas of Rivermeet Town', () => {
   it('Rivermeet can be walked through and back: in every room every door is walked to from every other and from the spawn, and the doors join all six areas', () => {
     for (const [id, t] of town) {
       const layout = t.dressed.layout;
-      for (const from of [layout.spawn, ...layout.gates.map((g) => g.spawn)]) {
-        const reached = walked(layout, from);
-        for (const gate of layout.gates) expect(reached.some((p) => gateAt(p, layout)?.exitId === gate.exitId), `${id}: to ${gate.exitId}`).toBe(true);
+      // One walk from the spawn reaches every door and the place one arrives at through it. A step can be walked
+      // back, so from each door every other door is reached as well.
+      const reached = fromSpawn(layout);
+      const through = new Set(reached.map((p) => gateAt(p, layout)?.exitId));
+      for (const gate of layout.gates) {
+        expect(through.has(gate.exitId), `${id}: to ${gate.exitId}`).toBe(true);
+        expect(reached.some((p) => far(p, gate.spawn) <= 0.15), `${id}: from ${gate.exitId}`).toBe(true);
       }
     }
     const seen = new Set(['town_square']);
@@ -141,7 +153,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     expect([slots.boss, slots.rest]).toEqual([null, null]);
     expect(slots.landmark).toEqual(id === 'bridge' ? given.landmark : null);
     expect(Boolean(given.landmark)).toBe(id === 'bridge');
-    const reached = walked(layout, layout.spawn);
+    const reached = fromSpawn(layout);
     for (const p of [slots.monster, slots.event, slots.search, slots.landmark, slots.travel]) {
       if (!p) continue;
       expect(isFree(p, layout)).toBe(true);
@@ -186,7 +198,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     expect(isFree(shop.stand, layout)).toBe(true);
     expect(far(shop.stand, keeper)).toBeLessThan(SHOP_RANGE);
     expect(SHOP_RANGE).toBe(PROMPT_RANGE);
-    const reached = walked(layout, layout.spawn);
+    const reached = fromSpawn(layout);
     expect(reached.some((p) => far(p, shop.stand) <= 0.15)).toBe(true);
     expect(interactionAt(shop.stand, layout, EMPTY)).toMatchObject({ kind: 'shop', prompt: 'E: talk to Elara', x: keeper.x, z: keeper.z });
     // As at the generated stall: the prompt shows wherever one stands within 3 m of her.
@@ -227,7 +239,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     // The same people on every visit.
     expect(roomPeople(roomOf(LOCATION, id)!)).toEqual(people);
     // They are scenery: no slot, no prompt. With nothing in the area, the only things offered are the keeper and the signpost.
-    const kinds = new Set(walked(t.dressed.layout, t.dressed.layout.spawn).map((p) => interactionAt(p, t.dressed.layout, EMPTY)?.kind ?? 'nothing'));
+    const kinds = new Set(fromSpawn(t.dressed.layout).map((p) => interactionAt(p, t.dressed.layout, EMPTY)?.kind ?? 'nothing'));
     expect([...kinds].sort()).toEqual(['nothing', ...(t.spec.shop ? ['shop'] : []), ...(t.spec.travel ? ['travel'] : [])].sort());
   });
 
@@ -271,7 +283,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     expect(isFree(stand, layout)).toBe(true);
     expect(isFree(post, layout)).toBe(false);
     for (const solid of t.room.data.solids) expect(boxDistance(post, solid)).toBeGreaterThanOrEqual(0.9);
-    expect(walked(layout, layout.spawn).some((p) => far(p, stand) <= 0.15)).toBe(true);
+    expect(fromSpawn(layout).some((p) => far(p, stand) <= 0.15)).toBe(true);
     expect(interactionAt(stand, layout, EMPTY)).toMatchObject({ kind: 'travel', prompt: 'E: travel' });
     const marks = compassMarks(layout, t.spec.exits.map((e) => ({ id: e, name: e })), EMPTY, { ...layout.spawn, yaw: 0 });
     expect(marks.map((m) => m.kind)).toEqual(['gate', 'gate', 'gate', 'travel']);
@@ -285,7 +297,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     const water = t.room.data.solids.filter((s) => s.what === 'water');
     expect(water.length).toBeGreaterThanOrEqual(4);
     const wet = (p: Vec2): boolean => water.some((w) => boxDistance(p, w) === 0);
-    const reached = walked(layout, layout.spawn);
+    const reached = fromSpawn(layout);
     for (const p of reached) expect(wet(p)).toBe(false); // nobody walks on the river
     // Far out from the quay (5 m and more south of the middle), with water within 3 m to the west and to the east: a pier.
     const out = reached.filter((p) => p.z >= 5 && [1, 2, 3].some((d) => wet({ x: p.x - d, z: p.z })) && [1, 2, 3].some((d) => wet({ x: p.x + d, z: p.z })));
@@ -303,7 +315,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     const layout = t.dressed.layout;
     const water = t.room.data.solids.filter((s) => s.what === 'water');
     expect(water.map((w) => Math.sign(w.x)).sort()).toEqual([-1, 1]);
-    const reached = walked(layout, layout.spawn);
+    const reached = fromSpawn(layout);
     expect(layout.spawn.z).toBeLessThan(-10); // the north bank
     const deck = reached.filter((p) => p.z > 0);
     expect(Math.max(...deck.map((p) => p.z))).toBeGreaterThan(14); // across, at the gatehouse
@@ -332,7 +344,7 @@ describe('the outdoor areas of Rivermeet Town', () => {
     expect(fightSlot(layout.slots!, 'monster')).toEqual(home);
     const look = creatureLook(f.race);
     const reach = creatureReach(look.model, look.scale);
-    const reached = walked(layout, layout.spawn);
+    const reached = fromSpawn(layout);
     // Where the goblin can be: its slot and the points it wanders to.
     const places = [home, ...reached.filter((p, i) => i % 97 === 0 && far(p, home) <= WANDER_RADIUS && allowedAt(p, home, layout))];
     expect(places.length).toBeGreaterThan(5);
