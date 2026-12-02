@@ -29,7 +29,10 @@ for path in a.files:
     points = {"spawn": d["spawn"]}
     if d.get("rest"):
         points["rest"] = d["rest"]
-    points.update({"slot " + k: v for k, v in d.get("slots", {}).items()})
+    points.update({"slot " + k: v for k, v in d.get("slots", {}).items() if k != "shop"})
+    shop = d.get("slots", {}).get("shop")          # the shopkeeper stands behind the counter: inside the stall's solid
+    if shop and gap(shop["x"], shop["z"]) >= 0:
+        problems.append("slot shop is not inside a solid (the stall)")
     for door in d["doors"]:
         on = abs(abs(door["x"]) - hx) < 0.01 or abs(abs(door["z"]) - hz) < 0.01
         if not on:

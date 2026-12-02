@@ -1,0 +1,411 @@
+{
+ "name": "rivermeet_docks",
+ "size": {
+  "x": 28.0,
+  "y": 1.0,
+  "z": 22.0
+ },
+ "open": true,
+ "wallHeights": {
+  "north": 1.0,
+  "south": 1.0,
+  "east": 1.0,
+  "west": 1.0
+ },
+ "doors": [
+  {
+   "to": "town_square",
+   "kind": "road",
+   "wall": "north",
+   "x": 0.6,
+   "z": -11.0,
+   "width": 3.4,
+   "height": 3.3,
+   "inward": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "to": "market",
+   "kind": "road",
+   "wall": "east",
+   "x": 14.0,
+   "z": -7.0,
+   "width": 3.4,
+   "height": 3.3,
+   "inward": {
+    "x": -1.0,
+    "z": -0.0
+   }
+  },
+  {
+   "to": "bridge",
+   "kind": "road",
+   "wall": "west",
+   "x": -14.0,
+   "z": -7.0,
+   "width": 3.4,
+   "height": 3.3,
+   "inward": {
+    "x": 1.0,
+    "z": -0.0
+   }
+  }
+ ],
+ "solids": [
+  {
+   "what": "water",
+   "x": -11.5,
+   "z": 4.0,
+   "halfX": 2.5,
+   "halfZ": 7.0,
+   "height": 0.2
+  },
+  {
+   "what": "water",
+   "x": -1.0,
+   "z": 2.5,
+   "halfX": 5.0,
+   "halfZ": 5.5,
+   "height": 0.2
+  },
+  {
+   "what": "water",
+   "x": -2.5,
+   "z": 9.5,
+   "halfX": 3.5,
+   "halfZ": 1.5,
+   "height": 0.2
+  },
+  {
+   "what": "water",
+   "x": 10.75,
+   "z": 2.5,
+   "halfX": 3.25,
+   "halfZ": 5.5,
+   "height": 0.2
+  },
+  {
+   "what": "water",
+   "x": 12.25,
+   "z": 9.5,
+   "halfX": 1.75,
+   "halfZ": 1.5,
+   "height": 0.2
+  },
+  {
+   "what": "crane",
+   "x": -3.4,
+   "z": -4.9,
+   "halfX": 1.0,
+   "halfZ": 1.2,
+   "height": 5.0
+  },
+  {
+   "what": "drying nets",
+   "x": 6.4,
+   "z": -8.4,
+   "halfX": 1.85,
+   "halfZ": 0.25,
+   "height": 2.1
+  },
+  {
+   "what": "drying nets",
+   "x": 11.2,
+   "z": -6.6,
+   "halfX": 0.25,
+   "halfZ": 1.45,
+   "height": 2.1
+  },
+  {
+   "what": "market stall",
+   "x": 9.6,
+   "z": -9.7,
+   "halfX": 1.5,
+   "halfZ": 0.85,
+   "height": 2.5
+  },
+  {
+   "what": "lobster pots",
+   "x": 12.7,
+   "z": -9.9,
+   "halfX": 0.7,
+   "halfZ": 0.9,
+   "height": 1.0
+  },
+  {
+   "what": "crate",
+   "x": -12.2,
+   "z": -5.0,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "crate",
+   "x": -11.2,
+   "z": -5.2,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "crate",
+   "x": -12.0,
+   "z": -6.1,
+   "halfX": 0.48,
+   "halfZ": 0.48,
+   "height": 0.8
+  },
+  {
+   "what": "barrel",
+   "x": -12.4,
+   "z": -8.2,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": -11.5,
+   "z": -8.6,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": -12.5,
+   "z": -9.2,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "sacks",
+   "x": -5.35,
+   "z": -9.85,
+   "halfX": 0.65,
+   "halfZ": 0.65,
+   "height": 0.8
+  },
+  {
+   "what": "barrel",
+   "x": 3.2,
+   "z": -9.9,
+   "halfX": 0.4,
+   "halfZ": 0.5,
+   "height": 0.95
+  },
+  {
+   "what": "barrel",
+   "x": -8.2,
+   "z": 3.0,
+   "halfX": 0.4,
+   "halfZ": 0.4,
+   "height": 0.95
+  },
+  {
+   "what": "crate",
+   "x": 9.6,
+   "z": 9.9,
+   "halfX": 0.42,
+   "halfZ": 0.42,
+   "height": 0.7
+  },
+  {
+   "what": "anchor",
+   "x": 1.2,
+   "z": -5.8,
+   "halfX": 0.6,
+   "halfZ": 0.8,
+   "height": 0.9
+  },
+  {
+   "what": "lantern post",
+   "x": -5.4,
+   "z": -3.9,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "lantern post",
+   "x": 8.2,
+   "z": -3.9,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "lantern post",
+   "x": -2.4,
+   "z": -10.1,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "lantern post",
+   "x": 7.3,
+   "z": 9.4,
+   "halfX": 0.15,
+   "halfZ": 0.15,
+   "height": 3.2
+  },
+  {
+   "what": "person",
+   "x": 9.6,
+   "z": 9.6,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": -4.6,
+   "z": -6.6,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": 9.6,
+   "z": -10.15,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": -1.6,
+   "z": -9.6,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  },
+  {
+   "what": "person",
+   "x": -7.4,
+   "z": 7.2,
+   "halfX": 0.3,
+   "halfZ": 0.3,
+   "height": 1.8
+  }
+ ],
+ "lights": [
+  {
+   "what": "street lantern",
+   "x": -5.4,
+   "y": 2.8,
+   "z": -4.45,
+   "colour": "#ffb060",
+   "strength": 22,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "street lantern",
+   "x": -2.4,
+   "y": 2.8,
+   "z": -9.55,
+   "colour": "#ffb060",
+   "strength": 22,
+   "reach": 13,
+   "flicker": true
+  },
+  {
+   "what": "street lantern",
+   "x": 6.75,
+   "y": 2.8,
+   "z": 9.4,
+   "colour": "#ffb060",
+   "strength": 18,
+   "reach": 13,
+   "flicker": true
+  }
+ ],
+ "rest": null,
+ "spawn": {
+  "x": 0.6,
+  "z": -8.2
+ },
+ "slots": {
+  "monster": {
+   "x": 3.4,
+   "z": -6.2
+  },
+  "event": {
+   "x": 3.6,
+   "z": 9.6
+  },
+  "search": {
+   "x": -7.5,
+   "z": 9.4
+  }
+ },
+ "sky": "rivermeet",
+ "sun": {
+  "colour": "#ffd2a0",
+  "strength": 1.15,
+  "from": {
+   "x": 12,
+   "y": 5,
+   "z": -6
+  }
+ },
+ "ambient": {
+  "colour": "#c8bcc8",
+  "strength": 1.05
+ },
+ "people": [
+  {
+   "model": "people/fisher",
+   "x": 9.6,
+   "z": 9.6,
+   "facing": {
+    "x": 0.287,
+    "z": 0.958
+   }
+  },
+  {
+   "model": "people/dockhand",
+   "x": -4.6,
+   "z": -6.6,
+   "facing": {
+    "x": 0.371,
+    "z": 0.928
+   }
+  },
+  {
+   "model": "people/merchant",
+   "x": 9.6,
+   "z": -10.15,
+   "facing": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "model": "people/guard",
+   "x": -1.6,
+   "z": -9.6,
+   "facing": {
+    "x": 0.0,
+    "z": 1.0
+   }
+  },
+  {
+   "model": "people/elder",
+   "x": -7.4,
+   "z": 7.2,
+   "facing": {
+    "x": 0.981,
+    "z": 0.196
+   }
+  }
+ ],
+ "triangles": 29496
+}
